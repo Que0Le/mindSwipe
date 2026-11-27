@@ -113,9 +113,17 @@ flags + RLS scoping** — same codebase, same feed.
 > dashboard→swipe→detail back navigation. Seeded personas (teacher + 2 students
 > at "Lincoln High") drive a **persona switcher**. Teacher-moderated **comments**
 > are live (post → pending → teacher approve/reject → visible), and **DOMPurify**
-> guards every HTML render. Still deferred: `tenant_config` feature flags,
-> teacher *authoring* UI, spaced-repetition / "due today", teacher dashboards.
-> See `migrations/0004_tenant_model.sql` + `seed/0004_personas_demo.sql`.
+> guards every HTML render. See `migrations/0004_tenant_model.sql` +
+> `seed/0004_personas_demo.sql`.
+>
+> **Update (2026-11-27).** Since then, build-2 also shipped: per-tenant
+> **feature flags** (`tenant_config`, 0005), the three-archetype behaviour, the
+> dedicated **teacher dashboard** (`/teach`, metrics + conclusions), the full
+> **authoring pipeline + Card Studio** with **playlist curation**, **assignment
+> creation**, per-playlist **colours** (0015), **delete card** (0014) and
+> **opaque public ids** (0016), plus real URL routing for every page/tab.
+> Still deferred: **spaced-repetition / "due today"** (the learning engine),
+> bulk import, CI/tests, and deployment. Latest migrations: 0012–0016.
 
 ### The three audiences
 
@@ -155,15 +163,27 @@ flags + RLS scoping** — same codebase, same feed.
 
 ### Content, authoring & moderation
 
-- [ ] Authoring UI for experts (Private circle) and, later, students — same
-      pipeline, gated by review state (`draft → pending → approved/rejected`)
-- [ ] Admin tooling to curate, edit, retire cards
+> **Shipped (build-2).** Full authoring pipeline + a VS-Code-style **Card
+> Studio** (`/author/studio`): a playlist rail (with per-playlist colours and
+> live "N cards · M topics" stats), a stable topic→card explorer, a card editor
+> and a live preview. Cards go `draft → pending → approved/rejected`; authors
+> **Submit for review**, staff **Publish** directly or **Save draft**; a
+> teacher-moderated **Review** queue approves/rejects with a reason.
+> Playlist **curation** (create/rename/delete, add/remove via a membership
+> checkbox) and **assignment** of a playlist to the tenant live in the studio.
+> **Delete card** cascades activity (0014). Migrations 0012–0016; see
+> `components/CardStudio.tsx`, `AuthorDashboard.tsx`.
+
+- [x] Authoring UI for experts (Private circle) — `draft → pending →
+      approved/rejected`; staff publish directly. *(students-as-authors: later)*
+- [x] Admin tooling to curate, edit, retire cards — studio edit + Delete card
+      (0014); staff can edit any approved tenant card.
 - [ ] Bulk import format + validation (schema checks, duplicate detection) —
       feeds the existing [build_questions.py](../build_questions.py) content work
-- [ ] **Moderation queue (stubbed):** a visible queue + state machine, seeded —
-      *no* spam/toxicity engine yet
-- [ ] Search and browse by topic / difficulty / tag (absorbs the carried-over
-      difficulty filter)
+- [x] **Moderation queue:** Review tab — pending cards, approve / reject-with-
+      reason (state machine live). *No spam/toxicity engine yet.*
+- [~] Search and browse by topic / difficulty / tag — studio groups cards by
+      **topic** (folders); a global search/difficulty filter is still TODO.
 
 ### Dashboards & tracking
 
@@ -543,14 +563,8 @@ Deliver the original vision and prepare for going international.
 - [ ] i18n readiness (content is topic-scoped; UI strings are not yet externalized)
 - [ ] Privacy / data policy once accounts exist (ties to per-tenant analytics
       flags and data residency)
-- [ ] **Opaque public id for cards (deep-link URLs).** build-2 added
-      YouTube-Shorts-style deep links (`/?id=N`) using the real `post.id`. That is
-      safe by design — access is gated by RLS (`approved` + tenant), never by id
-      secrecy — but the sequential integer PK is **enumerable**: anyone can walk
-      `?id=1,2,3…` and scrape the whole public library, and the raw PK leaks row
-      counts / DB internals. Low-stakes while content is deliberately public;
-      becomes real once there is paywalled, tenant-private, or draft content whose
-      *existence/volume* shouldn't be guessable. Fix (additive, no RLS change): a
-      `post.public_id` slug/hashid (e.g. base62 or a random token) decoupled from
-      the PK; route `/c/<public_id>` and look cards up by it; keep the integer PK
-      internal. Do it before the first public launch with non-public content.
+- [x] **Opaque public id for cards (deep-link URLs).** *Shipped (build-2,
+      migration 0016).* `post.public_id` is a random URL-safe token (backfilled,
+      unique, default on insert); deep links use `/swipe?c=<token>` and the feed
+      resolves it to the internal id for its cursor. The integer PK never appears
+      in a URL, so the library can't be enumerated. Access stays RLS-gated.
