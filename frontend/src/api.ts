@@ -661,6 +661,18 @@ export async function updateDraft(id: number, input: DraftInput): Promise<Draft 
   return mapDraft(data as DbDraftRow, myId);
 }
 
+/** Move a card to another topic (RLS: own card or staff). Only the topic field
+ *  changes, so status stays as-is (no re-review). */
+export async function setCardTopic(id: number, topic: string): Promise<boolean> {
+  await ensureAuth();
+  const { error } = await supabase.from("post").update({ topic: topic.trim() || null }).eq("id", id);
+  if (error) {
+    console.warn("setCardTopic:", error.message);
+    return false;
+  }
+  return true;
+}
+
 /** Delete a card (RLS: own card, or staff of the tenant). Activity + list
  *  memberships cascade. */
 export async function deletePost(id: number): Promise<boolean> {

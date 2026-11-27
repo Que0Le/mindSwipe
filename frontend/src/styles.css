@@ -2458,3 +2458,41 @@ body {
   outline: 2px solid var(--text);
   outline-offset: 1px;
 }
+
+/* studio: per-topic add button + drag-to-reorganize */
+.st-folder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.st-ftitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-folder-add {
+  flex: 0 0 auto;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: 0;
+}
+.st-folder:hover .st-folder-add {
+  opacity: 1;
+}
+.st-folder-add:hover {
+  color: var(--accent);
+}
+.st-folder.drop {
+  outline: 1px dashed var(--accent);
+  background: var(--accent-soft);
+}
+.st-file[draggable="true"] {
+  cursor: grab;
+}
+.st-file.dragging {
+  opacity: 0.4;
+}

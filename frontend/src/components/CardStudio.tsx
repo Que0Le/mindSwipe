@@ -11,6 +11,7 @@ import {
   getPlaylists,
   removeFromPlaylist,
   reviewPost,
+  setCardTopic,
   updateDraft,
   updatePlaylist,
 } from "../api";
@@ -86,6 +87,8 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
 
   const [menu, setMenu] = useState<{ x: number; y: number; cardId: number } | null>(null);
   const [addPick, setAddPick] = useState(false);
+  const [dragCard, setDragCard] = useState<number | null>(null);
+  const [dropTopic, setDropTopic] = useState<string | null>(null);
   const [del, setDel] = useState<{ id: number; name: string } | null>(null);
   const [assign, setAssign] = useState<{ title: string; due: string } | null>(null);
   const [assignMsg, setAssignMsg] = useState<string | null>(null);
@@ -158,11 +161,11 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
     return () => window.removeEventListener("click", close);
   }, []);
 
-  function newCard() {
+  function newCard(intoTopic?: string) {
     setSel(null);
     setEditId(null);
     setSubject("");
-    setTopic("");
+    setTopic(intoTopic && intoTopic !== NO_TOPIC ? intoTopic : "");
     setDifficulty(1);
     setPrompt("");
     setChoices(blankChoices());
@@ -233,6 +236,16 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
   async function removeFrom(p: number, id: number) {
     await removeFromPlaylist(p, id);
     await reloadPlaylists();
+  }
+  async function dropOnTopic(t: string, cardId: number) {
+    setDropTopic(null);
+    setDragCard(null);
+    const target = t === NO_TOPIC ? "" : t;
+    if (await setCardTopic(cardId, target)) {
+      await reloadCards();
+      setPool(await getApprovedCards(tenantId));
+      if (sel === cardId) setTopic(target);
+    }
   }
   async function confirmAssign() {
     if (!assign || plId == null || !assign.title.trim()) return;
@@ -324,7 +337,7 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
       {/* EXPLORER (topic folders → cards) */}
       <aside className="st-tree">
         <div className="st-toolbar">
-          <button onClick={newCard}>+ New card</button>
+          <button onClick={() => newCard()}>+ New card</button>
           {picking && <span className="st-hint">tick to add / remove</span>}
         </div>
         {groups.map(({ topic: t, rows }) => {
@@ -333,16 +346,36 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
           return (
             <div key={t}>
               <div
-                className={`st-folder ${memberCount ? "has-member" : ""}`}
+                className={`st-folder ${memberCount ? "has-member" : ""} ${dropTopic === t ? "drop" : ""}`}
                 style={memberCount && plColor ? { boxShadow: `inset 2px 0 0 ${plColor}` } : undefined}
                 onClick={() => toggleTopic(t)}
+                onDragOver={(e) => {
+                  if (dragCard != null) {
+                    e.preventDefault();
+                    setDropTopic(t);
+                  }
+                }}
+                onDragLeave={() => setDropTopic((d) => (d === t ? null : d))}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (dragCard != null) void dropOnTopic(t, dragCard);
+                }}
               >
-                {isOpen ? "▾" : "▸"} {t} <span className="st-count">{rows.length}</span>
-                {memberCount > 0 && (
-                  <span className="st-badge" style={{ background: plColor ?? undefined }}>
-                    {memberCount}
-                  </span>
-                )}
+                <span className="st-ftitle">
+                  {isOpen ? "▾" : "▸"} {t} <span className="st-count">{rows.length}</span>
+                  {memberCount > 0 && (
+                    <span className="st-badge" style={{ background: plColor ?? undefined }}>
+                      {memberCount}
+                    </span>
+                  )}
+                </span>
+                <button
+                  className="st-folder-add"
+                  title="New card in this topic"
+                  onClick={(e) => { e.stopPropagation(); newCard(t); }}
+                >
+                  ＋
+                </button>
               </div>
               {isOpen &&
                 rows.map((r) => {
@@ -350,8 +383,11 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
                   return (
                     <div
                       key={r.id}
-                      className={`st-file ${sel === r.id ? "on" : ""}`}
+                      className={`st-file ${sel === r.id ? "on" : ""} ${dragCard === r.id ? "dragging" : ""}`}
                       style={member && plColor ? { background: plColor + "22" } : undefined}
+                      draggable={r.mine || isStaff}
+                      onDragStart={() => setDragCard(r.id)}
+                      onDragEnd={() => { setDragCard(null); setDropTopic(null); }}
                       onClick={() => open(r.id)}
                       onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setAddPick(false); setMenu({ x: e.clientX, y: e.clientY, cardId: r.id }); }}
                       title={r.prompt}
