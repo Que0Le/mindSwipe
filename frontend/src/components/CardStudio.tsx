@@ -10,6 +10,7 @@ import {
   getPlaylistItems,
   getPlaylists,
   removeFromPlaylist,
+  reviewPost,
   updateDraft,
 } from "../api";
 
@@ -189,7 +190,9 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
 
   const editable = sel === null || mine.has(sel) || (isStaff && pool.some((p) => p.id === sel));
 
-  async function save(submit: boolean) {
+  // publish=true + staff → goes live immediately (approve after save); otherwise
+  // it lands pending for review.
+  async function save(publish: boolean) {
     const kept = choices.map((c) => ({ id: c.id, text: c.text.trim() })).filter((c) => c.text);
     const keep = new Set(kept.map((c) => c.id));
     const cor = correct.filter((id) => keep.has(id));
@@ -199,10 +202,13 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
     const input: DraftInput = { subject, topic, difficulty, prompt, choices: kept, correct: cor, explanation, visibility };
     setSaving(true);
     const saved = editId ? await updateDraft(editId, input) : await createDraft(tenantId, input);
+    let published = false;
+    if (saved && publish && isStaff) published = await reviewPost(saved.id, "approved");
     setSaving(false);
     if (!saved) return setErr("Could not save.");
-    setErr(submit ? null : "Saved as draft.");
-    await reloadCards();
+    setErr(published ? "Published." : "Saved as draft.");
+    await Promise.all([reloadCards(), reloadPlaylists()]);
+    setPool(await getApprovedCards(tenantId));
     setEditId(saved.id);
     setSel(saved.id);
   }
@@ -392,8 +398,14 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
               </select>
               {err && <span className="st-err">{err}</span>}
               <span className="st-spacer" />
-              <button onClick={() => save(false)} disabled={saving}>Save draft</button>
-              <button className="st-primary" onClick={() => save(true)} disabled={saving}>{editId ? "Save & submit" : "Submit"}</button>
+              {isStaff ? (
+                <>
+                  <button onClick={() => save(false)} disabled={saving}>Save draft</button>
+                  <button className="st-primary" onClick={() => save(true)} disabled={saving}>Publish</button>
+                </>
+              ) : (
+                <button className="st-primary" onClick={() => save(false)} disabled={saving}>Submit for review</button>
+              )}
             </div>
           </div>
         )}
