@@ -744,6 +744,29 @@ export async function createPlaylist(
   return { ...mapPlaylistRow(r), createdBy: r.created_by ?? myId };
 }
 
+/** Create a tenant-wide assignment from a playlist (RLS: assignment_write = staff). */
+export async function createAssignment(
+  tenantId: number,
+  input: { title: string; playlistId: number; dueAt: string | null; description?: string }
+): Promise<boolean> {
+  await ensureAuth();
+  const myId = await currentUserId();
+  const { error } = await supabase.from("assignment").insert({
+    tenant_id: tenantId,
+    created_by: myId,
+    title: input.title.trim(),
+    description: input.description?.trim() || null,
+    source_type: "playlist",
+    playlist_id: input.playlistId,
+    due_at: input.dueAt || null,
+  });
+  if (error) {
+    console.warn("createAssignment:", error.message);
+    return false;
+  }
+  return true;
+}
+
 /** Edit a playlist's metadata (RLS: owner or staff). */
 export async function updatePlaylist(
   id: number,

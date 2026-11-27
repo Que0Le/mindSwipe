@@ -2397,3 +2397,44 @@ body {
 .st-del {
   color: #ffb4b4 !important;
 }
+
+/* studio: assign button + modal fields */
+.st-assign {
+  margin-top: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.st-assign:hover {
+  border-color: var(--accent);
+}
+.st-assign-msg {
+  font-size: 11px;
+  color: var(--good);
+  margin-top: 4px;
+}
+.pl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.pl-field > span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.pl-field input,
+.pl-field select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  color: var(--text);
+  font-size: 14px;
+}

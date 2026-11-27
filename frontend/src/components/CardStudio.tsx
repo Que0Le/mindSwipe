@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Choice, Draft, DraftInput, Playlist, PlaylistItem, PoolCard } from "../types";
 import {
   addToPlaylist,
+  createAssignment,
   createDraft,
   deletePost,
   getApprovedCards,
@@ -84,6 +85,8 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
   const [menu, setMenu] = useState<{ x: number; y: number; cardId: number } | null>(null);
   const [addPick, setAddPick] = useState(false);
   const [del, setDel] = useState<{ id: number; name: string } | null>(null);
+  const [assign, setAssign] = useState<{ title: string; due: string } | null>(null);
+  const [assignMsg, setAssignMsg] = useState<string | null>(null);
 
   const mine = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const viewById = useMemo(() => {
@@ -218,6 +221,15 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
     await removeFromPlaylist(p, id);
     await reloadPlaylists();
   }
+  async function confirmAssign() {
+    if (!assign || plId == null || !assign.title.trim()) return;
+    const ok = await createAssignment(tenantId, { title: assign.title, playlistId: plId, dueAt: assign.due || null });
+    setAssign(null);
+    if (ok) {
+      setAssignMsg("Assigned to your school.");
+      setTimeout(() => setAssignMsg(null), 2500);
+    }
+  }
   async function confirmDelete() {
     if (!del) return;
     if (await deletePost(del.id)) {
@@ -272,6 +284,15 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
             <span className="st-rail-stats">{stats(p.id)}</span>
           </button>
         ))}
+        {plId != null && isStaff && (
+          <button
+            className="st-assign"
+            onClick={() => setAssign({ title: playlists.find((x) => x.id === plId)?.title ?? "", due: "" })}
+          >
+            ⤴ Assign…
+          </button>
+        )}
+        {assignMsg && <span className="st-assign-msg">{assignMsg}</span>}
       </aside>
 
       {/* EXPLORER (topic folders → cards) */}
@@ -427,6 +448,27 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
                 })}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {assign && (
+        <div className="pl-modal-scrim" onClick={() => setAssign(null)}>
+          <div className="pl-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Assign playlist</h3>
+            <label className="pl-field">
+              <span>Title</span>
+              <input value={assign.title} onChange={(e) => setAssign({ ...assign, title: e.target.value })} autoFocus />
+            </label>
+            <label className="pl-field">
+              <span>Due date (optional)</span>
+              <input type="date" value={assign.due} onChange={(e) => setAssign({ ...assign, due: e.target.value })} />
+            </label>
+            <p className="pl-modal-text">Assigned to your whole school.</p>
+            <div className="pl-modal-actions">
+              <button className="btn-ghost" onClick={() => setAssign(null)}>Cancel</button>
+              <button className="btn-primary" onClick={confirmAssign} disabled={!assign.title.trim()}>Assign</button>
+            </div>
           </div>
         </div>
       )}
