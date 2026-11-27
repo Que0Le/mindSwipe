@@ -391,7 +391,16 @@ export default function AuthorDashboard({ identity, onClose }: Props) {
         )}
 
         {/* ---- Studio (explorer · editor · preview) ---- */}
-        {tab === "studio" && canAuthor && <CardStudio tenantId={tenantId} isStaff={isStaff} />}
+        {tab === "studio" && canAuthor && (
+          <CardStudio
+            tenantId={tenantId}
+            isStaff={isStaff}
+            onCardsChanged={() => {
+              void reloadDrafts();
+              void reloadQueue();
+            }}
+          />
+        )}
 
 
         {/* ---- Review queue (staff) ---- */}

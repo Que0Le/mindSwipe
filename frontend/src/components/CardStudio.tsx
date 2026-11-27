@@ -24,6 +24,7 @@ import {
 interface Props {
   tenantId: number;
   isStaff: boolean;
+  onCardsChanged?: () => void; // let the parent refresh its "My cards" / Review counts
 }
 
 const DIFF = ["—", "leicht", "mittel", "schwer"];
@@ -62,7 +63,7 @@ interface ViewCard {
   explanation: string;
 }
 
-export default function CardStudio({ tenantId, isStaff }: Props) {
+export default function CardStudio({ tenantId, isStaff, onCardsChanged }: Props) {
   const [cards, setCards] = useState<Draft[]>([]);
   const [pool, setPool] = useState<PoolCard[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -221,6 +222,7 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
     setPool(await getApprovedCards(tenantId));
     setEditId(saved.id);
     setSel(saved.id);
+    onCardsChanged?.();
   }
 
   async function toggleMember(id: number) {
@@ -263,6 +265,7 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
       setDel(null);
       await Promise.all([reloadCards(), reloadPlaylists()]);
       setPool(await getApprovedCards(tenantId));
+      onCardsChanged?.();
     }
   }
 
