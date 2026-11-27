@@ -85,6 +85,7 @@ export interface Playlist {
   count: number;
   createdBy: string | null;
   visibility: "tenant" | "public";
+  color: string | null;
 }
 
 // A card reference for a playlist's ordered items.

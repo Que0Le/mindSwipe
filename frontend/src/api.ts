@@ -92,6 +92,7 @@ interface DbPlaylistRow {
   description: string | null;
   created_by: string | null;
   visibility: "tenant" | "public" | string;
+  color: string | null;
   playlist_item: { count: number }[];
 }
 
@@ -104,8 +105,11 @@ function mapPlaylistRow(r: DbPlaylistRow): Playlist {
     count: r.playlist_item?.[0]?.count ?? 0,
     createdBy: r.created_by,
     visibility: r.visibility === "public" ? "public" : "tenant",
+    color: r.color,
   };
 }
+
+const PLAYLIST_COLS = "id,slug,title,description,created_by,visibility,color,playlist_item(count)";
 
 interface DbAssignmentRow {
   id: number;
@@ -269,7 +273,7 @@ export async function getPlaylists(): Promise<Playlist[]> {
   await ensureAuth();
   const { data, error } = await supabase
     .from("playlist")
-    .select("id,slug,title,description,created_by,visibility,playlist_item(count)")
+    .select(PLAYLIST_COLS)
     .order("id", { ascending: true });
   if (error) return [];
   return ((data ?? []) as unknown as DbPlaylistRow[]).map(mapPlaylistRow);
@@ -734,7 +738,7 @@ export async function createPlaylist(
       description: description.trim() || null,
       visibility,
     })
-    .select("id,slug,title,description,created_by,visibility,playlist_item(count)")
+    .select(PLAYLIST_COLS)
     .single();
   if (error) {
     console.warn("createPlaylist:", error.message);
@@ -770,13 +774,14 @@ export async function createAssignment(
 /** Edit a playlist's metadata (RLS: owner or staff). */
 export async function updatePlaylist(
   id: number,
-  patch: { title?: string; description?: string | null; visibility?: "tenant" | "public" }
+  patch: { title?: string; description?: string | null; visibility?: "tenant" | "public"; color?: string | null }
 ): Promise<boolean> {
   await ensureAuth();
   const row: Record<string, unknown> = {};
   if (patch.title !== undefined) row.title = patch.title.trim();
   if (patch.description !== undefined) row.description = patch.description?.trim() || null;
   if (patch.visibility !== undefined) row.visibility = patch.visibility;
+  if (patch.color !== undefined) row.color = patch.color;
   const { error } = await supabase.from("playlist").update(row).eq("id", id);
   if (error) {
     console.warn("updatePlaylist:", error.message);

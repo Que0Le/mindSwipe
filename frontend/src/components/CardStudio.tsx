@@ -12,6 +12,7 @@ import {
   removeFromPlaylist,
   reviewPost,
   updateDraft,
+  updatePlaylist,
 } from "../api";
 
 // Card studio (unified): a playlist rail, a STABLE topic→card explorer, and the
@@ -122,11 +123,17 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
 
   const colorOf = useCallback(
     (id: number) => {
-      const i = playlists.findIndex((p) => p.id === id);
+      const p = playlists.find((x) => x.id === id);
+      if (p?.color) return p.color;
+      const i = playlists.findIndex((x) => x.id === id);
       return PALETTE[(i < 0 ? id : i) % PALETTE.length];
     },
     [playlists]
   );
+  async function setPlColor(id: number, hex: string) {
+    await updatePlaylist(id, { color: hex });
+    await reloadPlaylists();
+  }
 
   const reloadCards = useCallback(async () => setCards(await getMyDrafts()), []);
   const reloadPlaylists = useCallback(async () => {
@@ -291,12 +298,25 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
           </button>
         ))}
         {plId != null && isStaff && (
-          <button
-            className="st-assign"
-            onClick={() => setAssign({ title: playlists.find((x) => x.id === plId)?.title ?? "", due: "" })}
-          >
-            ⤴ Assign…
-          </button>
+          <>
+            <div className="st-palette">
+              {PALETTE.map((hex) => (
+                <button
+                  key={hex}
+                  className={`st-pal-swatch ${colorOf(plId) === hex ? "on" : ""}`}
+                  style={{ background: hex }}
+                  onClick={() => void setPlColor(plId, hex)}
+                  aria-label="Set playlist colour"
+                />
+              ))}
+            </div>
+            <button
+              className="st-assign"
+              onClick={() => setAssign({ title: playlists.find((x) => x.id === plId)?.title ?? "", due: "" })}
+            >
+              ⤴ Assign…
+            </button>
+          </>
         )}
         {assignMsg && <span className="st-assign-msg">{assignMsg}</span>}
       </aside>

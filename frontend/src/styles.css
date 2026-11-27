@@ -2438,3 +2438,23 @@ body {
   color: var(--text);
   font-size: 14px;
 }
+
+/* studio: playlist colour picker */
+.st-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.st-pal-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+}
+.st-pal-swatch.on {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
