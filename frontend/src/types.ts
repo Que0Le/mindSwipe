@@ -10,6 +10,7 @@ export interface Answer {
 
 export interface Post {
   id: number;
+  publicId: string;
   kind: "text" | "card";
   topic: string;
   difficulty: number;

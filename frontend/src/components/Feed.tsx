@@ -14,7 +14,7 @@ interface Props {
   onToggleSave: (id: number) => void;
   onAnswer: (id: number, choiceIds: string[], durationMs?: number) => void;
   onOpen: (post: Post) => void;
-  onActiveChange?: (id: number | null) => void;
+  onActiveChange?: (post: Post | null) => void;
   resetToken?: number;
 }
 
@@ -85,7 +85,7 @@ export default function Feed({
 
   useEffect(() => {
     if (posts.length === 0) return;
-    onActiveChange?.(posts[active]?.id ?? null);
+    onActiveChange?.(posts[active] ?? null);
   }, [active, posts, onActiveChange]);
 
   useEffect(() => {

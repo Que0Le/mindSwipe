@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_FLAGS, type FeedSource, type Identity, type Post } from "./types";
 import {
   clearUserActivity,
-  getPost,
+  getPostByPublicId,
   getUserState,
   recordAttempt,
   recordView,
@@ -42,10 +42,11 @@ function sourceTitle(s: FeedSource): string {
   }
 }
 
-function parseIdParam(): number | null {
-  const raw = new URLSearchParams(window.location.search).get("id");
-  const n = raw ? Number.parseInt(raw, 10) : NaN;
-  return Number.isInteger(n) && n > 0 ? n : null;
+// Deep links carry an opaque public token (/swipe?c=<token>), not the integer
+// PK — so the library can't be walked by id. Access is still RLS-gated.
+function parseCardToken(): string | null {
+  const raw = new URLSearchParams(window.location.search).get("c");
+  return raw && /^[A-Za-z0-9]{6,32}$/.test(raw) ? raw : null;
 }
 
 // Each top-level view has its own real URL path, so pages are linkable,
@@ -62,17 +63,17 @@ export default function App() {
   // Deep link (YouTube-Shorts style): /swipe?id=N — or legacy /?id=N — lands
   // straight on that card in the feed. The id is the real post id; access is
   // gated by RLS, not by secrecy.
-  const initialId = useRef<number | null>(parseIdParam()).current;
+  const initialToken = useRef<string | null>(parseCardToken()).current;
   const initialView = useRef<View>(
-    pathView() !== "dashboard" ? pathView() : initialId ? "swipe" : "dashboard"
+    pathView() !== "dashboard" ? pathView() : initialToken ? "swipe" : "dashboard"
   ).current;
 
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [view, setView] = useState<View>(initialView);
   const [source, setSource] = useState<FeedSource>({ type: "all" });
-  // The card the feed should open on; only set for the initial deep link, then
+  // The card the feed should open on; resolved from the deep-link token, then
   // cleared once the user starts a fresh session (which begins at the top).
-  const [feedInitialId, setFeedInitialId] = useState<number | null>(initialId);
+  const [feedInitialId, setFeedInitialId] = useState<number | null>(null);
   const [openPost, setOpenPost] = useState<Post | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resetToken, setResetToken] = useState(0);
@@ -121,20 +122,26 @@ export default function App() {
   useEffect(() => {
     if (synthDone.current) return;
     synthDone.current = true;
-    if (initialView === "dashboard" && !initialId) {
+    if (initialView === "dashboard" && !initialToken) {
       if (window.location.search) window.history.replaceState({ ms: "dashboard" }, "", "/");
       return;
     }
     // Preserve the exact landing URL (incl. sub-tabs like /author/playlists);
-    // only the legacy /?id=N deep link is normalised to /swipe?id=N.
+    // a bare card deep link is normalised to /swipe?c=<token>.
     const url =
       initialView === "swipe" && !window.location.pathname.startsWith("/swipe")
-        ? initialId
-          ? `/swipe?id=${initialId}`
+        ? initialToken
+          ? `/swipe?c=${initialToken}`
           : "/swipe"
         : window.location.pathname + window.location.search;
     window.history.replaceState({ ms: "dashboard" }, "", "/");
-    window.history.pushState({ ms: initialView }, "", url);
+    window.history.pushState({ ms: initialView, c: initialToken ?? undefined }, "", url);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Resolve the deep-link token to the card's internal id for the feed cursor.
+  useEffect(() => {
+    if (initialToken) getPostByPublicId(initialToken).then((p) => p && setFeedInitialId(p.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -142,13 +149,13 @@ export default function App() {
   // browser/OS back button unwinds exactly one step at a time.
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
-      const st = e.state as { ms?: string; id?: number } | null;
+      const st = e.state as { ms?: string; c?: string } | null;
       // Prefer the history entry's marker; fall back to the URL path (e.g. a
       // bookmarked /teach the user navigated into with no stored state).
       const ms = st?.ms ?? pathView();
       if (ms === "detail") {
         inDetailRef.current = true;
-        if (st?.id) getPost(st.id).then((p) => p && setOpenPost(p));
+        if (st?.c) getPostByPublicId(st.c).then((p) => p && setOpenPost(p));
         setView("swipe");
       } else if (ms === "swipe") {
         inDetailRef.current = false;
@@ -202,7 +209,7 @@ export default function App() {
 
   const openDetail = useCallback((post: Post) => {
     inDetailRef.current = true;
-    window.history.pushState({ ms: "detail", id: post.id }, "", `/swipe?id=${post.id}`);
+    window.history.pushState({ ms: "detail", c: post.publicId }, "", `/swipe?c=${post.publicId}`);
     setOpenPost(post);
   }, []);
 
@@ -214,14 +221,14 @@ export default function App() {
 
   // Mirror the active card in the URL (Shorts-style), via replaceState so
   // swiping never floods history — Back still exits straight to the dashboard.
-  const onActiveChange = useCallback((id: number | null) => {
-    if (!id) return;
+  const onActiveChange = useCallback((post: Post | null) => {
+    if (!post) return;
     if (!inDetailRef.current) {
-      window.history.replaceState({ ms: "swipe" }, "", `/swipe?id=${id}`);
+      window.history.replaceState({ ms: "swipe" }, "", `/swipe?c=${post.publicId}`);
     }
-    if (!viewed.current.has(id)) {
-      viewed.current.add(id);
-      void recordView(id);
+    if (!viewed.current.has(post.id)) {
+      viewed.current.add(post.id);
+      void recordView(post.id);
     }
   }, []);
 

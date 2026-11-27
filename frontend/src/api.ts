@@ -35,10 +35,11 @@ async function currentUserId(): Promise<string> {
 
 // Columns we read for a card. Exercise mode ships the answer for instant grading.
 const POST_COLS =
-  "id,subject,topic,difficulty,locale,question_type,prompt,choices,answer,detail,content_version,created_at";
+  "id,public_id,subject,topic,difficulty,locale,question_type,prompt,choices,answer,detail,content_version,created_at";
 
 interface DbPost {
   id: number;
+  public_id: string;
   subject: string | null;
   topic: string | null;
   difficulty: number | null;
@@ -70,6 +71,7 @@ function composeDetailHtml(detail: DbPost["detail"]): string {
 function mapPost(r: DbPost): Post {
   return {
     id: r.id,
+    publicId: r.public_id,
     kind: "text",
     topic: r.topic ?? "",
     difficulty: r.difficulty ?? 0,
@@ -222,6 +224,18 @@ export async function getPost(id: number): Promise<Post | null> {
     .from("post")
     .select(POST_COLS)
     .eq("id", id)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (error || !data) return null;
+  return mapPost(data as unknown as DbPost);
+}
+
+/** A card by its opaque public id (deep links). */
+export async function getPostByPublicId(pid: string): Promise<Post | null> {
+  const { data, error } = await supabase
+    .from("post")
+    .select(POST_COLS)
+    .eq("public_id", pid)
     .eq("status", "approved")
     .maybeSingle();
   if (error || !data) return null;
