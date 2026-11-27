@@ -643,6 +643,18 @@ export async function updateDraft(id: number, input: DraftInput): Promise<Draft 
   return mapDraft(data as DbDraftRow, myId);
 }
 
+/** Delete a card (RLS: own card, or staff of the tenant). Activity + list
+ *  memberships cascade. */
+export async function deletePost(id: number): Promise<boolean> {
+  await ensureAuth();
+  const { error } = await supabase.from("post").delete().eq("id", id);
+  if (error) {
+    console.warn("deletePost:", error.message);
+    return false;
+  }
+  return true;
+}
+
 /** The author's own cards (any status). post_read returns created_by = me. */
 export async function getMyDrafts(): Promise<Draft[]> {
   await ensureAuth();

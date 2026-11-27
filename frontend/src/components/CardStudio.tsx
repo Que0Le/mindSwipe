@@ -3,6 +3,7 @@ import type { Choice, Draft, DraftInput, Playlist, PlaylistItem, PoolCard } from
 import {
   addToPlaylist,
   createDraft,
+  deletePost,
   getApprovedCards,
   getMyDrafts,
   getPlaylistItems,
@@ -82,6 +83,7 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
 
   const [menu, setMenu] = useState<{ x: number; y: number; cardId: number } | null>(null);
   const [addPick, setAddPick] = useState(false);
+  const [del, setDel] = useState<{ id: number; name: string } | null>(null);
 
   const mine = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const viewById = useMemo(() => {
@@ -215,6 +217,15 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
   async function removeFrom(p: number, id: number) {
     await removeFromPlaylist(p, id);
     await reloadPlaylists();
+  }
+  async function confirmDelete() {
+    if (!del) return;
+    if (await deletePost(del.id)) {
+      if (sel === del.id) newCard();
+      setDel(null);
+      await Promise.all([reloadCards(), reloadPlaylists()]);
+      setPool(await getApprovedCards(tenantId));
+    }
   }
 
   const preview: ViewCard | null = useMemo(() => {
@@ -393,6 +404,14 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
       {menu && (
         <div className="st-menu" style={{ left: menu.x, top: menu.y }} onClick={(e) => e.stopPropagation()}>
           <button onClick={() => { open(menu.cardId); setMenu(null); }}>Open</button>
+          {(mine.has(menu.cardId) || isStaff) && (
+            <button
+              className="st-del"
+              onClick={() => { setDel({ id: menu.cardId, name: viewById.get(menu.cardId)?.prompt || "this card" }); setMenu(null); }}
+            >
+              Delete card…
+            </button>
+          )}
           <div className="st-sub">
             <button onClick={() => setAddPick((v) => !v)}>Add / remove ▸</button>
             {addPick && (
@@ -408,6 +427,21 @@ export default function CardStudio({ tenantId, isStaff }: Props) {
                 })}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {del && (
+        <div className="pl-modal-scrim" onClick={() => setDel(null)}>
+          <div className="pl-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Delete card?</h3>
+            <p className="pl-modal-text">
+              “{del.name.slice(0, 80)}” and its activity will be permanently removed. This can’t be undone.
+            </p>
+            <div className="pl-modal-actions">
+              <button className="btn-ghost" onClick={() => setDel(null)}>Cancel</button>
+              <button className="btn-reject" onClick={confirmDelete}>Delete</button>
+            </div>
           </div>
         </div>
       )}
