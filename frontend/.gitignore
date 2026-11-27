@@ -1,0 +1,6 @@
+
+# local env (keep *.example tracked)
+.env
+.env.local
+.env.production
+.env.*.local

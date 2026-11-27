@@ -1,0 +1,21 @@
+# mindSwipe — Caddy reverse proxy (install at /etc/caddy/Caddyfile on the VPS).
+# TLS uses a Cloudflare Origin Certificate (see docs/DEPLOY.md). Set SSL/TLS
+# mode to "Full (strict)" in Cloudflare so CF <-> origin stays encrypted.
+
+app.yourdomain.com {
+	root * /srv/mindswipe/web
+	# SPA fallback: /author, /teach, /swipe, /swipe?c=... all serve index.html
+	try_files {path} /index.html
+	file_server
+	encode gzip zstd
+	# Never serve a stale app shell / service worker (hashed assets cache fine)
+	@shell path /index.html /sw.js /manifest.webmanifest
+	header @shell Cache-Control "no-cache"
+
+	tls /etc/caddy/origin.crt /etc/caddy/origin.key
+}
+
+api.yourdomain.com {
+	reverse_proxy localhost:8000   # Supabase Kong gateway
+	tls /etc/caddy/origin.crt /etc/caddy/origin.key
+}
