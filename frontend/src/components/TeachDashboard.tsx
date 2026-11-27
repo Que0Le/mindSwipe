@@ -57,9 +57,11 @@ const VERDICT: Record<string, { label: string; cls: string }> = {
 export default function TeachDashboard({ identity, onClose }: Props) {
   const [tab, setTab] = useState<Tab>(() => tabFromPath());
 
+  // replaceState (not push): tabs get their own URL without piling up history,
+  // so Back / ← Home go straight back to the dashboard.
   const goTab = useCallback((t: Tab) => {
     setTab(t);
-    if (tabFromPath() !== t) window.history.pushState({ ms: "teach" }, "", TAB_PATH[t]);
+    if (tabFromPath() !== t) window.history.replaceState({ ms: "teach" }, "", TAB_PATH[t]);
   }, []);
 
   useEffect(() => {

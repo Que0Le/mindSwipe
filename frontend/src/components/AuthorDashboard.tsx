@@ -72,9 +72,11 @@ export default function AuthorDashboard({ identity, onClose }: Props) {
   const [tab, setTab] = useState<Tab>(() => tabFromPath());
 
   // Switch tab + push its URL (so /author/playlists etc. is a real, back-able link).
+  // replaceState (not push) so tabs don't pile up in history: each tab has its
+  // own URL, but Back / ← Home return straight to the dashboard in one step.
   const goTab = useCallback((t: Tab) => {
     setTab(t);
-    if (tabFromPath() !== t) window.history.pushState({ ms: "author" }, "", TAB_PATH[t]);
+    if (tabFromPath() !== t) window.history.replaceState({ ms: "author" }, "", TAB_PATH[t]);
   }, []);
 
   // Keep the active tab in sync when the user navigates history (Back/Forward).
