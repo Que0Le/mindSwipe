@@ -8,7 +8,7 @@ and run Supabase/DB ops by hand on the box.
 
 ```
 Browser ──HTTPS──> Cloudflare ──> VPS: Caddy ──┬─> /srv/mindswipe/web   (static PWA)
-                                               └─> localhost:8000       (Supabase Kong → PostgREST/GoTrue/Postgres)
+                                               └─> localhost:8000       (Supabase Envoy → PostgREST/GoTrue/Postgres)
 ```
 
 - **Frontend** = static files in `dist/`. Served by Caddy at `app.yourdomain.com`.
@@ -82,8 +82,9 @@ Edit `/srv/supabase/.env`:
 - `API_EXTERNAL_URL=https://api.yourdomain.com`
 - `SUPABASE_PUBLIC_URL=https://api.yourdomain.com`
 - `ADDITIONAL_REDIRECT_URLS=https://app.yourdomain.com`
-- **CORS allowed origin = `https://app.yourdomain.com`** (GoTrue/Kong) — else the
-  browser's API calls fail (different subdomain).
+- **CORS:** nothing to configure. The Supabase gateway (Envoy by default) allows
+  all origins, so `app.` → `api.` calls work. Access is enforced by row-level
+  security, not CORS.
 - `DISABLE_SIGNUP=true` → invite-only; create users in Studio.
 
 ```bash

@@ -4,93 +4,94 @@ Learn while you scroll. A flashcard feed that feels like a short-video app:
 full-screen cards you swipe through, answer inline, and tap for the full
 solution — tuned to be smooth and battery-cheap on a phone.
 
-This is the Phase 1 prototype: a view-only feed of authored flashcards (no user
-accounts, no user-written comments yet), with the data model and API already
-shaped so those can be switched on later without a rewrite.
+This is **Phase 2, build-2**: a multi-tenant demo (public network · paid school ·
+private circle) on one codebase. The app is dashboard-first — home screen with
+stats, assignments, followed topics and playlists — and the swipe feed is a
+session opened from it. Teachers get a class dashboard, authors get Card Studio
+(authoring, playlist curation, assignments), and comments are teacher-moderated.
 
 ## Docs
 
 - [docs/PROJECT.md](docs/PROJECT.md) — vision, audience, principles, and the phase plan
 - [docs/TECH.md](docs/TECH.md) — architecture, data model, API, and scaling path
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phased todo with current status
+- [docs/DEPLOY.md](docs/DEPLOY.md) — production runbook (VPS + Caddy + Cloudflare)
+- [supabase/README.md](supabase/README.md) — running instance, migrations, seeding
 
 ## Stack
 
-- **Backend** — Node + Express + SQLite (`better-sqlite3`). One file, fast reads.
-- **Frontend** — Vite + React + TypeScript, as a PWA.
+- **Frontend** — Vite + React 18 + TypeScript, as a PWA. Talks to Supabase
+  directly via `@supabase/supabase-js`; HTML content is sanitized with DOMPurify.
+- **Backend** — self-hosted **Supabase** (Postgres + PostgREST + Auth). There is
+  no app server in the request path: Row-Level Security is the access control.
+- **Parked** — `backend/` is a Spring Boot (Java 21) app that becomes the trusted
+  tier later (grading, moderation, rollups). Not used or deployed in build-2.
+- **Legacy** — `_OLD/backend/` is the Phase 1 Node + Express + SQLite server,
+  kept for reference only.
 
 ## Run it
 
-```bash
-npm install          # installs both workspaces + seeds the database
-npm run dev          # starts API (:4000) and web (:5173) together
-```
-
-Then open http://localhost:5173. The Vite dev server proxies `/api` to the
-backend, so it's a single origin in the browser.
-
-Useful extras:
+Needs a reachable Supabase instance with the migrations applied (see
+[supabase/README.md](supabase/README.md)).
 
 ```bash
-npm run seed         # re-seed the SQLite database
-npm run build        # production build of the frontend
+npm install          # installs the frontend workspace
+npm run dev          # Vite dev server on :5173 (exposed on the LAN)
 ```
 
-## How it works
+Then open http://localhost:5173. The Supabase URL and publishable key come from
+`VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` (see
+`frontend/.env.production.example`); without them the app falls back to the dev
+box defaults in `frontend/src/supabase.ts`.
 
-### Feed rendering (the part that has to stay smooth)
+Other scripts:
+
+```bash
+npm run build        # production build of the PWA -> frontend/dist
+npm run preview      # serve the production build locally
+./deploy.sh          # build + rsync to the VPS (see docs/DEPLOY.md)
+```
+
+## Database
+
+Schema lives in `supabase/migrations/` (`0001`–`0017`, applied in order); demo
+personas, classes and content live in `supabase/seed/`. The question bank
+(`questions_gymnasium.json`, ~1000 cards) is turned into SQL by
+`supabase/seed/gen-seed.mjs`.
+
+Key pieces: tenants + `membership` (roles `student` / `teacher` / `author` /
+`tenant_admin`), tenant-scoped RLS via `is_member` / `is_staff`, per-tenant
+feature flags (`tenant_config`), `attempt` / `reaction` capture, authoring,
+playlists, assignments, and opaque `public_id`s for deep links (`/swipe?c=<token>`).
+
+## How the feed stays smooth
 
 The feed is a scroll-snap container where each card is one full viewport
 (`scroll-snap-type: y mandatory`). Only a small **window** of cards around the
 active one is mounted — the rest render as empty, full-height slots so the
 scrollbar and position are preserved while the DOM stays tiny. The active index
 is derived from scroll position (rAF-throttled), and the next batch is
-prefetched as you near the end. See `frontend/src/components/Feed.tsx`.
+prefetched as you near the end. Pagination is keyset (cursor), not offset. See
+`frontend/src/components/Feed.tsx`.
 
-### Content model
+## Offline
 
-Everything a card needs to render — including the correct answer and the
-authored explanation — ships in the post payload as HTML/JSON text. No binary
-assets: the "image"-style cards are built with CSS. Shipping the answer is
-intentional (this is learning, not an exam) and is what makes offline grading
-possible.
-
-- `post` — `kind` (`text` | `card`), `topic`, `difficulty`, `questionType`
-  (`mcq` | `reading`), `prompt`, `bodyHtml`, `choices`, `answer`, `detailHtml`,
-  `tags`, `likeCount`.
-- `comment` — `postId`, `posterId`, `kind`, `content`. Only author notes
-  (tips / related / open questions) are seeded for now; the `POST` route is
-  stubbed with `501` so the write path is a visible contract, not a migration.
-
-### API
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/feed?cursor=&limit=&topic=&difficulty=` | Keyset-paginated feed batch |
-| GET | `/api/bundle?topic=&limit=` | One JSON blob (posts + comments) for offline |
-| GET | `/api/posts/:id` | Single post |
-| GET | `/api/posts/:id/comments` | A post's notes/comments |
-| GET | `/api/topics` | Topics with counts |
-| POST | `/api/posts/:id/comments` | Reserved (501) — user comments, later |
-
-Pagination is cursor-based (keyset on `id`), not offset — the correct feed
-primitive, O(1) however deep you scroll.
-
-### Offline
-
-"Save offline" downloads a bundle into IndexedDB (`frontend/src/offline.ts`).
-When the network is gone, the api layer transparently serves the feed and
-comments from there. A service worker caches the app shell in production builds.
-Likes, bookmarks, and answered-questions live in `localStorage`, shaped so a
-real user + sync endpoint can adopt them later.
+**Not implemented in build-2** — planned for a future build (see
+[docs/ROADMAP.md](docs/ROADMAP.md)). The Phase 1 IndexedDB bundle was removed
+when the app moved to Supabase. Today the production service worker (`frontend/public/sw.js`) only caches
+same-origin app files; Supabase data always needs a connection.
 
 ## Project layout
 
 ```
 mindSwipe/
-├─ backend/
-│  └─ src/  db.js · seed.js · index.js
-└─ frontend/
-   └─ src/  App.tsx · api.ts · offline.ts · localState.ts
-            components/  Feed.tsx · Card.tsx · Detail.tsx
+├─ frontend/          PWA (React + TS + Vite)
+│  └─ src/            App.tsx · api.ts · auth.ts · supabase.ts · localState.ts
+│     └─ components/  Feed · Card · Detail · Dashboard · TeachDashboard ·
+│                     AuthorDashboard · CardStudio · PlaylistInsights · …
+├─ supabase/          migrations/ · seed/
+├─ backend/           parked Spring Boot tier (Phase 3)
+├─ _OLD/backend/      legacy Phase 1 Express + SQLite server
+├─ deploy/ · deploy.sh
+└─ docs/
 ```

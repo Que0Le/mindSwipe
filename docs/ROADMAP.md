@@ -46,7 +46,11 @@ below, then moving on.
 - [x] Cap the offline DB size — keep newest full cards up to `maxFullPosts` (150)
       or `maxFullBytes` (5 MB), trim older to id-only stubs (max 1000 records);
       lazy cleanup in `enforceOfflineCap()` on "Prepare offline" only. Tunable via
-      `OFFLINE_CAP` in [offline.ts](../frontend/src/offline.ts).
+      `OFFLINE_CAP` in `offline.ts`.
+  > **Removed in build-1 (commit `90da22e`).** The IndexedDB bundle (`offline.ts`)
+  > was tied to the Express `/bundle` endpoint and was dropped in the move to
+  > Supabase. Offline mode is **deferred to a future build**. See
+  > [Cross-cutting backlog → Offline mode](#cross-cutting-backlog-any-phase).
 - [x] Reflect the current post in the URL (`/?id=123`)
 
 ### Remaining to call Phase 1 "done" (durable — survives the backend swap)
@@ -84,9 +88,9 @@ below, then moving on.
   Vite 6, PWA. Conservative on purpose — see [TECH.md](TECH.md).
 - Feed primitive is **keyset (cursor) pagination** (`id > cursor`), stable and
   O(1) at any depth — the correct choice to keep into Phase 2.
-- Offline is an **IndexedDB bundle** with a lazy size cap; the api layer is
-  network-first with offline fallback. This client contract does not change when
-  the backend moves to Supabase.
+- Offline was an **IndexedDB bundle** with a lazy size cap; the api layer was
+  network-first with offline fallback. *(Removed in build-1. To be rebuilt on
+  Supabase in a future build, see the backlog.)*
 
 ### Design details
 
@@ -557,6 +561,16 @@ Deliver the original vision and prepare for going international.
 
 ## Cross-cutting backlog (any phase)
 
+- [ ] **Offline mode (rebuild on Supabase).** The Phase 1 IndexedDB bundle was
+      removed in build-1 (`90da22e`); today only the app shell is cached. Rebuild
+      it against Supabase: "Prepare offline" downloads a keyset batch of posts +
+      approved comments into IndexedDB, the api layer falls back to it on network
+      failure, and queued `attempt`/`reaction` writes sync on reconnect. Keep the old
+      size cap (150 full cards / 5 MB, id-only stubs beyond). Must respect the
+      per-tenant offline policy in [TECH.md](TECH.md#grading-solution-delivery--offline-policy)
+      (whether content may leave the device, no answer keys for graded cards).
+      The button needs a **timeout + "Cancel"** state, because it hangs with no
+      connection (from `notes.md`).
 - [ ] CI (lint, typecheck, test on push)
 - [ ] Error tracking (frontend + backend)
 - [ ] Performance budget + measurement on low-end phones

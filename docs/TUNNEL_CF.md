@@ -1,0 +1,335 @@
+# Going live through a Cloudflare Tunnel
+
+Goal, on one VPS (`vps4c8gb`, Debian 13):
+
+| URL | Serves |
+| --- | --- |
+| `https://app.sapientoria.com` | the PWA |
+| `https://api.sapientoria.com` | Supabase auth + REST only |
+| `https://sapientoria.com` | a blank homepage |
+
+```
+Browser ─HTTPS─> Cloudflare ═tunnel═> cloudflared ─> Caddy 127.0.0.1:80 ─┬─> /srv/mindswipe/home   (homepage)
+                                      (outbound only)                    ├─> /srv/mindswipe/web    (PWA)
+                                                                         └─> 127.0.0.1:8000        (Supabase)
+```
+
+No web port is open on the VPS; only SSH is. This replaces the Caddy, Cloudflare
+and firewall steps of [DEPLOY.md](DEPLOY.md), which assume open ports 80/443 and
+an origin certificate. You need neither here.
+
+**State on 2026-11-29:** `cloudflared`, Caddy, ufw and the `deploy` user exist;
+the tunnel service runs from `/etc/cloudflared/token`; Supabase is down; `rsync`
+is not installed. These steps have not been run end to end.
+
+Run order matters: **1 firewall → 2 Supabase → 3 database → 4 Caddy → 5 PWA →
+6 Cloudflare → 7 verify.** Commands run on the VPS unless marked *laptop*.
+
+---
+
+## 1. Firewall (ufw)
+
+Allow SSH **first**, so you cannot lock yourself out.
+
+```bash
+sudo ufw allow 22/tcp
+sudo ufw default deny incoming
+sudo ufw default allow outgoing     # the tunnel connects outward (port 7844)
+sudo ufw enable
+sudo ufw status numbered
+```
+
+Delete any rule for 80, 443, 8000, 5432 or 6543: `sudo ufw delete <number>`
+(re-list after each one, because the numbers shift).
+
+> **ufw does not filter Docker's published ports.** That is why step 2 binds them
+> to `127.0.0.1`. Do not skip it.
+
+## 2. Backend (Supabase)
+
+### 2.1 Rebuild `.env`
+
+The current `.env` lacks most settings. Do this **only while the database has
+never started**: generating new secrets afterwards locks you out of your data.
+Run it once.
+
+```bash
+cd /srv/supabase
+docker compose down
+sudo cp .env .env.mine
+sudo cp ~/supabase/docker/.env.example .env
+sudo sh utils/generate-keys.sh --update-env >/dev/null
+sudo sh utils/add-new-auth-keys.sh --update-env >/dev/null
+sudo chown qqq:qqq .env .env.mine
+chmod 600 .env .env.mine
+sudo chmod 600 .env.old
+sudoedit .env
+```
+
+Set these in `.env` (take `DASHBOARD_USERNAME` from `.env.mine`):
+
+```ini
+SUPABASE_PUBLIC_URL=https://api.sapientoria.com
+API_EXTERNAL_URL=https://api.sapientoria.com/auth/v1
+SITE_URL=https://app.sapientoria.com
+ADDITIONAL_REDIRECT_URLS=https://app.sapientoria.com
+DISABLE_SIGNUP=false
+ENABLE_ANONYMOUS_USERS=true
+ENABLE_EMAIL_AUTOCONFIRM=false
+API_GW_HTTP_PORT=127.0.0.1:8000
+COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml
+```
+
+`DISABLE_SIGNUP=false` is there because anonymous sign-in ("Public visitor") is a
+kind of signup. Email signups still need a confirmation mail, and with no real
+SMTP server they cannot be confirmed.
+
+### 2.2 Keep the database ports local
+
+```bash
+sudo tee docker-compose.local.yml >/dev/null <<'EOF'
+services:
+  supavisor:
+    ports: !override
+      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:6543:6543"
+EOF
+```
+
+### 2.3 Start and check
+
+```bash
+docker compose up -d
+docker compose ps                              # all Up / healthy after a minute or two
+ss -ltn | grep -E ':(8000|5432|6543)\b'        # every line must start 127.0.0.1
+```
+
+If a container restarts: `docker compose logs --tail 40 <service>`.
+
+## 3. Database: schema and content
+
+*Laptop*, in the repo root:
+
+```bash
+node supabase/seed/gen-seed.mjs content.sql
+ssh vps4c8gb 'mkdir -p ~/ms-sql'
+scp supabase/migrations/*.sql supabase/seed/*.sql content.sql vps4c8gb:~/ms-sql/
+rm content.sql
+```
+
+VPS, on an **empty** database:
+
+```bash
+cd ~/ms-sql
+run() { echo "== $1"; docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres < "$1"; }
+
+# schema, in order; stops at the first failure
+for f in 00??_*.sql; do case $f in *_demo.sql) ;; *) run "$f" || break ;; esac; done
+
+run content.sql                                # the ~1000 cards; run once
+```
+
+**Demo data (optional, read the warning first):**
+
+```bash
+for f in 0004_*demo.sql 0005_*demo.sql 0006_*demo.sql 0008_*demo.sql 0010_*demo.sql 0012_*demo.sql multi_demo.sql; do
+  run "$f" || break
+done
+```
+
+> **Warning:** the demo seeds create teacher and author accounts with the password
+> `demo1234`, which is in the repo and in the shipped app. On a public site anyone
+> can sign in as them and edit or approve content. Either skip the demo data (the
+> persona switcher then only works for "Public visitor"), or put Cloudflare Access
+> in front (step 6.5) and treat the data as disposable. Access hides the app, but
+> `api.` stays reachable to anyone who knows these passwords.
+
+Finally, make the API reload the schema: `cd /srv/supabase && docker compose restart rest`
+
+## 4. Proxy (Caddy) and the blank homepage
+
+### 4.1 Homepage
+
+```bash
+sudo mkdir -p /srv/mindswipe/home
+sudo tee /srv/mindswipe/home/index.html >/dev/null <<'EOF'
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sapientoria</title>
+</head>
+<body></body>
+</html>
+EOF
+```
+
+To add content later, edit that file. No reload is needed.
+
+### 4.2 Caddyfile
+
+```bash
+sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.orig
+sudo tee /etc/caddy/Caddyfile >/dev/null <<'EOF'
+# Plain HTTP on loopback only: Cloudflare terminates TLS, the tunnel encrypts the hop.
+
+http://sapientoria.com {
+	bind 127.0.0.1
+	root * /srv/mindswipe/home
+	file_server
+}
+
+http://www.sapientoria.com {
+	bind 127.0.0.1
+	redir https://sapientoria.com{uri} permanent
+}
+
+http://app.sapientoria.com {
+	bind 127.0.0.1
+	root * /srv/mindswipe/web
+	encode gzip zstd
+	try_files {path} /index.html
+	@shell path /index.html /sw.js /manifest.webmanifest
+	header @shell Cache-Control "no-cache"
+	file_server
+}
+
+http://api.sapientoria.com {
+	bind 127.0.0.1
+	# Only what the app uses. Studio and the other services stay private.
+	@public path /auth/v1/* /rest/v1/*
+	handle @public {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		respond 404
+	}
+}
+EOF
+sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+sudo systemctl restart caddy
+curl -sI -H 'Host: sapientoria.com' http://127.0.0.1/ | head -1     # 200
+```
+
+**Studio (database UI)** is deliberately not public. *Laptop:*
+`ssh -L 8000:127.0.0.1:8000 vps4c8gb`, then open <http://localhost:8000> and log in
+with `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` from `.env`.
+
+## 5. Frontend (PWA)
+
+*Laptop.* Create `frontend/.env.production` (git ignores it):
+
+```ini
+VITE_SUPABASE_URL=https://api.sapientoria.com
+VITE_SUPABASE_PUBLISHABLE_KEY=<SUPABASE_PUBLISHABLE_KEY from the VPS .env>
+```
+
+Print the key with `ssh vps4c8gb 'grep ^SUPABASE_PUBLISHABLE_KEY= /srv/supabase/.env'`.
+Never copy the secret or service-role key.
+
+```bash
+npm install
+npm run build
+grep -l "api.sapientoria.com" frontend/dist/assets/*.js   # must print a file
+```
+
+If `grep` prints nothing, the build is still pointing at the LAN dev box.
+
+Upload. [`deploy.sh`](../deploy.sh) needs `rsync` on **both** machines; it is
+missing on the VPS and in Git Bash on Windows. Use `scp` instead:
+
+```bash
+scp -r frontend/dist/. deploy@vps4c8gb:/srv/mindswipe/web/
+```
+
+If that is refused, give `deploy` your SSH key (on the VPS):
+
+```bash
+sudo install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+sudo install -m 600 -o deploy -g deploy ~/.ssh/authorized_keys /home/deploy/.ssh/authorized_keys
+```
+
+`scp` leaves old hashed files behind. They are harmless; clear the folder now and
+then.
+
+## 6. Cloudflare
+
+Menu names move around in the dashboard; search for the term if one differs.
+
+### 6.1 Zone
+
+`sapientoria.com` must be added to Cloudflare and show **Active** (registrar
+nameservers pointing to Cloudflare).
+
+### 6.2 Check the tunnel
+
+**Zero Trust → Networks → Connectors (or Tunnels)**. Your tunnel should show
+**Healthy**. Do not create a second one. If it is not listed, you are in the wrong
+Cloudflare account, or the token on the VPS belongs to a deleted tunnel; create a
+tunnel and run the install command the dashboard shows.
+
+### 6.3 Remove conflicting DNS records
+
+**DNS → Records:** delete existing `A`, `AAAA` or `CNAME` records for `@`, `www`,
+`app` and `api`. Keep mail records (`MX`, `TXT`).
+
+### 6.4 Add the routes
+
+Open the tunnel → **Published application routes** (formerly *Public hostnames*).
+Add four, all with the same service:
+
+| Subdomain | Domain | Path | Service |
+| --- | --- | --- | --- |
+| *(empty)* | sapientoria.com | *(empty)* | `HTTP` `127.0.0.1:80` |
+| `www` | sapientoria.com | *(empty)* | `HTTP` `127.0.0.1:80` |
+| `app` | sapientoria.com | *(empty)* | `HTTP` `127.0.0.1:80` |
+| `api` | sapientoria.com | *(empty)* | `HTTP` `127.0.0.1:80` |
+
+Cloudflare creates the DNS records. Leave the HTTP Host Header setting empty, so
+Caddy receives the real hostname and picks the right site. Do **not** point `api`
+straight at port 8000: that would publish Studio.
+
+### 6.5 Security settings
+
+- **SSL/TLS → Edge Certificates:** turn on **Always Use HTTPS**.
+- **Security → Rate limiting:** one rule for hostname `api.sapientoria.com` and
+  path starting `/auth/`, for example 20 requests per 10 seconds per IP, then block.
+- Leave **Bot Fight Mode** off: it can challenge the app's API calls.
+- Do not add a "Cache Everything" rule for `app.` or `api.`.
+- **Optional private demo:** Zero Trust → Access → Applications → self-hosted,
+  `app.sapientoria.com`, allow your e-mail list with one-time PIN. Do **not** gate
+  `api.`; the app's requests would fail.
+
+## 7. Verify
+
+*Laptop:*
+
+```bash
+curl -sI https://sapientoria.com | head -1                  # 200
+curl -sI https://app.sapientoria.com/teach | head -1        # 200 (SPA fallback)
+curl -sI https://api.sapientoria.com/ | head -1             # 404 (Studio hidden)
+curl -s  https://api.sapientoria.com/auth/v1/health -H "apikey: <publishable key>"
+curl -m 8 http://<vps-ip>:8000                              # must fail / time out
+```
+
+Then open the app in a private window: cards load as "Public visitor", and an
+answer survives a reload.
+
+| Symptom | Look at |
+| --- | --- |
+| Cloudflare error 1033 | tunnel down: `systemctl status cloudflared` |
+| 502 | Caddy or Supabase down: `systemctl status caddy`, `docker compose ps` |
+| Blank page on `app.` | files missing in `/srv/mindswipe/web`, or not readable by Caddy |
+| "Signups not allowed" / anonymous disabled | the two signup settings in 2.1, then `docker compose up -d` |
+| 401 on API calls | wrong key in `.env.production`; rebuild and upload |
+| No cards | step 3; restart `rest` |
+
+## After it works
+
+- **Backups:** nightly `pg_dumpall` of `supabase-db`, plus a copy of
+  `/srv/supabase/.env`, both stored off the VPS.
+  `docker exec supabase-db pg_dumpall -U postgres | gzip > ms-$(date +%F).sql.gz`
+- **Updating the app:** step 5 again.
+- **Schema changes:** run only the new migration file, then restart `rest`.
+- **Delete** `.env.mine` once everything works.

@@ -81,7 +81,7 @@ mindSwipe/
       ├─ main.tsx          # bootstrap + SW registration (prod only)
       ├─ App.tsx           # shell: topbar, topic filter, offline, state
       ├─ api.ts            # fetch layer with offline fallback
-      ├─ offline.ts        # IndexedDB bundle store
+      ├─ offline.ts        # IndexedDB bundle store (removed in build-1, future)
       ├─ localState.ts     # localStorage: likes / saves / answers
       ├─ types.ts          # shared types
       └─ components/
@@ -467,20 +467,27 @@ Phase 3 may warrant revisiting it.
 
 ### Offline
 
-[offline.ts](../frontend/src/offline.ts) + [api.ts](../frontend/src/api.ts):
+> **Status: not implemented in build-2. Deferred to a future build.** The design
+> below is the Phase 1 implementation (`offline.ts` against the Express `/bundle`
+> endpoint). It was removed in build-1 (commit `90da22e`) when the app moved to
+> Supabase. It stays here as the reference design for the rebuild. Today only
+> the service worker's cache of same-origin app files remains. See
+> [ROADMAP.md → Cross-cutting backlog](ROADMAP.md#cross-cutting-backlog-any-phase).
+
+`offline.ts` + [api.ts](../frontend/src/api.ts) (Phase 1):
 
 - "Save offline" calls `/bundle`, which returns posts with comments embedded, and
   stores them in IndexedDB (`posts`, `comments`, `meta` stores).
 - The api layer tries the network first and **falls back to IndexedDB** on
   failure, so feed and comments keep working offline.
 - A service worker ([sw.js](../frontend/public/sw.js)) caches the app shell in
-  production builds (network-first for navigations). It deliberately does **not**
-  cache `/api` responses — the explicit offline store owns that data.
+  production builds (network-first for navigations). It caches same-origin files
+  only, never Supabase responses — a rebuilt offline store would own that data.
 
 #### Size cap
 
 The offline store is bounded so it can't grow without limit (the audience is
-phones). `enforceOfflineCap()` in [offline.ts](../frontend/src/offline.ts) keeps
+phones). `enforceOfflineCap()` in `offline.ts` kept (Phase 1; the rebuild should do the same)
 the **newest** full cards up to a count *or* a byte budget — whichever is hit
 first — and trims the rest to **id-only stubs**:
 
