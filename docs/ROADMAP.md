@@ -143,7 +143,7 @@ flags + RLS scoping** — same codebase, same feed.
 ### Minimal infrastructure (just enough to make the three visibly different)
 
 - [ ] **Supabase** as the backbone: one Postgres instance + Auth + RLS + auto
-      REST API. Repoint the PWA's [api.ts](../frontend/src/api.ts) at it behind a
+      REST API. Repoint the PWA's [api.ts](../frontend/src/api/index.ts) at it behind a
       thin client wrapper (portability — see Tech details).
 - [ ] **Data model:** `tenant`, `membership(user, tenant, role)`,
       `tenant_config` (plan + feature flags); add `post.tenant_id` +
@@ -180,6 +180,8 @@ flags + RLS scoping** — same codebase, same feed.
 > teacher-moderated **Review** queue approves/rejects with a reason.
 > Playlist **curation** (create/rename/delete, add/remove via a membership
 > checkbox) and **assignment** of a playlist to the tenant live in the studio.
+> *(Creating and deleting a playlist lost their buttons in `1165eda`; the API
+> functions remain.)*
 > **Delete card** cascades activity (0014). Migrations 0012–0016; see
 > `components/CardStudio.tsx`, `AuthorDashboard.tsx`.
 
@@ -511,6 +513,33 @@ group by a.user_id, a.tenant_id;
   existing feed/detail UI, not a new app — keep the swipe experience primary.
 - Dashboards favor a few legible signals (cards answered, mastery, engagement)
   over a wall of metrics.
+
+---
+
+## Carried over from Phase 2
+
+Phase 2 is merged. Open at the merge (2026-11-29):
+
+**Features**
+- [ ] Create and delete a playlist in the studio (API exists, no buttons)
+- [ ] Loading and error states: placeholders, retry, empty messages
+- [ ] Search and difficulty filter
+- [ ] Progress and mastery per topic
+- [ ] Bulk card import
+- [ ] Provider view that leaves out private tenants
+- [ ] Strict subject / class access (today the subject view only filters)
+- [ ] Weekly playlist release
+
+**Before real users**
+- [ ] Privacy notice (includes the 14-day access log with IP addresses)
+- [ ] CI, frontend tests, accessibility pass, real app icons
+
+**Operations**
+- [ ] Backups: a sign-in returned 500 after a test run; find the cause, enable the
+      nightly timer, copy backups off the server ([backup.md](backup.md))
+- [ ] VPS is offline; going live needs migration `0018` and a new build
+- [ ] Cloudflare: "Always Use HTTPS" and a rate limit on `/auth/`
+- [ ] Card editor: the "Write" tab and the studio editor overlap; merge them
 
 ---
 

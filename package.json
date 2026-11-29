@@ -10,6 +10,8 @@
     "dev": "npm -w frontend run dev",
     "build": "npm -w frontend run build",
     "preview": "npm -w frontend run preview",
+    "test": "python deploy/watch/test_watch.py",
+    "test:db": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/review_test.sql",
     "demo:reset": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -U supabase_admin -d postgres\" < supabase/demo/reset.sql",
     "demo:snapshot": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -U supabase_admin -d postgres\" < supabase/demo/snapshot.sql"
   }

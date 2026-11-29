@@ -15,7 +15,11 @@ session opened from it. Teachers get a class dashboard, authors get Card Studio
 - [docs/PROJECT.md](docs/PROJECT.md) — vision, audience, principles, and the phase plan
 - [docs/TECH.md](docs/TECH.md) — architecture, data model, API, and scaling path
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phased todo with current status
-- [docs/DEPLOY.md](docs/DEPLOY.md) — production runbook (VPS + Caddy + Cloudflare)
+- [docs/DEMO.md](docs/DEMO.md) — demo walkthrough and data reset
+- [docs/TUNNEL_CF.md](docs/TUNNEL_CF.md) — how the VPS is deployed (Cloudflare Tunnel)
+- [docs/DEPLOY.md](docs/DEPLOY.md) — alternative deployment with open ports
+- [docs/alert.md](docs/alert.md) — alerts on probing of sensitive paths
+- [docs/backup.md](docs/backup.md) — backups and security updates
 - [supabase/README.md](supabase/README.md) — running instance, migrations, seeding
 
 ## Stack
@@ -49,12 +53,15 @@ Other scripts:
 ```bash
 npm run build        # production build of the PWA -> frontend/dist
 npm run preview      # serve the production build locally
-./deploy.sh          # build + rsync to the VPS (see docs/DEPLOY.md)
+npm test             # tests of the VPS watch tool (needs Python)
+npm run test:db      # SQL tests against the dev box (changes nothing)
+npm run demo:reset   # restore the demo data on the dev box (see docs/DEMO.md)
+./deploy.sh          # build + rsync to the VPS (see docs/TUNNEL_CF.md)
 ```
 
 ## Database
 
-Schema lives in `supabase/migrations/` (`0001`–`0017`, applied in order); demo
+Schema lives in `supabase/migrations/` (`0001`–`0018`, applied in order); demo
 personas, classes and content live in `supabase/seed/`. The question bank
 (`questions_gymnasium.json`, ~1000 cards) is turned into SQL by
 `supabase/seed/gen-seed.mjs`.
@@ -62,7 +69,7 @@ personas, classes and content live in `supabase/seed/`. The question bank
 Key pieces: tenants + `membership` (roles `student` / `teacher` / `author` /
 `tenant_admin`), tenant-scoped RLS via `is_member` / `is_staff`, per-tenant
 feature flags (`tenant_config`), `attempt` / `reaction` capture, authoring,
-playlists, assignments, and opaque `public_id`s for deep links (`/swipe?c=<token>`).
+playlists, assignments, spaced repetition (`my_review`), and opaque `public_id`s for deep links (`/swipe?c=<token>`).
 
 ## How the feed stays smooth
 
@@ -86,12 +93,12 @@ same-origin app files; Supabase data always needs a connection.
 ```
 mindSwipe/
 ├─ frontend/          PWA (React + TS + Vite)
-│  └─ src/            App.tsx · api.ts · auth.ts · supabase.ts · localState.ts
+│  └─ src/            App.tsx · api/ · auth.ts · supabase.ts · localState.ts
 │     └─ components/  Feed · Card · Detail · Dashboard · TeachDashboard ·
 │                     AuthorDashboard · CardStudio · PlaylistInsights · …
-├─ supabase/          migrations/ · seed/
+├─ supabase/          migrations/ · seed/ · tests/ · demo/
 ├─ backend/           parked Spring Boot tier (Phase 3)
 ├─ _OLD/backend/      legacy Phase 1 Express + SQLite server
-├─ deploy/ · deploy.sh
+├─ deploy/ · deploy.sh VPS config: Caddy, watch/ (alerts), backup/
 └─ docs/
 ```

@@ -1,5 +1,9 @@
 # mindSwipe — deployment runbook
 
+> **The current VPS is not set up this way.** It uses a Cloudflare Tunnel with no
+> open web ports: follow [TUNNEL_CF.md](TUNNEL_CF.md). This page is the
+> alternative with open ports 80/443.
+
 A one-person setup: a static PWA + self-hosted Supabase on one VPS, behind
 Cloudflare. No CI service — you build/push from your laptop with `deploy.sh`,
 and run Supabase/DB ops by hand on the box.
@@ -67,7 +71,7 @@ curl -fsSL https://get.docker.com | sudo sh     # docker for the admin only
 
 ```bash
 git clone --depth 1 https://github.com/supabase/supabase
-sudo mkdir -p /srv/supabase && sudo cp -r supabase/docker/* /srv/supabase/
+sudo mkdir -p /srv/supabase && sudo cp -r supabase/docker/. /srv/supabase/   # "/." includes dotfiles
 cd /srv/supabase && cp .env.example .env && chmod 600 .env
 ```
 
@@ -148,12 +152,8 @@ cp frontend/.env.production.example frontend/.env.production   # fill URL + anon
 
 ## Operations
 
-- **Backups (do this):** nightly `pg_dump` + copy offsite.
-  ```bash
-  docker exec supabase-db pg_dump -U postgres postgres | gzip > ~/backups/ms-$(date +%F).sql.gz
-  ```
-  Put it in `cron` and sync the file to object storage.
-- **Updates:** `apt` security patches (`unattended-upgrades`); `docker compose pull && up -d` for Supabase; redeploy the PWA with `./deploy.sh`.
+- **Backups and security updates:** see [backup.md](backup.md).
+- **Updates:** `docker compose pull && up -d` for Supabase; redeploy the PWA with `./deploy.sh`.
 - **Rollback PWA:** keep the previous `dist/` (git tag the release); re-rsync it.
 
 ## Rules that keep you safe
