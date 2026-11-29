@@ -51,7 +51,7 @@ Other scripts:
 ```bash
 npm run build        # production build of the PWA -> frontend/dist
 npm run preview      # serve the production build locally
-npm test             # tests of the VPS watch tool (needs Python)
+npm test             # maths splitting + VPS watch tool (needs Node 24, Python)
 npm run test:db      # SQL tests against the dev box (changes nothing)
 npm run demo:reset   # restore the demo data on the dev box (see docs/DEMO.md)
 ./deploy.sh          # build + rsync to the VPS (see docs/TUNNEL_CF.md)
@@ -68,6 +68,12 @@ Key pieces: tenants + `membership` (roles `student` / `teacher` / `author` /
 `tenant_admin`), tenant-scoped RLS via `is_member` / `is_staff`, per-tenant
 feature flags (`tenant_config`), `attempt` / `reaction` capture, authoring,
 playlists, assignments, spaced repetition (`my_review`), and opaque `public_id`s for deep links (`/swipe?c=<token>`).
+
+## Maths in cards
+
+Questions, choices and explanations are stored as raw text and rendered with
+KaTeX: `$...$` inline, `$$...$$` on its own line, `\$` for a dollar sign.
+Sample cards: `supabase/seed/0019_math_demo.sql`.
 
 ## How the feed stays smooth
 

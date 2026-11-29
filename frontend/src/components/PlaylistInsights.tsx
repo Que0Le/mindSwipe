@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CardInsight } from "../types";
 import { getPlaylistInsights } from "../api";
+import MathText from "./MathText";
 
 interface Props {
   playlistId: number;
@@ -72,7 +73,9 @@ export default function PlaylistInsights({ playlistId, title, onClose }: Props) 
                 <div className={`insight-card lvl-${level(c.correctRate)}`} key={c.postId}>
                   <div className="insight-top">
                     <span className="insight-pos">#{c.position}</span>
-                    <span className="insight-prompt">{c.prompt}</span>
+                    <span className="insight-prompt">
+                      <MathText text={c.prompt} />
+                    </span>
                   </div>
 
                   {c.attempts === 0 ? (
@@ -101,7 +104,9 @@ export default function PlaylistInsights({ playlistId, title, onClose }: Props) 
                                 key={d.choiceId}
                               >
                                 <span className="dkey">{d.choiceId.toUpperCase()}</span>
-                                <span className="dtext">{d.text}</span>
+                                <span className="dtext">
+                                  <MathText text={d.text} />
+                                </span>
                                 <span className="dbar">
                                   <span style={{ width: `${d.pickRate}%` }} />
                                 </span>

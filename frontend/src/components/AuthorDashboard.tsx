@@ -8,6 +8,7 @@ import {
   updateDraft,
 } from "../api";
 import CardStudio from "./CardStudio";
+import MathText from "./MathText";
 
 interface Props {
   identity: Identity;
@@ -374,7 +375,9 @@ export default function AuthorDashboard({ identity, onClose }: Props) {
                         {d.subject || "—"} · {d.topic || "—"}
                       </span>
                     </div>
-                    <p className="draft-prompt">{d.prompt}</p>
+                    <p className="draft-prompt">
+                      <MathText text={d.prompt} />
+                    </p>
                     {d.status === "rejected" && d.reviewNote && (
                       <p className="draft-note">Reviewer: {d.reviewNote}</p>
                     )}
@@ -415,16 +418,22 @@ export default function AuthorDashboard({ identity, onClose }: Props) {
                   </span>
                   <span className="review-vis">{d.visibility === "public" ? "Public" : "School"}</span>
                 </div>
-                <p className="review-prompt">{d.prompt}</p>
+                <p className="review-prompt">
+                  <MathText text={d.prompt} />
+                </p>
                 <ul className="review-choices">
                   {d.choices.map((c) => (
                     <li key={c.id} className={d.correct.includes(c.id) ? "correct" : ""}>
                       {d.correct.includes(c.id) ? "✓ " : ""}
-                      {c.text}
+                      <MathText text={c.text} />
                     </li>
                   ))}
                 </ul>
-                {d.explanation && <p className="review-expl">{d.explanation}</p>}
+                {d.explanation && (
+                  <p className="review-expl">
+                    <MathText text={d.explanation} />
+                  </p>
+                )}
 
                 {rejecting?.id === d.id ? (
                   <div className="reject-box">

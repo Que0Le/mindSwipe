@@ -718,6 +718,15 @@ body {
   margin-top: 10px;
 }
 
+/* ---------- maths ---------- */
+/* A long formula scrolls sideways instead of stretching a narrow card. */
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
 /* ---------- sections ---------- */
 .dash-sec {
   margin-top: 26px;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Post } from "../types";
-import { sanitizeHtml } from "../sanitize";
+import { richHtml } from "../math";
+import MathText from "./MathText";
 
 /** Correct only when the chosen set exactly matches the correct set. */
 export function isCorrectAnswer(post: Post, picks: string[]): boolean {
@@ -91,12 +92,14 @@ export default function Card({
           </span>
         </div>
 
-        <h2 className="prompt">{post.prompt}</h2>
+        <h2 className="prompt">
+          <MathText text={post.prompt} />
+        </h2>
 
         {/* Authored content, rendered as HTML by design and run through DOMPurify
             so the render path is safe once author/UGC sources arrive. */}
         {post.bodyHtml && (
-          <div className="post-html" dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.bodyHtml) }} />
+          <div className="post-html" dangerouslySetInnerHTML={{ __html: richHtml(post.bodyHtml) }} />
         )}
 
         {isMcq && (
@@ -113,7 +116,9 @@ export default function Card({
                   aria-checked={pickedSet.has(c.id)}
                 >
                   <span className="choice-key">{c.id.toUpperCase()}</span>
-                  <span className="choice-text">{c.text}</span>
+                  <span className="choice-text">
+                    <MathText text={c.text} />
+                  </span>
                   <i className="mark" aria-hidden="true">
                     {answered ? (correctSet.has(c.id) ? "✓" : pickedSet.has(c.id) ? "✗" : "") : ""}
                   </i>
@@ -137,7 +142,8 @@ export default function Card({
         {/* Always rendered so its space is reserved up front; it only fades in
             on evaluation — no layout shift. */}
         {post.answer.explanation && (
-          <p className={`explanation ${answered ? "show" : ""}`}>{post.answer.explanation}</p>
+          <p className={`explanation ${answered ? "show" : ""}`}><MathText text={post.answer.explanation} />
+          </p>
         )}
 
         <button className="more-link" onClick={() => onOpen(post)}>

@@ -15,6 +15,7 @@ import {
   updateDraft,
   updatePlaylist,
 } from "../api";
+import MathText from "./MathText";
 
 // Card studio (unified): a playlist rail, a STABLE topic→card explorer, and the
 // editor + preview. Topics are folders, cards are files. Selecting a playlist
@@ -478,16 +479,20 @@ export default function CardStudio({ tenantId, isStaff, onCardsChanged }: Props)
         ) : (
           <div className="st-card">
             <div className="st-card-meta">{preview.subject || "—"} · {DIFF[preview.difficulty] ?? "—"}</div>
-            <p className="st-card-q">{preview.prompt || "(empty)"}</p>
+            <p className="st-card-q">
+              <MathText text={preview.prompt || "(empty)"} />
+            </p>
             <ul className="st-card-choices">
               {preview.choices.map((ch) => (
                 <li key={ch.id} className={preview.correct.includes(ch.id) ? "ok" : ""}>
                   {preview.correct.includes(ch.id) ? "✓ " : ""}
-                  {ch.text}
+                  <MathText text={ch.text} />
                 </li>
               ))}
             </ul>
-            {preview.explanation && <p className="st-card-expl">{preview.explanation}</p>}
+            {preview.explanation && <p className="st-card-expl">
+                <MathText text={preview.explanation} />
+              </p>}
           </div>
         )}
       </aside>

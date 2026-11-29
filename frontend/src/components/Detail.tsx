@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Comment, Identity, Post } from "../types";
 import { getComments, moderateComment, postComment } from "../api";
-import { sanitizeHtml } from "../sanitize";
+import { richHtml } from "../math";
+import MathText from "./MathText";
 
 interface Props {
   post: Post;
@@ -86,22 +87,26 @@ export default function Detail({ post, identity, onClose }: Props) {
         </header>
 
         <div className="detail-content">
-          <h2 className="prompt">{post.prompt}</h2>
+          <h2 className="prompt">
+            <MathText text={post.prompt} />
+          </h2>
           {post.bodyHtml && (
-            <div className="post-html" dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.bodyHtml) }} />
+            <div className="post-html" dangerouslySetInnerHTML={{ __html: richHtml(post.bodyHtml) }} />
           )}
 
           {post.answer.explanation && (
             <div className="answer-box">
               <h3>Answer</h3>
-              <p>{post.answer.explanation}</p>
+              <p>
+                <MathText text={post.answer.explanation} />
+              </p>
             </div>
           )}
 
           {post.detailHtml && (
             <div
               className="detail-notes post-html"
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.detailHtml) }}
+              dangerouslySetInnerHTML={{ __html: richHtml(post.detailHtml) }}
             />
           )}
 
