@@ -31,7 +31,7 @@ Run order matters: **1 firewall → 2 Supabase → 3 database → 4 Caddy → 5 
 Allow SSH **first**, so you cannot lock yourself out.
 
 ```bash
-sudo ufw allow 22/tcp
+sudo ufw allow "$(sudo sshd -T | awk '/^port /{print $2}')/tcp"   # the port sshd really uses
 sudo ufw default deny incoming
 sudo ufw default allow outgoing     # the tunnel connects outward (port 7844)
 sudo ufw enable
@@ -336,9 +336,7 @@ answer survives a reload.
 
 ## After it works
 
-- **Backups:** nightly `pg_dumpall` of `supabase-db`, plus a copy of
-  `/srv/supabase/.env`, both stored off the VPS.
-  `docker exec supabase-db pg_dumpall -U postgres | gzip > ms-$(date +%F).sql.gz`
+- **Backups and security updates:** see [backup.md](backup.md).
 - **Updating the app:** step 5 again.
 - **Schema changes:** run only the new migration file, then restart `rest`.
 - **Delete** `.env.mine` once everything works.

@@ -1,0 +1,10 @@
+[Unit]
+Description=mindSwipe backup, nightly
+
+[Timer]
+OnCalendar=*-*-* 03:30 Europe/Berlin
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

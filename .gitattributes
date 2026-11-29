@@ -1,1 +1,2 @@
 deploy/watch/** text eol=lf
+deploy/backup/** text eol=lf

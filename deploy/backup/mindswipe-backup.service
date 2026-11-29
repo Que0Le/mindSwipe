@@ -1,0 +1,7 @@
+[Unit]
+Description=mindSwipe backup
+OnFailure=mindswipe-watch@backup-failed.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/mindswipe-backup/backup.sh

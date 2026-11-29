@@ -5,6 +5,7 @@
   watch.py check                 alert on Discord if a threshold is crossed
   watch.py daily                 24 h summary on Discord
   watch.py test                  send a test message
+  watch.py backup-failed         tell Discord the nightly backup failed
 
 Discord only ever gets counts and sanitized paths: no IPs, no user names.
 """
@@ -221,7 +222,7 @@ def cmd_daily():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["report", "check", "daily", "test"])
+    parser.add_argument("command", choices=["report", "check", "daily", "test", "backup-failed"])
     parser.add_argument("--hours", type=int, default=24)
     args = parser.parse_args()
     if args.command == "report":
@@ -230,5 +231,8 @@ if __name__ == "__main__":
         cmd_check()
     elif args.command == "daily":
         cmd_daily()
+    elif args.command == "backup-failed":
+        send("mindSwipe backup FAILED", ["No new backup was written.",
+                                        "See: journalctl -u mindswipe-backup"])
     elif not send("mindSwipe watch", ["Test message. Alerts will arrive here."]):
         sys.exit(1)
