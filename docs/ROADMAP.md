@@ -126,8 +126,11 @@ flags + RLS scoping** — same codebase, same feed.
 > **authoring pipeline + Card Studio** with **playlist curation**, **assignment
 > creation**, per-playlist **colours** (0015), **delete card** (0014) and
 > **opaque public ids** (0016), plus real URL routing for every page/tab.
-> Still deferred: **spaced-repetition / "due today"** (the learning engine),
-> bulk import, CI/tests, and deployment. Latest migrations: 0012–0016.
+> Still deferred at that date: spaced repetition, bulk import, CI/tests, and
+> deployment.
+>
+> **Update (2026-11-29).** Spaced repetition and "Due today" shipped (0018).
+> Still deferred: bulk import and CI.
 
 ### The three audiences
 
@@ -162,8 +165,10 @@ flags + RLS scoping** — same codebase, same feed.
 - [ ] Server-side grading → `attempt` records (client grading stays for instant
       feedback)
 - [ ] Progress tracking per card / topic (mastery)
-- [ ] Spaced-repetition scheduling (surface weak / due cards sooner)
-- [ ] "Due today" / review session mode
+- [x] Spaced-repetition scheduling: fixed intervals (1 / 3 / 7 / 21 days), derived
+      from `attempt` by the `my_review` view (0018); test in
+      `supabase/tests/review_test.sql`. *(later: tune per student, mix in new cards)*
+- [x] "Due today" / review session mode (up to 20 cards, most overdue first)
 
 ### Content, authoring & moderation
 

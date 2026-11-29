@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FeedSource, Post } from "../types";
 import { getFeed } from "../api";
-import Card from "./Card";
+import Card, { isCorrectAnswer } from "./Card";
 
 interface Props {
   source: FeedSource;
@@ -16,6 +16,7 @@ interface Props {
   onOpen: (post: Post) => void;
   onActiveChange?: (post: Post | null) => void;
   resetToken?: number;
+  onExit: () => void;
 }
 
 const BATCH = 8;
@@ -34,6 +35,7 @@ export default function Feed({
   onOpen,
   onActiveChange,
   resetToken,
+  onExit,
 }: Props) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [hasMore, setHasMore] = useState(true);
@@ -107,6 +109,11 @@ export default function Feed({
     return () => el.removeEventListener("scroll", onScroll);
   }, [posts.length, loadMore]);
 
+  const reviewing = source.type === "review";
+  const done = posts.filter((p) => answers[p.id]);
+  const correctCount = done.filter((p) => isCorrectAnswer(p, answers[p.id])).length;
+  const skipped = posts.length - done.length;
+
   return (
     <div className="feed" ref={scrollerRef}>
       {posts.map((post, i) => {
@@ -135,15 +142,33 @@ export default function Feed({
 
       {posts.length === 0 && (
         <section className="slot">
-          <div className="empty">{loading ? "Loading cards…" : "No cards here yet."}</div>
+          <div className="empty">
+            {loading ? "Loading cards…" : reviewing ? "Nothing due right now." : "No cards here yet."}
+          </div>
         </section>
       )}
 
       {!hasMore && posts.length > 0 && (
         <section className="slot">
           <div className="empty">
-            <p>You&apos;ve reached the end.</p>
-            <p className="empty-sub">That&apos;s every card in this set.</p>
+            {reviewing ? (
+              <>
+                <p>
+                  {correctCount} of {done.length} correct
+                </p>
+                <p className="empty-sub">
+                  {skipped > 0 ? `${skipped} not answered, still due.` : "Review session done."}
+                </p>
+                <button className="start-hero" onClick={onExit}>
+                  Back to dashboard
+                </button>
+              </>
+            ) : (
+              <>
+                <p>You&apos;ve reached the end.</p>
+                <p className="empty-sub">That&apos;s every card in this set.</p>
+              </>
+            )}
           </div>
         </section>
       )}

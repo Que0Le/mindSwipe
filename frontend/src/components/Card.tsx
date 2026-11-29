@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { Post } from "../types";
 import { sanitizeHtml } from "../sanitize";
 
+/** Correct only when the chosen set exactly matches the correct set. */
+export function isCorrectAnswer(post: Post, picks: string[]): boolean {
+  const correct = new Set(post.answer.correct);
+  return picks.length === correct.size && picks.every((id) => correct.has(id));
+}
+
 const DIFFICULTY = ["", "Beginner", "Easy", "Medium", "Hard", "Expert"];
 
 interface Props {
@@ -72,9 +78,7 @@ export default function Card({
     return "dim";
   }
 
-  // Correct only when the chosen set exactly matches the correct set.
-  const isCorrect =
-    answered && picks.length === correctSet.size && picks.every((id) => correctSet.has(id));
+  const isCorrect = answered && isCorrectAnswer(post, picks);
   const likeCount = post.likeCount + (liked ? 1 : 0);
 
   return (

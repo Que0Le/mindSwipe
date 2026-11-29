@@ -191,7 +191,14 @@ export type FeedSource =
   | { type: "topic"; topic: string }
   | { type: "random"; topics: string[] }
   | { type: "playlist"; playlistId: number; title?: string }
-  | { type: "assignment"; assignmentId: number; title?: string };
+  | { type: "assignment"; assignmentId: number; title?: string }
+  | { type: "review" };
+
+/** Spaced repetition: cards due now, and the next date if none are. */
+export interface ReviewSummary {
+  due: number;
+  nextOn: string | null; // YYYY-MM-DD
+}
 
 // --- comments (teacher-moderated student discussion) -----------------------
 

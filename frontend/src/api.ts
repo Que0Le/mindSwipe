@@ -16,6 +16,7 @@ import type {
   ModerationStatus,
   Playlist,
   Post,
+  ReviewSummary,
   Role,
   Stats,
   TopicMastery,
@@ -151,6 +152,8 @@ interface FeedParams {
   limit?: number;
 }
 
+const REVIEW_SESSION = 20;
+
 /**
  * The one feed engine. Large open-ended sources (all / topic / random) are
  * keyset-paginated (id > cursor); bounded curated sources (playlist / assignment)
@@ -170,6 +173,29 @@ export async function getFeed({ source, cursor = 0, limit = 8 }: FeedParams): Pr
       .map((r) => r.post)
       .filter((p): p is DbPost & { status: string } => !!p && p.status === "approved")
       .map(mapPost);
+    return { items, nextCursor: null, hasMore: false };
+  }
+
+  if (source.type === "review") {
+    // my_review (migration 0018) is the caller's schedule; most overdue first.
+    const { data: due, error: dueErr } = await supabase
+      .from("my_review")
+      .select("post_id")
+      .eq("is_due", true)
+      .order("due_on", { ascending: true })
+      .order("post_id", { ascending: true })
+      .limit(REVIEW_SESSION);
+    if (dueErr) throw dueErr;
+    const postIds = ((due ?? []) as { post_id: number }[]).map((r) => r.post_id);
+    if (postIds.length === 0) return { items: [], nextCursor: null, hasMore: false };
+    const { data, error } = await supabase
+      .from("post")
+      .select(POST_COLS)
+      .in("id", postIds)
+      .eq("status", "approved");
+    if (error) throw error;
+    const byId = new Map(((data ?? []) as unknown as DbPost[]).map((p) => [p.id, p]));
+    const items = postIds.flatMap((id) => (byId.has(id) ? [mapPost(byId.get(id)!)] : []));
     return { items, nextCursor: null, hasMore: false };
   }
 
@@ -257,6 +283,18 @@ export async function getStats(): Promise<Stats> {
   await ensureAuth();
   const { data } = await supabase.from("my_stats").select("*").maybeSingle();
   return (data as Stats) ?? { answered: 0, correct: 0, likes: 0, viewed: 0 };
+}
+
+/** null if the schedule can't be read, so the dashboard just hides it. */
+export async function getReviewSummary(): Promise<ReviewSummary | null> {
+  await ensureAuth();
+  const [due, next] = await Promise.all([
+    supabase.from("my_review").select("post_id", { count: "exact", head: true }).eq("is_due", true),
+    supabase.from("my_review").select("due_on").eq("is_due", false).order("due_on").limit(1),
+  ]);
+  if (due.error || next.error) return null;
+  const rows = (next.data ?? []) as { due_on: string }[];
+  return { due: due.count ?? 0, nextOn: rows[0]?.due_on ?? null };
 }
 
 export async function getTopicMastery(): Promise<TopicMastery[]> {
@@ -937,13 +975,17 @@ export async function getUserState(): Promise<{ likes: BoolMap; answers: AnswerM
   await ensureAuth();
   const likes: BoolMap = {};
   const answers: AnswerMap = {};
+  // Filter by user: staff may also read their students' attempts. Newest first,
+  // so the API's row limit drops old history rather than recent answers.
+  const uid = await currentUserId();
+  if (!uid) return { likes, answers };
   const [reacts, atts] = await Promise.all([
     supabase.from("reaction").select("post_id,kind").eq("kind", "like"),
-    supabase.from("attempt").select("post_id,selected").order("id", { ascending: true }),
+    supabase.from("attempt").select("post_id,selected").eq("user_id", uid).order("id", { ascending: false }),
   ]);
   for (const r of (reacts.data ?? []) as { post_id: number }[]) likes[r.post_id] = true;
   for (const a of (atts.data ?? []) as { post_id: number; selected: string[] }[]) {
-    if (Array.isArray(a.selected) && a.selected.length) answers[a.post_id] = a.selected;
+    if (Array.isArray(a.selected) && a.selected.length) answers[a.post_id] ??= a.selected;
   }
   return { likes, answers };
 }

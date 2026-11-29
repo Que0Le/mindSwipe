@@ -713,6 +713,11 @@ body {
   cursor: pointer;
 }
 
+.hero > .start-hero + .start-hero,
+.hero > .sec-empty + .start-hero {
+  margin-top: 10px;
+}
+
 /* ---------- sections ---------- */
 .dash-sec {
   margin-top: 26px;

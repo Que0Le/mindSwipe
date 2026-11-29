@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Assignment, FeedSource, Identity, Playlist, Stats, TopicMastery } from "../types";
+import type {
+  Assignment,
+  FeedSource,
+  Identity,
+  Playlist,
+  ReviewSummary,
+  Stats,
+  TopicMastery,
+} from "../types";
 import {
   addTopicInterest,
   getAssignments,
   getPlaylists,
+  getReviewSummary,
   getStats,
   getTopicInterests,
   getTopicMastery,
@@ -46,6 +55,7 @@ export default function Dashboard({
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
 
+  const [review, setReview] = useState<ReviewSummary | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ topic: string; count: number }[]>([]);
   const [insights, setInsights] = useState<{ id: number; title: string } | null>(null);
@@ -68,6 +78,7 @@ export default function Dashboard({
   useEffect(() => {
     getStats().then(setStats);
     getTopicMastery().then(setMastery);
+    getReviewSummary().then(setReview);
     reloadInterests();
     if (isMember) {
       getPlaylists().then(setPlaylists);
@@ -133,6 +144,21 @@ export default function Dashboard({
               <span>seen</span>
             </div>
           </div>
+          {review && review.due > 0 && (
+            <button className="start-hero" onClick={() => onStartSession({ type: "review" })}>
+              ↻ Due today: {review.due}
+            </button>
+          )}
+          {review && review.due === 0 && review.nextOn && (
+            <p className="sec-empty">
+              Nothing due today. Next review:{" "}
+              {new Date(`${review.nextOn}T00:00`).toLocaleDateString("en-GB", {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+              })}
+            </p>
+          )}
           <button className="start-hero" onClick={() => onStartSession(randomSource)}>
             ▶ Start {interests.length > 0 ? "from my topics" : "swiping"}
           </button>

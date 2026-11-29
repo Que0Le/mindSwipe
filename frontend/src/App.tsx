@@ -37,6 +37,8 @@ function sourceTitle(s: FeedSource): string {
       return s.title ?? "Assignment";
     case "random":
       return "My topics";
+    case "review":
+      return "Due today";
     default:
       return "All cards";
   }
@@ -81,6 +83,9 @@ export default function App() {
   const [likes, setLikes] = useState<BoolMap>(() => loadLikes());
   const [saves, setSaves] = useState<BoolMap>(() => loadSaves());
   const [answers, setAnswers] = useState<AnswerMap>(() => loadAnswers());
+
+  // A review asks answered cards again, so it keeps its own answers per session.
+  const [reviewAnswers, setReviewAnswers] = useState<AnswerMap>({});
 
   const viewed = useRef<Set<number>>(new Set());
   // True while the detail overlay is open, so swipe-driven URL updates don't
@@ -181,6 +186,7 @@ export default function App() {
 
   const startSession = useCallback((s: FeedSource) => {
     setSource(s);
+    setReviewAnswers({});
     setFeedInitialId(null); // an explicit session starts at the top
     setView("swipe");
     viewed.current = new Set();
@@ -269,6 +275,7 @@ export default function App() {
     setMenuOpen(false);
     setAnswers({});
     saveAnswers({});
+    setReviewAnswers({});
     setLikes({});
     saveLikes({});
     setSaves({});
@@ -283,9 +290,10 @@ export default function App() {
   }
 
   function recordAnswer(id: number, choiceIds: string[], durationMs?: number) {
-    if (answers[id]) return;
+    const reviewing = source.type === "review";
+    if (reviewing ? reviewAnswers[id] : answers[id]) return;
+    if (reviewing) setReviewAnswers((prev) => ({ ...prev, [id]: choiceIds }));
     setAnswers((prev) => {
-      if (prev[id]) return prev;
       const next = { ...prev, [id]: choiceIds };
       saveAnswers(next);
       return next;
@@ -366,7 +374,8 @@ export default function App() {
         initialId={feedInitialId}
         likes={likes}
         saves={saves}
-        answers={answers}
+        answers={source.type === "review" ? reviewAnswers : answers}
+        onExit={exitToDashboard}
         onToggleLike={toggleLike}
         onToggleSave={toggleSave}
         onAnswer={recordAnswer}
