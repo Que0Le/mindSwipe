@@ -1,0 +1,10 @@
+[Unit]
+Description=mindSwipe watch: daily summary
+
+[Timer]
+OnCalendar=*-*-* 08:00 Europe/Berlin
+Persistent=true
+Unit=mindswipe-watch@daily.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,71 @@
+# VPS Caddyfile for the Cloudflare Tunnel setup (see docs/TUNNEL_CF.md).
+# Plain HTTP on loopback only: Cloudflare terminates TLS.
+
+# Access log for deploy/watch (see docs/alert.md). logrotate keeps 14 days.
+(access_log) {
+	log {
+		output file /var/log/caddy/access.log {
+			roll_disabled
+		}
+		format filter {
+			wrap json
+			fields {
+				request>headers>Apikey delete
+				request>headers>Referer delete
+				# carry user ids, token prefixes and redirect targets
+				resp_headers delete
+				request>uri regexp "((?:token|token_hash|code|access_token|refresh_token|apikey|email|phone)=)[^&]*" "${1}REDACTED"
+			}
+		}
+	}
+}
+
+http://sapientoria.com {
+	bind 127.0.0.1
+	import access_log
+	root * /srv/mindswipe/home
+	file_server
+}
+
+http://www.sapientoria.com {
+	bind 127.0.0.1
+	import access_log
+	redir https://sapientoria.com{uri} permanent
+}
+
+http://app.sapientoria.com {
+	bind 127.0.0.1
+	import access_log
+	root * /srv/mindswipe/web
+	encode gzip zstd
+	# Scanner paths get a real 404 instead of the app shell.
+	# Keep in step with SCANNER in watch.py.
+	@scan path_regexp (?i)(/\.(env|git|aws|ssh)([^a-z]|$)|\.php($|/)|^/(wp-|wordpress|phpmyadmin|cgi-bin|vendor/|actuator))
+	handle @scan {
+		respond 404
+	}
+	handle {
+		try_files {path} /index.html
+		@shell path /index.html /sw.js /manifest.webmanifest
+		header @shell Cache-Control "no-cache"
+		file_server
+	}
+}
+
+http://api.sapientoria.com {
+	bind 127.0.0.1
+	import access_log
+	# The app never calls the admin API.
+	@admin path /auth/v1/admin*
+	handle @admin {
+		respond 404
+	}
+	# Only what the app uses. Studio and the other services stay private.
+	@public path /auth/v1/* /rest/v1/*
+	handle @public {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		respond 404
+	}
+}

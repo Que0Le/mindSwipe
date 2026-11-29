@@ -1,0 +1,15 @@
+[Unit]
+Description=mindSwipe watch (%i)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/mindswipe-watch/watch.py %i
+DynamicUser=yes
+User=mindswipe-watch
+SupplementaryGroups=adm systemd-journal
+StateDirectory=mindswipe-watch
+LoadCredential=webhook:/etc/mindswipe-watch/webhook
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

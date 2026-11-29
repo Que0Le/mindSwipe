@@ -1,0 +1,10 @@
+[Unit]
+Description=mindSwipe watch: check every 5 minutes
+
+[Timer]
+OnActiveSec=1min
+OnUnitActiveSec=5min
+Unit=mindswipe-watch@check.service
+
+[Install]
+WantedBy=timers.target
