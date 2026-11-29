@@ -236,9 +236,10 @@ export default function App() {
     // Each persona has its own namespaced localStorage, so no wipe is needed —
     // the reload re-hydrates from the new persona's cache + the server.
     try {
-      await signInAs(p);
-    } catch {
-      /* fall through to reload — ensureAuth will recover */
+      if (!(await signInAs(p))) return;
+    } catch (e) {
+      window.alert(`Sign-in failed: ${e instanceof Error ? e.message : "unknown error"}`);
+      return;
     }
     window.location.reload();
   }
