@@ -18,9 +18,8 @@ No web port is open on the VPS; only SSH is. This replaces the Caddy, Cloudflare
 and firewall steps of [DEPLOY.md](DEPLOY.md), which assume open ports 80/443 and
 an origin certificate. You need neither here.
 
-**State on 2026-11-29:** `cloudflared`, Caddy, ufw and the `deploy` user exist;
-the tunnel service runs from `/etc/cloudflared/token`; Supabase is down; `rsync`
-is not installed. These steps have not been run end to end.
+**State on 2026-11-29:** steps 1–5 have been run on `vps4c8gb`. Do not repeat 2.1
+(new secrets) or the first load in step 3 on that machine.
 
 Run order matters: **1 firewall → 2 Supabase → 3 database → 4 Caddy → 5 PWA →
 6 Cloudflare → 7 verify.** Commands run on the VPS unless marked *laptop*.
@@ -137,12 +136,21 @@ for f in 0004_*demo.sql 0005_*demo.sql 0006_*demo.sql 0008_*demo.sql 0010_*demo.
 done
 ```
 
-> **Warning:** the demo seeds create teacher and author accounts with the password
-> `demo1234`, which is in the repo and in the shipped app. On a public site anyone
-> can sign in as them and edit or approve content. Either skip the demo data (the
-> persona switcher then only works for "Public visitor"), or put Cloudflare Access
-> in front (step 6.5) and treat the data as disposable. Access hides the app, but
-> `api.` stays reachable to anyone who knows these passwords.
+> **Warning:** the demo seeds create accounts with the password `demo1234`, which
+> is in the repo. **Replace the passwords right away, before step 4 makes the API
+> reachable** (below). The app does not contain them; the persona switcher asks.
+
+```bash
+(umask 077; : > ~/mindswipe-passwords.txt)
+for u in student student2 teacher author; do
+  p=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | cut -c1-24)
+  echo "$u@demo.mindswipe  $p" >> ~/mindswipe-passwords.txt
+  echo "update auth.users set encrypted_password = extensions.crypt('$p', extensions.gen_salt('bf', 10)) where email = '$u@demo.mindswipe';" |
+    docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres
+done
+```
+
+Run this again after re-running any demo seed.
 
 Finally, make the API reload the schema: `cd /srv/supabase && docker compose restart rest`
 
@@ -318,6 +326,7 @@ answer survives a reload.
 
 | Symptom | Look at |
 | --- | --- |
+| Cloudflare error 522 | that name's DNS record is an `A`/`AAAA` record to the VPS: delete it, add `CNAME` → `<tunnel-id>.cfargotunnel.com`, proxied |
 | Cloudflare error 1033 | tunnel down: `systemctl status cloudflared` |
 | 502 | Caddy or Supabase down: `systemctl status caddy`, `docker compose ps` |
 | Blank page on `app.` | files missing in `/srv/mindswipe/web`, or not readable by Caddy |

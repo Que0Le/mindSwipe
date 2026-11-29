@@ -16,6 +16,6 @@ app.yourdomain.com {
 }
 
 api.yourdomain.com {
-	reverse_proxy localhost:8000   # Supabase Kong gateway
+	reverse_proxy localhost:8000   # Supabase Envoy gateway
 	tls /etc/caddy/origin.crt /etc/caddy/origin.key
 }
