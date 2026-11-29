@@ -1,8 +1,9 @@
-// Minimal service worker: cache the app shell so the PWA opens offline. Post
-// data is handled separately in IndexedDB (see src/offline.ts) via the explicit
-// "Download offline" action, not here - we don't want to silently cache API
-// responses the user didn't ask to keep.
-const SHELL = "mindswipe-shell-v1";
+// Minimal service worker: cache the app shell so the PWA opens without a
+// network. Only same-origin app files are cached. Supabase requests live on
+// another origin and always go to the network, so data is never served stale or
+// shared between signed-in users. Offline data is not supported yet (see
+// docs/ROADMAP.md).
+const SHELL = "mindswipe-shell-v2"; // bumping this drops older caches
 const SHELL_ASSETS = ["/", "/index.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -21,10 +22,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
-  const url = new URL(request.url);
-
-  // Never cache API calls here - the app's offline layer owns that data.
-  if (url.pathname.startsWith("/api/")) return;
+  if (new URL(request.url).origin !== self.location.origin) return;
 
   // App shell: network-first for navigations, falling back to the cached shell.
   if (request.mode === "navigate") {
@@ -32,14 +30,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets: cache-first, then network (and cache the result).
+  // Static assets: cache-first, then network (and cache successful results).
   event.respondWith(
     caches.match(request).then(
       (hit) =>
         hit ||
         fetch(request).then((res) => {
-          const copy = res.clone();
-          caches.open(SHELL).then((c) => c.put(request, copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(SHELL).then((c) => c.put(request, copy));
+          }
           return res;
         })
     )
