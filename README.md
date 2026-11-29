@@ -30,8 +30,6 @@ session opened from it. Teachers get a class dashboard, authors get Card Studio
   no app server in the request path: Row-Level Security is the access control.
 - **Parked** — `backend/` is a Spring Boot (Java 21) app that becomes the trusted
   tier later (grading, moderation, rollups). Not used or deployed in build-2.
-- **Legacy** — `_OLD/backend/` is the Phase 1 Node + Express + SQLite server,
-  kept for reference only.
 
 ## Run it
 
@@ -98,7 +96,6 @@ mindSwipe/
 │                     AuthorDashboard · CardStudio · PlaylistInsights · …
 ├─ supabase/          migrations/ · seed/ · tests/ · demo/
 ├─ backend/           parked Spring Boot tier (Phase 3)
-├─ _OLD/backend/      legacy Phase 1 Express + SQLite server
 ├─ deploy/ · deploy.sh VPS config: Caddy, watch/ (alerts), backup/
 └─ docs/
 ```

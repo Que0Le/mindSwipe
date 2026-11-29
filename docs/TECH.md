@@ -444,7 +444,7 @@ clamped server-side (max 50 on the feed).
 ### Serialization
 
 The DB stores JSON-ish columns as text; `serializePost` / `serializeComment` in
-[db.js](../_OLD/backend/src/db.js) parse them into real objects so the client never
+`db.js` (Phase 1 server, removed; see git history) parse them into real objects so the client never
 sees `*_json` strings.
 
 ## Frontend internals
@@ -556,7 +556,7 @@ may prompt to allow Node on the first external connection.
 
 The stack carries Phase 1 — and well beyond — but three limits define the
 inflection points, all addressable without a rewrite because data access is
-isolated in [db.js](../_OLD/backend/src/db.js) and, in Phase 2, behind a thin client
+isolated in `db.js` (Phase 1 server, removed; see git history) and, in Phase 2, behind a thin client
 wrapper over the API.
 
 1. **Write concurrency / multi-tenancy (Phase 2).** SQLite is single-writer and
