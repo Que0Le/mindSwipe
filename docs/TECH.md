@@ -30,7 +30,7 @@ Postgres backbone. The PWA frontend stays; only the data layer moves.
 | API (user-facing CRUD) | **PostgREST** (auto REST) behind a thin client wrapper | Tables become endpoints; RLS enforces tenant scoping on every request — no hand-written CRUD |
 | Trusted backend | **Spring Boot 3 (JVM)** | The server-side tier for work RLS can't do: grading, scheduling, moderation, bulk import, admin, payments/webhooks, provider analytics |
 | Tenant isolation | **Row-level security** + `tenant_id` | One set of policies, no per-query scoping code |
-| Analytics (demo) | Own `attempt` / `activity` tables + a dashboard page | PostHog deferred to scale (Phase 3) |
+| Analytics (demo) | Own `attempt` / `activity` tables + a dashboard page | PostHog deferred to scale (later stage) |
 
 #### Why Spring Boot for the trusted backend
 
@@ -466,7 +466,7 @@ sees `*_json` strings.
 - Changing the topic filter resets the list and scroll to top.
 
 This hand-rolled approach is enough for text/HTML cards. Heavier (video) cards in
-Phase 3 may warrant revisiting it.
+A later stage may warrant revisiting it.
 
 ### Offline
 
@@ -563,14 +563,14 @@ wrapper over the API.
    single-node, and has no row-level security. Phase 2 moves to **Postgres via
    Supabase**, which brings real multi-tenancy (RLS) and multi-node writes. The
    migration is a data-layer swap, not a frontend rewrite.
-2. **Going international / public cloud (Phase 3).** The hard-to-redo part — the
+2. **Going international / public cloud (later stage).** The hard-to-redo part — the
    tenant-isolation data model — is standard Postgres + RLS and ports between
    clouds for free. Schema, data, RLS, SQL functions and mainstream extensions
    move as-is; PostgREST / Storage / Auth self-host or swap (Cognito / Keycloak);
    only Edge Functions would be a rewrite. Data residency (GDPR, the paid tier's
    "data stays with us") becomes per-region instances — or DB-per-tenant for the
    most sensitive schools — because it is plain Postgres.
-3. **Video / media (Phase 3).** Media never lives in the DB. It's additive:
+3. **Video / media (later stage).** Media never lives in the DB. It's additive:
    object storage (S3 / Cloudflare R2) + a CDN + HLS. No conflict with the stack.
 
 Portability hygiene to keep that cheap: put business logic in SQL (functions +

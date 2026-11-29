@@ -490,7 +490,7 @@ group by a.user_id, a.tenant_id;
   multi-tenancy and the wrong core object (threads/courses, not gradable swipe
   cards). Supabase is a managed assembly of *portable* Postgres parts — the
   tenant-isolation model (RLS) is standard SQL and ports to any cloud later
-  (see Phase 3 / [TECH.md](TECH.md) scaling path).
+  (see the later stage / [TECH.md](TECH.md) scaling path).
 - **Dual access path:** students/PWA hit the API with their JWT → RLS auto-scopes
   them; the trusted backend/admin/moderation jobs use a direct service-role
   connection (RLS bypassed) and scope tenants in SQL. Service-role creds stay
@@ -500,7 +500,7 @@ group by a.user_id, a.tenant_id;
   compatible storage API.
 - **Multi-tenancy pattern:** shared-schema + `tenant_id` (RLS) for the demo —
   simplest to build and most impressive to show. Schema-/DB-per-tenant is a
-  later data-residency concern (Phase 3).
+  later data-residency concern.
 
 ### Design details
 
@@ -518,7 +518,8 @@ group by a.user_id, a.tenant_id;
 
 ## Carried over from Phase 2
 
-Phase 2 is merged. Open at the merge (2026-11-29):
+Phase 2 is merged. Open at the merge (2026-11-29). Items that Phase 3 needs are
+also listed there; the rest waits.
 
 **Features**
 - [ ] Create and delete a playlist in the studio (API exists, no buttons)
@@ -543,7 +544,52 @@ Phase 2 is merged. Open at the merge (2026-11-29):
 
 ---
 
-## Phase 3 — scale, social, and public cloud
+## Phase 3 — a real teacher, a real classroom
+
+Scope, concepts and open questions: [PHASE3.md](PHASE3.md). One teacher, maths,
+years 7–10. Kept generic: nothing specific to one school system.
+
+### Done
+- [x] LaTeX maths in questions, choices and explanations (`$...$`, KaTeX)
+
+### 0. Show the teacher
+- [ ] Clickable screens: library, assign, group page
+
+### 1. Foundations
+- [ ] Groups and student logins
+- [ ] Questions with parts, points; number / fraction / choice answers
+- [ ] Answer keys unreadable by students; grading in the database
+- [ ] Import format, agreed from real worksheets
+
+### 2. Library and templates
+- [ ] Browse, preview, basket, "already used with this group"
+- [ ] Course-pack templates with topic folders that a teacher clones
+- [ ] Form editor; LaTeX paste / import with preview; printable style file
+- [ ] Create and delete sets (buttons missing since `1165eda`)
+
+### 3. Classroom
+- [ ] Assign to a group by type (in class, homework, extra)
+- [ ] Group page: tasks, topics covered, notes, results
+
+### 4. Individual follow-up
+- [ ] Student list with details; daily and per-task progress
+- [ ] Assign to individuals, with support / stretch suggestions
+
+### 5. Graded tests
+- [ ] Hidden until open, one attempt, time window, autosave and recovery
+- [ ] Review and override, points, grade table, release, export
+- [ ] Make-up tests and extra time
+
+### Before real pupils
+- [ ] School approval, data processing agreement, parents informed, privacy notice
+- [ ] VPS online with working backups
+- [ ] Tell open tabs when a new version is deployed
+
+---
+
+## Later — scale, social, and public cloud
+
+*Was "Phase 3" until 2026-11-29.*
 
 Deliver the original vision and prepare for going international.
 

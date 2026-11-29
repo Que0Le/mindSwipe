@@ -4,7 +4,8 @@ Learn while you scroll. A flashcard feed that feels like a short-video app:
 full-screen cards you swipe through, answer inline, and tap for the full
 solution — tuned to be smooth and battery-cheap on a phone.
 
-This is **Phase 2, build-2**: a multi-tenant demo (public network · paid school ·
+**Current work is Phase 3**, one teacher's real classroom
+([docs/PHASE3.md](docs/PHASE3.md)). It builds on Phase 2: a multi-tenant demo (public network · paid school ·
 private circle) on one codebase. The app is dashboard-first — home screen with
 stats, assignments, followed topics and playlists — and the swipe feed is a
 session opened from it. Teachers get a class dashboard, authors get Card Studio
@@ -15,6 +16,7 @@ session opened from it. Teachers get a class dashboard, authors get Card Studio
 - [docs/PROJECT.md](docs/PROJECT.md) — vision, audience, principles, and the phase plan
 - [docs/TECH.md](docs/TECH.md) — architecture, data model, API, and scaling path
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phased todo with current status
+- [docs/PHASE3.md](docs/PHASE3.md) — current phase: scope, concepts, open questions
 - [docs/DEMO.md](docs/DEMO.md) — demo walkthrough and data reset
 - [docs/TUNNEL_CF.md](docs/TUNNEL_CF.md) — how the VPS is deployed (Cloudflare Tunnel)
 - [docs/DEPLOY.md](docs/DEPLOY.md) — alternative deployment with open ports
@@ -101,7 +103,7 @@ mindSwipe/
 │     └─ components/  Feed · Card · Detail · Dashboard · TeachDashboard ·
 │                     AuthorDashboard · CardStudio · PlaylistInsights · …
 ├─ supabase/          migrations/ · seed/ · tests/ · demo/
-├─ backend/           parked Spring Boot tier (Phase 3)
+├─ backend/           parked Spring Boot tier (later)
 ├─ deploy/ · deploy.sh VPS config: Caddy, watch/ (alerts), backup/
 └─ docs/
 ```

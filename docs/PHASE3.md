@@ -1,0 +1,128 @@
+# Phase 3 — a real teacher, a real classroom
+
+Agreed on 2026-11-29. Tasks are tracked in [ROADMAP.md](ROADMAP.md).
+
+## Goal
+
+One teacher runs maths with real classes (years 7–10): prepares material, hands it
+out, checks results, follows up. Students use phones or Chromebooks.
+
+**Keep it simple.** Nothing is built for one country's or school type's system: no
+curriculum levels, no school-specific roles or terms. A school expresses its own
+structure through the names of its groups, packs and folders.
+
+We provide the infrastructure and workflow; the question sets are written
+separately.
+
+**Not in this phase:** results from other subjects, class-head views, periodic
+task series, sharing between colleagues, predicted grades, social and media
+features.
+
+## Concepts
+
+| Concept | Meaning |
+| --- | --- |
+| Group | A class or course; a teacher has several |
+| Question | A shared text with parts a, b, c |
+| Set | Ordered questions (today "playlist") |
+| Template | Our course pack, such as "Math 8": sets in topic folders |
+| My library | The teacher's own sets, including copies of templates |
+| Task | A set given to a group or to students, with dates and rules (today "assignment") |
+
+- Cloning a template makes the teacher's own copy. Our later fixes are offered,
+  never forced.
+- A handed-out task does not change when the set is edited.
+- A teacher has many groups and may teach more than one subject.
+
+## Questions
+
+- Each part has its own answer field and points. Students calculate on paper;
+  getting the parts right is the evidence.
+- Answer types at first: number, fraction or decimal (`0,5` = `1/2`), single and
+  multiple choice. Free algebra (`2(x+1)`) later.
+- The result is what counts; no automatic credit for working steps. The teacher
+  can override a score or fix a key and regrade.
+- Maths is written as `$...$`, `$$...$$`, `\$` and rendered with KaTeX
+  *(done)*. Drawings (TikZ, plots) are attached as images.
+
+## Authoring and import
+
+Teachers should not have to learn a new format or give up printed worksheets.
+
+- A form editor with live preview; LaTeX optional.
+- Paste or drop `.tex`, see a preview, type missing solutions into the form;
+  unreadable parts are reported by line and the rest still imports.
+- A small style file and template, so one source prints and imports.
+- If teachers already use a package such as `exam`, read that instead of adding
+  our own commands.
+
+The command set is **not fixed yet**; it depends on real worksheets. Draft:
+
+```latex
+\aufgabe{A phone plan costs 5\,€ a month and 0.10\,€ a minute.}
+\teil{Cost of 30 minutes in €?}        \loesung{8}
+\teil{How many minutes for 12\,€?}[2]  \loesung{70}
+```
+
+## Workflow and screens
+
+**Prepare → Hand out → Check → Follow up**
+
+- **Home:** my groups and what needs attention.
+- **Library:** browse templates and my sets, preview exactly what students see,
+  collect questions, see "already used with this group".
+- **Group page:** current and upcoming tasks, topics covered, private notes,
+  class results. No student names here, because teachers project their screen.
+- **Students view:** behind a small icon, list left and details right.
+- **Assign to the group:** *Assign* → recent sets first → type → now or later.
+- **Individual follow-up:** suggest "needs support" and "ready for more"; the
+  teacher edits and sends. Students never see who got what.
+- Show trends with reasons, not predictions.
+
+One kind of task, with types:
+
+| Type | When | Solutions shown |
+| --- | --- | --- |
+| In class | this lesson | after each question |
+| Homework | until a date | after each question |
+| Extra | open | after each question |
+| Test (graded) | fixed window, one try | after it closes |
+
+## Graded tests
+
+Needed for them, and not safe today because answers are sent to the browser:
+
+- Answer keys students cannot read; grading in the database.
+- Test questions hidden until the window opens.
+- One attempt, time window, autosave, recovery after a lost connection.
+- Teacher review and override, points, grade table (the teacher's own), release,
+  export.
+- Make-up tests and extra time for individual students.
+
+The app proposes a score; the teacher confirms it. Cheating on a student's own
+device cannot be prevented by the app.
+
+## Order of work
+
+0. Clickable screens ([mockup](mockup/phase3.html)), to get the teacher's reaction.
+1. **Foundations:** groups and logins, question parts and answer types, answer
+   keys moved to the server, import format.
+2. **Library and templates:** browse, preview, clone.
+3. **Classroom:** assign, group page, student view.
+4. **Individual follow-up.**
+5. **Graded tests.**
+
+## Before real pupils
+
+- The school's approval, a data processing agreement, parents informed, accounts
+  without private email addresses, a privacy notice.
+- Server online with **working backups** (parked; see [backup.md](backup.md)).
+- The app must tell open tabs when a new version is deployed.
+- Until then: made-up names only.
+
+## Open questions
+
+1. Two real worksheets with solutions, in the format the teacher uses today.
+2. How a test score becomes a grade.
+3. May a digital test count towards the grade at this school?
+4. When should the first test run in the app?

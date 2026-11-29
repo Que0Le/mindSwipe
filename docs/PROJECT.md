@@ -53,7 +53,7 @@ the full solution: the answer, tips, open questions, and links to related cards.
 
 ## Phases
 
-### Phase 1 — the scrollable feed (current)
+### Phase 1 — the scrollable feed
 
 A website (installable as a PWA) that mimics a short-video / Twitter feed for
 view-only flashcards. Simple backend, no video, no accounts. Prove the core
@@ -88,7 +88,12 @@ with row-level tenant isolation — so the three audiences are a matter of confi
 and feature flags, not three codebases. See [TECH.md](TECH.md) and
 [ROADMAP.md](ROADMAP.md).
 
-### Phase 3 — the content channel / social layer
+### Phase 3 — a real teacher, a real classroom (current)
+
+Run one teacher's maths classes (years 7–10) through the whole cycle: prepare,
+hand out, check, follow up, including graded tests. See [PHASE3.md](PHASE3.md).
+
+### Later — the content channel / social layer
 
 Deliver the original vision: mindSwipe as a place content lives, not just a
 viewer.
@@ -112,7 +117,9 @@ viewer.
   running off one codebase + config, and a school sees only its own data and
   dashboard. Plus returning users; measurable learning (cards answered correctly
   on second exposure); content throughput high enough to keep feeds fresh.
-- **Phase 3:** content gets distribution as posts; creators and followers show up.
+- **Phase 3:** the teacher keeps using it through a term, and preparing and
+  handing out material takes less time than before.
+- **Later:** content gets distribution as posts; creators and followers show up.
 
 ## See also
 
