@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "npm -w frontend run dev",
     "build": "npm -w frontend run build",
-    "preview": "npm -w frontend run preview"
+    "preview": "npm -w frontend run preview",
+    "demo:reset": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -U supabase_admin -d postgres\" < supabase/demo/reset.sql",
+    "demo:snapshot": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -U supabase_admin -d postgres\" < supabase/demo/snapshot.sql"
   }
 }

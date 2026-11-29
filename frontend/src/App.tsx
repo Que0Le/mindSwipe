@@ -98,11 +98,17 @@ export default function App() {
     let alive = true;
     ensureAuth()
       .then(() => Promise.all([getIdentity(), getUserState()]))
-      .then(([id, { likes: sl, answers: sa }]) => {
+      .then(([id, state]) => {
         if (!alive) return;
         setIdentity(id);
-        setLikes((prev) => ({ ...prev, ...sl }));
-        setAnswers((prev) => ({ ...prev, ...sa }));
+        // The server wins over the local copy, so cleared or reset data does
+        // not keep showing from this browser.
+        if (state) {
+          setLikes(state.likes);
+          saveLikes(state.likes);
+          setAnswers(state.answers);
+          saveAnswers(state.answers);
+        }
       })
       .catch(() => {
         if (alive)

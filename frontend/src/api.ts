@@ -970,19 +970,21 @@ export async function recordView(postId: number): Promise<void> {
   if (error) console.warn("recordView failed:", error.message);
 }
 
-/** Hydrate per-user state (likes + answered choices) from the DB on load. */
-export async function getUserState(): Promise<{ likes: BoolMap; answers: AnswerMap }> {
+/** Hydrate per-user state (likes + answered choices) from the DB on load.
+ *  null if it could not be read, so the caller keeps its local copy. */
+export async function getUserState(): Promise<{ likes: BoolMap; answers: AnswerMap } | null> {
   await ensureAuth();
   const likes: BoolMap = {};
   const answers: AnswerMap = {};
   // Filter by user: staff may also read their students' attempts. Newest first,
   // so the API's row limit drops old history rather than recent answers.
   const uid = await currentUserId();
-  if (!uid) return { likes, answers };
+  if (!uid) return null;
   const [reacts, atts] = await Promise.all([
     supabase.from("reaction").select("post_id,kind").eq("kind", "like"),
     supabase.from("attempt").select("post_id,selected").eq("user_id", uid).order("id", { ascending: false }),
   ]);
+  if (reacts.error || atts.error) return null;
   for (const r of (reacts.data ?? []) as { post_id: number }[]) likes[r.post_id] = true;
   for (const a of (atts.data ?? []) as { post_id: number; selected: string[] }[]) {
     if (Array.isArray(a.selected) && a.selected.length) answers[a.post_id] ??= a.selected;
