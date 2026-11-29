@@ -145,14 +145,6 @@ export interface CardInsight {
   distractors: Distractor[];
 }
 
-export interface ClassMember {
-  userId: string;
-  displayName: string | null;
-  role: Role;
-  answered: number;
-  correct: number;
-}
-
 export interface StudentEffort {
   userId: string;
   displayName: string | null;
