@@ -1,0 +1,344 @@
+-- Tests the classroom (migration 0019). Writes nothing: it ends in rollback.
+--
+--   npm run test:db
+--
+-- Needs the Lincoln teacher persona (a1a1a1a1-…-0001) and Alex (…-0002, who
+-- signs in with an email address).
+begin;
+
+-- ---------------------------------------------------------------------------
+-- Checking answers
+-- ---------------------------------------------------------------------------
+do $$
+declare
+    bad text;
+begin
+    select string_agg(format('%L -> %s (want %s)', t, public.parse_number(t), want), '; ')
+    into bad
+    from (values
+        ('5', 5), ('-5', -5), ('−5', -5), (' 7 ', 7), ('+3', 3),
+        ('0,5', 0.5), ('0.5', 0.5), ('.5', 0.5), (',5', 0.5), ('1/2', 0.5), ('-1/2', -0.5),
+        ('1 1/2', 1.5), ('\frac{1}{2}', 0.5), ('\dfrac{3}{4}', 0.75), ('\frac12', 0.5),
+        ('$0{,}875$', 0.875), ('1.000,5', 1000.5), ('1.000.000', 1000000),
+        ('1,000.5', 1000.5), ('1 000', 1000), ('1.500', 1.5), ('1,500', 1.5),
+        ('0,875', 0.875), ('7/8', 0.875)
+    ) as v(t, want)
+    where public.parse_number(t) is distinct from want::numeric;
+    assert bad is null, bad;
+
+    select string_agg(format('%L', t), ', ') into bad
+    from (values ('abc'), (''), ('1/0'), ('1,2,3'), ('5 cm'), ('x=5'), (null)) as v(t)
+    where public.parse_number(t) is not null;
+    assert bad is null, 'should not parse: ' || bad;
+
+    assert public.part_correct('number', '{"value":"1/2"}', '{"value":"0,5"}');
+    assert public.part_correct('number', '{"value":"0.875"}', '{"value":"7/8"}');
+    assert not public.part_correct('number', '{"value":"1/3"}', '{"value":"0.33"}');
+    assert public.part_correct('number', '{"value":"1/3","tolerance":"0.01"}', '{"value":"0,33"}');
+    assert not public.part_correct('number', '{"value":"8"}', '{"value":""}');
+    assert public.part_correct('single', '{"correct":["c2"]}', '{"choices":["c2"]}');
+    assert not public.part_correct('multiple', '{"correct":["c1","c3"]}', '{"choices":["c1"]}');
+    assert public.part_correct('multiple', '{"correct":["c1","c3"]}', '{"choices":["c3","c1"]}');
+    assert not public.part_correct('single', '{"correct":["c2"]}', '{"choices":[]}');
+    assert not public.key_is_complete('number', '{"value":""}');
+    assert public.key_is_complete('single', '{"correct":["c1"]}');
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- A published template (written as the owner, like our seed)
+-- ---------------------------------------------------------------------------
+create temp table ids (k text primary key, v text);
+grant select, insert, update on ids to authenticated;
+
+with p as (
+    insert into public.pack (tenant_id, title, published)
+    select id, 'Test pack', true from public.tenant where slug = 'mindswipe'
+    returning id, tenant_id
+), s as (
+    insert into public.question_set (tenant_id, owner_id, pack_id, folder, title)
+    select tenant_id, null, id, 'Fractions', 'Template set' from p
+    returning id, tenant_id
+), q as (
+    insert into public.question (tenant_id, owner_id, text, topic)
+    select tenant_id, null, 'Calculate $\frac34 + \frac18$.', 'Fractions' from s
+    returning id
+), parts as (
+    insert into public.question_part (question_id, position, prompt, answer_type, choices, key, solution, points)
+    select q.id, v.pos, v.prompt, v.kind, v.choices::jsonb, v.key::jsonb, v.sol, v.pts
+    from q, (values
+        (1, 'As a fraction', 'number', '[]', '{"value":"7/8"}', 'Common denominator 8.', 1),
+        (2, 'Which is larger?', 'single', '[{"id":"c1","text":"2/3"},{"id":"c2","text":"3/5"}]',
+            '{"correct":["c1"]}', null, 2)
+    ) as v(pos, prompt, kind, choices, key, sol, pts)
+    returning question_id
+)
+insert into ids
+select 'template', s.id::text from s
+union all select 'template_q', (select distinct question_id::text from parts);
+
+insert into public.question_set_item (set_id, question_id, position)
+select (select v::bigint from ids where k = 'template'), (select v::bigint from ids where k = 'template_q'), 1;
+
+insert into ids values ('tenant', (select id::text from public.tenant where slug = 'lincoln'));
+
+-- ---------------------------------------------------------------------------
+-- Teacher: library, groups, students, tasks
+-- ---------------------------------------------------------------------------
+select set_config('request.jwt.claims',
+    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+
+do $$
+declare
+    tenant bigint := (select v::bigint from ids where k = 'tenant');
+    tpl bigint := (select v::bigint from ids where k = 'template');
+    mine bigint;
+    own bigint;
+    basket bigint;
+    g bigint;
+    g2 bigint;
+    creds jsonb;
+    t bigint;
+    later bigint;
+
+begin
+    -- templates are visible, keys included, but not editable
+    assert (select count(*) from public.question_part p
+            join public.question_set_item i on i.question_id = p.question_id
+            where i.set_id = tpl) = 2, 'teacher should see the template parts';
+    update public.question set text = 'hacked' where id = (select v::bigint from ids where k = 'template_q');
+    assert (select text from public.question where id = (select v::bigint from ids where k = 'template_q'))
+           <> 'hacked', 'teacher edited a template';
+
+    -- clone: an independent copy that remembers the template version
+    mine := public.clone_set(tpl, tenant);
+    assert (select cloned_from from public.question_set where id = mine) = tpl;
+    assert (select count(*) from public.question_set_item where set_id = mine) = 1;
+    assert (select q.owner_id from public.question q
+            join public.question_set_item i on i.question_id = q.id where i.set_id = mine)
+           = auth.uid(), 'clone must own its questions';
+
+    -- save_set: create, then update one part and drop another
+    own := public.save_set(jsonb_build_object(
+        'tenant_id', tenant, 'title', 'My set', 'folder', 'Linear equations',
+        'questions', jsonb_build_array(
+            jsonb_build_object('text', 'A phone plan costs 5 € a month and 0.10 € a minute.',
+                               'topic', 'Linear equations',
+                               'parts', jsonb_build_array(
+                jsonb_build_object('prompt', 'Cost of 30 minutes?', 'answer_type', 'number',
+                                   'key', '{"value":"8"}'::jsonb, 'points', 1),
+                jsonb_build_object('prompt', 'Minutes for 12 €?', 'answer_type', 'number',
+                                   'key', '{"value":"70"}'::jsonb, 'points', 2))),
+            jsonb_build_object('text', 'Solve $3x + 4 = 19$.', 'parts', jsonb_build_array(
+                jsonb_build_object('prompt', 'x = ?', 'answer_type', 'number', 'key', '{"value":""}'::jsonb))))));
+    assert (select count(*) from public.question_set_item where set_id = own) = 2;
+    insert into ids values ('own', own::text);
+
+    -- a part without a key blocks assigning
+    g := public.create_group(tenant, 'Test 8a', 'class', 'Maths');
+    insert into ids values ('group', g::text);
+    begin
+        perform public.create_task(own, g, 'in_class', null);
+        assert false, 'assigned a set with a missing key';
+    exception when others then
+        assert sqlerrm like '%2a has no answer%', sqlerrm;
+    end;
+
+    -- fill the key through save_set (keeping ids)
+    perform public.save_set((
+        select jsonb_build_object('id', own, 'title', 'My set', 'folder', 'Linear equations',
+            'questions', jsonb_agg(jsonb_build_object('id', q.id, 'text', q.text, 'parts',
+                (select jsonb_agg(jsonb_build_object('id', p.id, 'prompt', p.prompt,
+                        'answer_type', p.answer_type, 'points', p.points,
+                        'key', case when p.key ->> 'value' = '' then '{"value":"5"}'::jsonb else p.key end)
+                        order by p.position)
+                 from public.question_part p where p.question_id = q.id)) order by i.position))
+        from public.question_set_item i join public.question q on q.id = i.question_id
+        where i.set_id = own));
+    assert (select count(*) from public.question_set_item where set_id = own) = 2, 'kept both questions';
+
+    -- basket: copy picked questions into a new set
+    basket := public.set_from_questions(tenant, 'Picked',
+        array[(select v::bigint from ids where k = 'template_q')]);
+    assert (select count(*) from public.question_set_item where set_id = basket) = 1;
+
+    -- students: a new login, and one in another group
+    creds := public.add_student(g, 'Amélie Test');
+    assert creds ->> 'username' like 'amelie____', creds::text;
+    assert length(creds ->> 'password') = 8;
+    insert into ids values ('student', creds ->> 'user_id');
+    g2 := public.create_group(tenant, 'Test 8b', 'class', 'Maths');
+    insert into ids values ('outsider', public.add_student(g2, 'Otto') ->> 'user_id');
+    begin
+        perform public.issue_login('a1a1a1a1-0000-0000-0000-000000000002');
+        assert false, 'replaced the password of an email account';
+    exception when others then
+        assert sqlerrm like '%own account%', sqlerrm;
+    end;
+    -- a new password keeps the user name
+    assert public.issue_login((creds ->> 'user_id')::uuid) ->> 'username' = creds ->> 'username';
+
+    -- hand out: homework needs a date, then a task now and one for tomorrow
+    begin
+        perform public.create_task(own, g, 'homework', null);
+        assert false, 'homework without a due date';
+    exception when others then
+        assert sqlerrm like '%due date%', sqlerrm;
+    end;
+    t := public.create_task(own, g, 'homework', null, null, now() + interval '3 days');
+    later := public.create_task(mine, g, 'extra', 'Tomorrow', now() + interval '1 day');
+    insert into ids values ('task', t::text), ('later', later::text);
+    assert (select total_points from public.task where id = t) = 4;
+    assert (select topics from public.task where id = t) = array['Linear equations'];
+    assert (select count(*) from public.task_key where task_id = t) = 3;
+    assert (select content::text from public.task where id = t) not like '%"key"%', 'key in content';
+
+    -- editing the set afterwards does not change the task
+    update public.question set text = 'changed' where id in
+        (select question_id from public.question_set_item where set_id = own);
+    assert (select content #>> '{questions,0,text}' from public.task where id = t) <> 'changed';
+
+    -- notes are private to the teacher
+    insert into public.group_note (group_id, body) values (g, 'Revisit fractions.');
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Student: sees the task, never a key; the database grades
+-- ---------------------------------------------------------------------------
+reset role;
+select set_config('request.jwt.claims',
+    json_build_object('sub', (select v from ids where k = 'student'), 'role', 'authenticated')::text,
+    true) \g /dev/null
+set local role authenticated;
+
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+    p1 bigint;
+    p2 bigint;
+    p3 bigint;
+    fb jsonb;
+begin
+    assert (select count(*) from public.task where id = t) = 1, 'student cannot see the task';
+    assert (select count(*) from public.task where id = (select v::bigint from ids where k = 'later')) = 0,
+           'student sees a task before it starts';
+    assert (select count(*) from public.task_key) = 0, 'student can read keys';
+    assert (select count(*) from public.question) = 0, 'student can read questions';
+    assert (select count(*) from public.question_part) = 0, 'student can read question parts';
+    assert (select count(*) from public.question_set) = 0, 'student can read sets';
+    assert (select count(*) from public.group_note) = 0, 'student can read notes';
+    assert (select count(*) from public.task_answer_score) = 0, 'student can read scores';
+
+    select (content #>> '{questions,0,parts,0,id}')::bigint,
+           (content #>> '{questions,0,parts,1,id}')::bigint,
+           (content #>> '{questions,1,parts,0,id}')::bigint
+    into p1, p2, p3 from public.task where id = t;
+
+    fb := public.submit_answers(t, jsonb_build_array(
+        jsonb_build_object('part_id', p1, 'response', jsonb_build_object('value', '8,0')),
+        jsonb_build_object('part_id', p2, 'response', jsonb_build_object('value', '60'))));
+    assert jsonb_array_length(fb) = 2, fb::text;
+    assert (fb -> 0 ->> 'correct')::boolean and (fb -> 0 ->> 'earned')::numeric = 1, fb::text;
+    assert not (fb -> 1 ->> 'correct')::boolean and fb -> 1 ->> 'key' = '70', fb::text;
+
+    -- the first answer counts; a blank one is not an answer
+    fb := public.submit_answers(t, jsonb_build_array(
+        jsonb_build_object('part_id', p2, 'response', jsonb_build_object('value', '70')),
+        jsonb_build_object('part_id', p3, 'response', jsonb_build_object('value', ' '))));
+    assert jsonb_array_length(fb) = 2 and not (fb -> 1 ->> 'correct')::boolean, fb::text;
+
+    begin
+        perform public.submit_answers(t, '[{"part_id": -1, "response": {"value": "1"}}]');
+        assert false, 'answered a part that is not in the task';
+    exception when others then
+        assert sqlerrm like '%unknown part%', sqlerrm;
+    end;
+    begin
+        insert into public.task_answer (task_id, part_id, response) values (t, p3, '{"value":"5"}');
+        assert false, 'inserted an answer directly';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+
+-- Someone from another group sees nothing and cannot answer.
+reset role;
+select set_config('request.jwt.claims',
+    json_build_object('sub', (select v from ids where k = 'outsider'), 'role', 'authenticated')::text,
+    true) \g /dev/null
+set local role authenticated;
+
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+begin
+    assert (select count(*) from public.task where id = t) = 0, 'outsider sees the task';
+    begin
+        perform public.submit_answers(t, '[]');
+        assert false, 'outsider submitted';
+    exception when others then
+        assert sqlerrm like '%task not found%', sqlerrm;
+    end;
+    assert public.my_task_feedback(t) = '[]'::jsonb;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Teacher: results without names, fix a key and everything is regraded
+-- ---------------------------------------------------------------------------
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+    o record;
+begin
+    select * into o from public.task_overview where task_id = t;
+    assert o.students = 1 and o.parts = 3 and o.started = 1 and o.finished = 0, row_to_json(o)::text;
+    assert o.earned = 1 and o.possible = 3, row_to_json(o)::text;
+
+    update public.task_key set key = '{"value":"60"}' where task_id = t and label = '1b';
+    select * into o from public.task_overview where task_id = t;
+    assert o.earned = 3, 'regrade after fixing a key: ' || row_to_json(o)::text;
+    assert (select correct from public.task_part_stats where task_id = t and label = '1b') = 1;
+
+    -- the snapshot itself cannot be rewritten
+    begin
+        update public.task set content = '{}' where id = t;
+        assert false, 'teacher rewrote task content';
+    exception when insufficient_privilege then null;
+    end;
+
+    assert (select body from public.group_note
+            where group_id = (select v::bigint from ids where k = 'group')) = 'Revisit fractions.';
+    perform public.delete_set((select v::bigint from ids where k = 'own'));
+    assert (select set_id from public.task where id = t) is null, 'task should outlive its set';
+    assert (select count(*) from public.task_key where task_id = t) = 3;
+end $$;
+
+-- Another teacher (other school) sees none of it.
+reset role;
+select set_config('request.jwt.claims',
+    json_build_object('sub', user_id, 'role', 'authenticated')::text, true)
+from public.membership
+where role = 'teacher' and tenant_id <> (select v::bigint from ids where k = 'tenant')
+order by user_id limit 1 \g /dev/null
+set local role authenticated;
+
+do $$
+begin
+    assert (select count(*) from public.task where id = (select v::bigint from ids where k = 'task')) = 0;
+    assert (select count(*) from public.task_answer) = 0, 'other teacher sees answers';
+    assert (select count(*) from public.question_set where id = (select v::bigint from ids where k = 'template')) = 1,
+           'templates are for every teacher';
+    begin
+        perform public.add_student((select v::bigint from ids where k = 'group'), 'Eve');
+        assert false, 'added a student to another school''s group';
+    exception when others then
+        assert sqlerrm like '%not your group%', sqlerrm;
+    end;
+end $$;
+
+\echo classroom_test: OK
+rollback;

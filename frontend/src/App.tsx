@@ -24,8 +24,11 @@ import TeachDashboard from "./components/TeachDashboard";
 import AuthorDashboard from "./components/AuthorDashboard";
 import Feed from "./components/Feed";
 import Detail from "./components/Detail";
+import Classroom from "./components/classroom/Classroom";
+import TaskPlayer from "./components/classroom/TaskPlayer";
+import ClassLogin from "./components/ClassLogin";
 
-type View = "dashboard" | "swipe" | "teach" | "author";
+type View = "dashboard" | "swipe" | "teach" | "author" | "class" | "task";
 
 function sourceTitle(s: FeedSource): string {
   switch (s.type) {
@@ -58,7 +61,14 @@ function pathView(): View {
   if (p.startsWith("/teach")) return "teach";
   if (p.startsWith("/author")) return "author"; // incl. /author/<tab>
   if (p.startsWith("/swipe")) return "swipe";
+  if (p.startsWith("/class")) return "class"; // incl. /class/library, /class/group/<id>
+  if (/^\/task\/\d+/.test(p)) return "task";
   return "dashboard";
+}
+
+function pathTaskId(): number | null {
+  const m = /^\/task\/(\d+)/.exec(window.location.pathname);
+  return m ? Number(m[1]) : null;
 }
 
 export default function App() {
@@ -79,6 +89,8 @@ export default function App() {
   const [openPost, setOpenPost] = useState<Post | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resetToken, setResetToken] = useState(0);
+  const [taskId, setTaskId] = useState<number | null>(() => pathTaskId());
+  const [classLogin, setClassLogin] = useState(false);
 
   const [likes, setLikes] = useState<BoolMap>(() => loadLikes());
   const [saves, setSaves] = useState<BoolMap>(() => loadSaves());
@@ -180,6 +192,15 @@ export default function App() {
         inDetailRef.current = false;
         setOpenPost(null);
         setView("author");
+      } else if (ms === "class") {
+        inDetailRef.current = false;
+        setOpenPost(null);
+        setView("class");
+      } else if (ms === "task") {
+        inDetailRef.current = false;
+        setOpenPost(null);
+        setTaskId(pathTaskId());
+        setView("task");
       } else {
         inDetailRef.current = false;
         setOpenPost(null);
@@ -208,6 +229,17 @@ export default function App() {
   const openAuthor = useCallback(() => {
     setView("author");
     window.history.pushState({ ms: "author" }, "", "/author");
+  }, []);
+
+  const openClass = useCallback(() => {
+    setView("class");
+    window.history.pushState({ ms: "class" }, "", "/class");
+  }, []);
+
+  const openTask = useCallback((id: number) => {
+    setTaskId(id);
+    setView("task");
+    window.history.pushState({ ms: "task" }, "", `/task/${id}`);
   }, []);
 
   const exitToDashboard = useCallback(() => {
@@ -323,6 +355,22 @@ export default function App() {
     );
   }
 
+  if (view === "class") {
+    return (
+      <div className="app">
+        <Classroom identity={identity} onClose={exitToDashboard} />
+      </div>
+    );
+  }
+
+  if (view === "task" && taskId != null) {
+    return (
+      <div className="app">
+        <TaskPlayer taskId={taskId} onClose={exitToDashboard} />
+      </div>
+    );
+  }
+
   if (view === "author") {
     return (
       <div className="app">
@@ -340,7 +388,11 @@ export default function App() {
           onSwitchPersona={switchPersona}
           onOpenTeach={openTeach}
           onOpenAuthor={openAuthor}
+          onOpenClass={openClass}
+          onOpenTask={openTask}
+          onClassLogin={() => setClassLogin(true)}
         />
+        {classLogin && <ClassLogin onClose={() => setClassLogin(false)} onSignedIn={() => window.location.reload()} />}
       </div>
     );
   }

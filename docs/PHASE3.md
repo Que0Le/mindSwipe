@@ -112,6 +112,23 @@ device cannot be prevented by the app.
 4. **Individual follow-up.**
 5. **Graded tests.**
 
+### Built so far (steps 0–3)
+
+- Database: `supabase/migrations/0019_classroom.sql`, tested by
+  `supabase/tests/classroom_test.sql` (`npm run test:db`). Demo data:
+  `supabase/seed/0020_classroom_demo.sql` (packs Math 7 and Math 8, tasks in 7A/7B).
+- A handed-out task is a frozen copy. Students read `task.content` (no keys) and
+  answer through `submit_answers()`, which grades in the database and returns
+  the verdict and solution for answered parts only. The first answer counts.
+- Class logins are email accounts on `@students.mindswipe`, a domain nobody owns;
+  the teacher sees the password once and can issue a new one.
+- Numbers: `5`, `−5`, `0,5`, `.5`, `1/2`, `1 1/2`, `\frac12`, `1.000,5` and `1 000` are
+  read. A lone `1.500` counts as 1.5, not 1500.
+- The import format is the draft above plus English aliases, and the `exam`
+  class is read as-is. Both wait for real worksheets (open question 1).
+- Not yet: drawings as images, changing a due date after handing out, the
+  teacher's score override (the table exists, no screen; step 5).
+
 ## Before real pupils
 
 - The school's approval, a data processing agreement, parents informed, accounts

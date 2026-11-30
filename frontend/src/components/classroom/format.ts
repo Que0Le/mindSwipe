@@ -1,0 +1,70 @@
+import type { PartKey, Question, TaskKind, TaskQuestion, QPart } from "../../types";
+import { PART_LABELS } from "../../answers";
+
+export const KIND_LABEL: Record<TaskKind, string> = {
+  in_class: "In class",
+  homework: "Homework",
+  extra: "Extra",
+};
+
+const DAY = 86_400_000;
+
+function startOfDay(d: Date): number {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+/** "due today", "due Friday", "due 12 Dec", "2 days overdue". */
+export function whenLabel(dueAt: string): string {
+  const due = new Date(dueAt);
+  const days = Math.round((startOfDay(due) - startOfDay(new Date())) / DAY);
+  if (due.getTime() < Date.now()) return days >= 0 ? "due earlier today" : `${-days} day${days === -1 ? "" : "s"} overdue`;
+  if (days === 0) return `due today ${due.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  if (days === 1) return "due tomorrow";
+  if (days < 7) return `due ${due.toLocaleDateString("en-GB", { weekday: "long" })}`;
+  return `due ${due.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+}
+
+/** "today", "yesterday", "3 days ago", "in 2 days", "12 Dec". */
+export function relDay(iso: string): string {
+  const days = Math.round((startOfDay(new Date(iso)) - startOfDay(new Date())) / DAY);
+  if (days === 0) return "today";
+  if (days === -1) return "yesterday";
+  if (days === 1) return "tomorrow";
+  if (days < 0 && days > -14) return `${-days} days ago`;
+  if (days > 0 && days < 14) return `in ${days} days`;
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+export function pct(earned: number, possible: number): number | null {
+  return possible > 0 ? Math.round((earned / possible) * 100) : null;
+}
+
+/** The editor's question in the shape students get, for the preview. Parts
+ *  without an id get stable negative ids so React keys and state work. */
+export function asTaskQuestion(q: Question, no: number): TaskQuestion {
+  return {
+    id: q.id ?? -no,
+    no,
+    text: q.text,
+    parts: q.parts.map((p, i) => ({
+      id: p.id ?? -(no * 100 + i + 1),
+      label: PART_LABELS[i] ?? String(i + 1),
+      prompt: p.prompt,
+      type: p.answerType,
+      points: p.points,
+      choices: p.answerType === "number" ? [] : p.choices,
+    })),
+  };
+}
+
+/** The key as a teacher reads it: "7/8", or the correct choices' text. */
+export function keyLabel(p: Pick<QPart, "answerType" | "choices">, key: PartKey): string {
+  if (p.answerType === "number") return key.value ?? "";
+  return (key.correct ?? []).map((id) => p.choices.find((c) => c.id === id)?.text ?? id).join(", ");
+}
+
+/** Local datetime-input value ("2026-12-03T08:00") <-> ISO. */
+export function toLocalInput(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

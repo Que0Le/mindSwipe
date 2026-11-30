@@ -1,0 +1,64 @@
+% mindswipe.sty — one source for the printed worksheet and the app import.
+%
+% PROVISIONAL: the command names are a draft until they are checked against
+% real worksheets (docs/PHASE3.md). The app reads exactly these commands:
+%
+%   \titel{Linear equations}                        title of the set
+%   \aufgabe{A phone plan costs 5\,€ a month ...}   a question (shared text)
+%   \teil{Cost of 30 minutes?}[2]                   a part, optional points (default 1)
+%   \loesung{8}                                     the answer: 8, -5, 0,5, 7/8, \frac78
+%   \wahl{...}  \richtig{...}                       choices; \richtig marks a correct one
+%   \erklaerung{...}                                worked solution, shown after answering
+%
+% English names work too: \task \subtask \answer \option \correct \explanation.
+%
+% Print for students:   \usepackage{mindswipe}
+% Print the key:        \usepackage[loesungen]{mindswipe}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mindswipe}[2026/11/29 mindSwipe worksheets (draft)]
+
+\newif\ifms@loesungen
+\DeclareOption{loesungen}{\ms@loesungentrue}
+\DeclareOption{solutions}{\ms@loesungentrue}
+\ProcessOptions\relax
+
+\RequirePackage{amssymb}
+\RequirePackage{enumitem}
+
+\newcounter{ms@aufgabe}
+\newcounter{ms@teil}[ms@aufgabe]
+\newcounter{ms@wahl}[ms@teil]
+\renewcommand{\thems@teil}{\alph{ms@teil}}
+
+\newcommand{\titel}[1]{\section*{#1}}
+
+\newcommand{\aufgabe}[1]{%
+  \par\medskip\refstepcounter{ms@aufgabe}%
+  \noindent\textbf{\arabic{ms@aufgabe}.}\ #1\par\smallskip}
+
+% \teil{text}[points] and \teil[points]{text}
+\NewDocumentCommand{\teil}{o m o}{%
+  \par\refstepcounter{ms@teil}%
+  \noindent\hspace*{1.2em}\makebox[1.5em][l]{\thems@teil)}#2%
+  \IfValueT{#1}{\hfill\textit{(#1\,P.)}}\IfValueT{#3}{\hfill\textit{(#3\,P.)}}\par}
+
+\ifms@loesungen
+  \newcommand{\loesung}[1]{\par\noindent\hspace*{2.7em}\textbf{Lösung:} #1\par}
+  \newcommand{\erklaerung}[1]{\par\noindent\hspace*{2.7em}\textit{#1}\par}
+  \newcommand{\richtig}[1]{\stepcounter{ms@wahl}\hspace*{1em}$\boxtimes$~#1}
+\else
+  \newcommand{\loesung}[1]{\par\vspace{2.5em}}
+  \newcommand{\erklaerung}[1]{}
+  \newcommand{\richtig}[1]{\stepcounter{ms@wahl}\hspace*{1em}$\square$~#1}
+\fi
+\newcommand{\wahl}[1]{\stepcounter{ms@wahl}\hspace*{1em}$\square$~#1}
+
+% English names
+\let\task\aufgabe
+\let\subtask\teil
+\let\answer\loesung
+\let\explanation\erklaerung
+\let\option\wahl
+\let\correct\richtig
+
+\endinput

@@ -7,6 +7,7 @@ import type {
   ReviewSummary,
   Stats,
   TopicMastery,
+  Task,
 } from "../types";
 import {
   addTopicInterest,
@@ -15,6 +16,7 @@ import {
   getReviewSummary,
   getStats,
   getTopicInterests,
+  getMyTasks,
   getTopicMastery,
   getTopics,
   removeTopicInterest,
@@ -22,6 +24,7 @@ import {
 import { type Persona } from "../auth";
 import PersonaSwitcher from "./PersonaSwitcher";
 import PlaylistInsights from "./PlaylistInsights";
+import { KIND_LABEL, whenLabel } from "./classroom/format";
 
 interface Props {
   identity: Identity;
@@ -29,6 +32,9 @@ interface Props {
   onSwitchPersona: (p: Persona) => void;
   onOpenTeach: () => void;
   onOpenAuthor: () => void;
+  onOpenClass: () => void;
+  onOpenTask: (id: number) => void;
+  onClassLogin: () => void;
 }
 
 function dueLabel(dueAt: string | null): string {
@@ -46,6 +52,9 @@ export default function Dashboard({
   onSwitchPersona,
   onOpenTeach,
   onOpenAuthor,
+  onOpenClass,
+  onOpenTask,
+  onClassLogin,
 }: Props) {
   const isMember = identity.tenantId != null;
 
@@ -54,6 +63,7 @@ export default function Dashboard({
   const [mastery, setMastery] = useState<TopicMastery[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [tasks, setTasks] = useState<{ task: Task; answered: number; parts: number }[]>([]);
 
   const [review, setReview] = useState<ReviewSummary | null>(null);
   const [query, setQuery] = useState("");
@@ -84,7 +94,8 @@ export default function Dashboard({
       getPlaylists().then(setPlaylists);
       getAssignments().then(setAssignments);
     }
-  }, [isMember, reloadInterests]);
+    if (isMember && identity.role === "student") getMyTasks().then(setTasks);
+  }, [isMember, reloadInterests, identity.role]);
 
   // Debounced topic search.
   useEffect(() => {
@@ -117,7 +128,7 @@ export default function Dashboard({
     <div className="dash">
       <header className="topbar">
         <div className="brand">mindSwipe</div>
-        <PersonaSwitcher onSwitch={onSwitchPersona} />
+        <PersonaSwitcher onSwitch={onSwitchPersona} onClassLogin={onClassLogin} />
       </header>
 
       <div className="dash-body">
@@ -176,10 +187,16 @@ export default function Dashboard({
         )}
 
         {/* Flag-gated tools: which appear depends on role + the tenant's plan. */}
-        {((isStaff && flags.monitoring_dashboard) || (canAuthor && flags.authoring)) && (
+        {((isStaff && flags.monitoring_dashboard) || (canAuthor && flags.authoring) || (isStaff && flags.classroom)) && (
           <section className="dash-sec">
             <h2 className="sec-title">Teaching tools</h2>
             <div className="tools">
+              {isStaff && flags.classroom && (
+                <button className="tool-card" onClick={onOpenClass}>
+                  <span className="tool-ico">🏫</span>
+                  <span>Classroom</span>
+                </button>
+              )}
               {isStaff && flags.monitoring_dashboard && (
                 <button className="tool-card" onClick={onOpenTeach}>
                   <span className="tool-ico">📊</span>
@@ -193,6 +210,38 @@ export default function Dashboard({
                 </button>
               )}
             </div>
+          </section>
+        )}
+
+        {tasks.length > 0 && (
+          <section className="dash-sec">
+            <h2 className="sec-title">Tasks</h2>
+            {tasks.map(({ task: t, answered, parts }) => {
+              const pctDone = parts ? Math.round((answered / parts) * 100) : 0;
+              const overdue = t.dueAt != null && new Date(t.dueAt).getTime() < Date.now();
+              return (
+                <div className="assign" key={t.id}>
+                  <div className="assign-main">
+                    <div className="assign-head">
+                      <strong>{t.title}</strong>
+                      <span className={`due ${overdue && answered < parts ? "overdue" : ""}`}>
+                        {KIND_LABEL[t.kind]}
+                        {t.dueAt ? ` · ${whenLabel(t.dueAt)}` : ""}
+                      </span>
+                    </div>
+                    <div className="progress">
+                      <div className="progress-bar" style={{ width: `${pctDone}%` }} />
+                    </div>
+                    <span className="progress-text">
+                      {answered}/{parts} parts answered{t.groupName ? ` · ${t.groupName}` : ""}
+                    </span>
+                  </div>
+                  <button className="btn-go" onClick={() => onOpenTask(t.id)}>
+                    {answered === 0 ? "Start" : answered < parts ? "Resume" : "Review"}
+                  </button>
+                </div>
+              );
+            })}
           </section>
         )}
 

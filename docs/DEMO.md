@@ -28,7 +28,14 @@ Switch persona with the menu at the top right.
    - *Students*: filter by class 7A / 7B and open a student.
 4. **Moderation**, still Ms. Schmidt: dashboard → playlist **Fortgeschritten** →
    first card → *Details*. Two comments are waiting: approve one, reject the spam.
-5. **Prof. Rivera** (private school) → **Author a card**: the studio with
+5. **Classroom** (Phase 3), still Ms. Schmidt → **Classroom**
+   - *Home*: what needs attention, groups 7A and 7B.
+   - *7A*: tasks with results (no names), open one to see each part, fix a key.
+   - *Library*: templates Math 7 / Math 8 and her copies; one copy offers the
+     template's newer version. Pick questions into a new set, assign a set.
+   - 👥: add a student; the login is shown once. In a private window, use
+     *Class login…* in the menu with it, open the task, answer.
+6. **Prof. Rivera** (private school) → **Author a card**: the studio with
    playlists and topics. Create and publish a card.
 
 Then `npm run demo:reset`.

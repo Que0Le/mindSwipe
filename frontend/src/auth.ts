@@ -126,3 +126,16 @@ export async function getIdentity(): Promise<Identity> {
     flags,
   };
 }
+
+// Class logins (Phase 3): a user name and password the teacher hands out. The
+// account is an email account on a domain nobody owns, so no private address
+// is stored. Keep in step with issue_login() in migration 0019.
+export const CLASS_LOGIN_DOMAIN = "students.mindswipe";
+
+export async function signInClassLogin(username: string, password: string): Promise<void> {
+  const name = username.trim().toLowerCase();
+  if (!/^[a-z]{1,10}\d{4}$/.test(name)) throw new Error("That is not a class user name (letters, then 4 digits).");
+  const { error } = await supabase.auth.signInWithPassword({ email: `${name}@${CLASS_LOGIN_DOMAIN}`, password: password.trim() });
+  if (error) throw new Error(error.message === "Invalid login credentials" ? "User name or password is wrong." : error.message);
+  rememberPersona(`class:${name}`);
+}

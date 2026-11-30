@@ -21,9 +21,10 @@ Studio is at the same URL (basic auth, user `supabase`, password in the box
 
 ## Folders
 
-- `migrations/` — `0001`–`0018`, applied in order. Run only the new files on an
-  existing database.
-- `seed/` — demo personas, classes and content. `gen-seed.mjs` turns
+- `migrations/` — `0001`–`0019`, applied in order. Run only the new files on an
+  existing database. `0019` is the Phase 3 classroom.
+- `seed/` — demo personas, classes and content. `0020_classroom_demo.sql` adds
+  our course packs and Ms. Schmidt's classroom (needs `0019`). `gen-seed.mjs` turns
   `../questions_gymnasium.json` into SQL for the question bank.
 - `tests/` — SQL tests that end in `rollback` (`npm run test:db`).
 - `demo/` — snapshot and reset of the demo data ([DEMO.md](../docs/DEMO.md)).

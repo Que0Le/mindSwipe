@@ -1,3 +1,5 @@
+import type { AnswerType, PartKey } from "./answers";
+
 export interface Choice {
   id: string;
   text: string;
@@ -43,6 +45,7 @@ export interface Flags {
   authoring: boolean;
   advanced: boolean;
   monitoring_dashboard: boolean;
+  classroom: boolean; // Phase 3: groups, library, tasks
 }
 
 export const DEFAULT_FLAGS: Flags = {
@@ -51,6 +54,7 @@ export const DEFAULT_FLAGS: Flags = {
   authoring: false,
   advanced: false,
   monitoring_dashboard: false,
+  classroom: false,
 };
 
 export interface Identity {
@@ -235,4 +239,139 @@ export interface Draft {
   mine: boolean;
   reviewNote: string | null;
   createdAt: string;
+}
+
+// --- classroom (Phase 3) -----------------------------------------------------
+
+export type { AnswerType, PartKey, Response as PartResponse } from "./answers";
+
+/** One part (a, b, c) of a question, as the teacher edits it. */
+export interface QPart {
+  id?: number;
+  prompt: string;
+  answerType: AnswerType;
+  choices: Choice[];
+  key: PartKey;
+  solution: string;
+  points: number;
+}
+
+export interface Question {
+  id?: number;
+  text: string;
+  topic: string;
+  parts: QPart[];
+}
+
+/** A set in the library: ours (template, packId set) or the teacher's own. */
+export interface QSet {
+  id: number;
+  title: string;
+  folder: string | null;
+  description: string | null;
+  packId: number | null;
+  packTitle: string | null;
+  mine: boolean;
+  version: number;
+  clonedFrom: number | null;
+  clonedVersion: number | null;
+  questionCount: number;
+  updatedAt: string;
+}
+
+export interface SetDraft {
+  id?: number;
+  title: string;
+  folder: string;
+  description: string;
+  questions: Question[];
+}
+
+export interface ClassGroup {
+  id: number;
+  tenantId: number;
+  name: string;
+  kind: string;
+  subject: string | null;
+  students: number;
+}
+
+export interface RosterStudent {
+  userId: string;
+  name: string;
+  username: string | null;
+  hasOwnAccount: boolean;
+}
+
+export interface Credentials {
+  userId: string;
+  username: string;
+  password: string;
+  name?: string;
+}
+
+export type TaskKind = "in_class" | "homework" | "extra";
+
+/** A part as students see it: no key. */
+export interface TaskPart {
+  id: number;
+  label: string;
+  prompt: string;
+  type: AnswerType;
+  points: number;
+  choices: Choice[];
+}
+
+export interface TaskQuestion {
+  id: number;
+  no: number;
+  text: string;
+  parts: TaskPart[];
+}
+
+export interface Task {
+  id: number;
+  groupId: number;
+  groupName: string | null;
+  setId: number | null;
+  title: string;
+  kind: TaskKind;
+  startsAt: string;
+  dueAt: string | null;
+  topics: string[];
+  totalPoints: number;
+  questions: TaskQuestion[];
+  createdAt: string;
+}
+
+export interface TaskOverview {
+  taskId: number;
+  students: number;
+  parts: number;
+  started: number;
+  finished: number;
+  earned: number;
+  possible: number;
+}
+
+export interface TaskPartStat {
+  partId: number;
+  questionNo: number;
+  label: string;
+  answerType: AnswerType;
+  key: PartKey;
+  points: number;
+  answers: number;
+  correct: number;
+}
+
+/** What a student gets back after answering a part. */
+export interface PartFeedback {
+  partId: number;
+  response: { value?: string; choices?: string[] };
+  correct: boolean;
+  earned: number;
+  points: number;
+  key: string | string[] | null;
+  solution: string | null;
 }

@@ -553,23 +553,32 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [x] LaTeX maths in questions, choices and explanations (`$...$`, KaTeX)
 
 ### 0. Show the teacher
-- [ ] Clickable screens: library, assign, group page
+- [x] Clickable screens: library, assign, group page ([mockup](mockup/phase3.html))
+- [ ] Show them to the teacher and write down the reaction
 
-### 1. Foundations
-- [ ] Groups and student logins
-- [ ] Questions with parts, points; number / fraction / choice answers
-- [ ] Answer keys unreadable by students; grading in the database
-- [ ] Import format, agreed from real worksheets
+### 1. Foundations (migration `0019_classroom.sql`)
+- [x] Groups and student logins: user name + password, no email address
+- [x] Questions with parts, points; number / fraction / choice answers
+- [x] Answer keys unreadable by students; grading in the database
+- [ ] Import format, agreed from real worksheets. A draft is built
+      (`\aufgabe`, `\teil`, `\loesung`, …) and the `exam` class is read;
+      both wait for the two real worksheets (open question 1)
 
 ### 2. Library and templates
-- [ ] Browse, preview, basket, "already used with this group"
-- [ ] Course-pack templates with topic folders that a teacher clones
-- [ ] Form editor; LaTeX paste / import with preview; printable style file
-- [ ] Create and delete sets (buttons missing since `1165eda`)
+- [x] Browse, preview, basket, "already used with this group"
+- [x] Course-pack templates with topic folders that a teacher clones;
+      template fixes are offered, never forced
+- [x] Form editor; LaTeX paste / import with preview; printable style file
+      (`frontend/public/latex/mindswipe.sty`)
+- [x] Create and delete sets
+- [ ] Drawings attached as images (needs Supabase Storage)
 
 ### 3. Classroom
-- [ ] Assign to a group by type (in class, homework, extra)
-- [ ] Group page: tasks, topics covered, notes, results
+- [x] Assign to a group by type (in class, homework, extra), now or later
+- [x] Group page: tasks, topics covered, notes, results; fix a key and regrade
+- [x] Students answer tasks: one question at a time, solution after each
+- [ ] Change a task's due date after handing it out (the database allows it,
+      no screen yet)
 
 ### 4. Individual follow-up
 - [ ] Student list with details; daily and per-task progress

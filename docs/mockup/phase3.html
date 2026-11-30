@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mindSwipe — teacher screens (prototype)</title>
+<style>
+  :root { --bg:#0e0e11; --card:#18181d; --line:#2c2c34; --text:#ececf1; --muted:#9a9aa6; --accent:#6d64e8; --soft:#2a2550; --good:#3ecf8e; --bad:#f07178; --warn:#e5b567; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, sans-serif; }
+  .note { background:var(--soft); text-align:center; padding:6px 10px; font-size:13px; }
+  nav { display:flex; gap:6px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  nav b { margin-right:14px; }
+  main { max-width:1000px; margin:0 auto; padding:18px 16px 90px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:24px 0 8px; }
+  button, select, input, textarea { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:9px; padding:8px 12px; }
+  button { cursor:pointer; } button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.on { background:var(--soft); border-color:var(--accent); }
+  textarea { width:100%; min-height:70px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; }
+  .row { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+  .split { display:grid; gap:12px; grid-template-columns:260px 1fr; align-items:start; }
+  @media (max-width:640px) { .split { grid-template-columns:1fr; } }
+  .list button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; margin-bottom:5px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .tag { font-size:12px; border:1px solid var(--line); border-radius:20px; padding:1px 8px; color:var(--muted); white-space:nowrap; }
+  .tag.good { color:var(--good); border-color:var(--good); } .tag.bad { color:var(--bad); border-color:var(--bad); } .tag.warn { color:var(--warn); border-color:var(--warn); }
+  .bar { height:7px; background:var(--line); border-radius:4px; overflow:hidden; margin:8px 0 4px; } .bar i { display:block; height:100%; background:var(--accent); }
+  .part { display:flex; gap:10px; justify-content:space-between; border-top:1px dashed var(--line); padding:7px 0 0; margin-top:7px; }
+  .tray { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--accent); padding:10px 16px; }
+  .tray .row { max-width:1000px; margin:0 auto; }
+  .scrim { position:fixed; inset:0; background:#000a; display:flex; align-items:center; justify-content:center; padding:14px; }
+  .dialog { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; width:min(480px,100%); max-height:90vh; overflow:auto; }
+  .choices { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 14px; }
+  .toast { position:fixed; top:44px; left:50%; transform:translateX(-50%); background:var(--good); color:#08130d; padding:8px 16px; border-radius:9px; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="note">Prototype with made-up data. Nothing is saved; reload to start again.</div>
+<div id="app"></div>
+
+<script>
+// ---------- made-up data ----------
+const groups = [
+  { id: "8a", name: "Class 8a · Maths", students: 24, note: "Revisit fractions before the next test.", topics: ["Fractions", "Linear equations"] },
+  { id: "8b", name: "Class 8b · Maths", students: 22, note: "", topics: ["Fractions"] },
+  { id: "9c", name: "Course 9c · Maths", students: 18, note: "", topics: ["Pythagoras"] },
+];
+const q = (id, text, parts) => ({ id, text, parts });
+const sets = [
+  { id: 1, name: "Linear equations: basics", topic: "Linear equations", from: "Template · Math 8", used: { "8a": "last week" }, questions: [
+    q(11, "A phone plan costs 5 € a month and 0.10 € a minute.", [["Cost of 30 minutes in €?", "8", 1], ["How many minutes can you call for 12 €?", "70", 2]]),
+    q(12, "Solve 3x + 4 = 19.", [["x = ?", "5", 1]]),
+    q(13, "A rectangle has a perimeter of 26 cm. It is 3 cm longer than it is wide.", [["Width in cm?", "5", 2], ["Area in cm²?", "40", 1]]),
+  ]},
+  { id: 2, name: "Linear equations: stretch", topic: "Linear equations", from: "Template · Math 8", used: {}, questions: [
+    q(21, "Solve 2(x − 3) = 5x + 9.", [["x = ?", "−5", 2]]),
+    q(22, "Two numbers add up to 40. One is 3 times the other.", [["Smaller number?", "10", 1], ["Larger number?", "30", 1]]),
+  ]},
+  { id: 3, name: "Fractions: warm-up", topic: "Fractions", from: "My library", used: { "8a": "3 weeks ago", "8b": "2 weeks ago" }, questions: [
+    q(31, "Calculate ¾ + ⅛.", [["Result as a fraction", "7/8", 1], ["Result as a decimal", "0.875", 1]]),
+    q(32, "Which is larger, ⅔ or ⅗?", [["Choose one", "⅔", 1]]),
+  ]},
+];
+const tasks = {
+  "8a": [
+    { name: "Linear equations: basics", type: "Homework", when: "due Friday", done: 17, of: 24, correct: 64 },
+    { name: "Fractions: warm-up", type: "In class", when: "last week", done: 23, of: 24, correct: 71 },
+  ],
+  "8b": [{ name: "Fractions: warm-up", type: "In class", when: "2 weeks ago", done: 20, of: 22, correct: 58 }],
+  "9c": [],
+};
+const names = ["Amir", "Bea", "Carlo", "Dana", "Elif", "Finn", "Greta", "Hugo"];
+const results = [38, 91, 55, 72, 42, 88, 67, 79];
+const students = names.map((name, i) => ({ name, correct: results[i],
+  trend: results[i] < 50 ? "below 50% on linear equations for 3 weeks" : results[i] > 85 ? "above 85% on the last 4 tasks" : "steady",
+  history: [["Linear equations: basics", results[i]], ["Fractions: warm-up", Math.min(100, results[i] + 8)]],
+  days: [3, 0, 5, 2, 4].map((n) => (results[i] < 50 ? Math.floor(n / 2) : n)) }));
+const level = (s) => (s.correct < 50 ? ["needs support", "bad"] : s.correct > 85 ? ["ready for more", "good"] : ["on track", ""]);
+
+// ---------- state ----------
+let s = { screen: "home", group: "8a", set: 1, student: 0, shelf: "all", basket: [], assign: null, toast: "" };
+const group = () => groups.find((g) => g.id === s.group);
+function go(patch) { Object.assign(s, patch); render(); }
+function toast(text) { go({ toast: text, assign: null }); setTimeout(() => go({ toast: "" }), 2600); }
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const btn = (label, action, cls = "") => `<button class="${cls}" data-do="${esc(action)}">${label}</button>`;
+
+// ---------- screens ----------
+function home() {
+  return `<h1>Good morning</h1><div class="muted">Your groups and what needs attention.</div>
+  <h2>Needs attention</h2>
+  <div class="box row"><span>8a: 7 students have not finished <b>Linear equations: basics</b> (due Friday)</span>${btn("Open", "group:8a")}</div>
+  <h2>My groups</h2><div class="grid">${groups.map((g) => `<div class="box"><b>${g.name}</b>
+    <div class="muted">${g.students} students · ${tasks[g.id].length} tasks</div><p>${btn("Open", "group:" + g.id, "primary")}</p></div>`).join("")}</div>`;
+}
+
+function library() {
+  const shown = sets.filter((x) => s.shelf === "all" || x.from.startsWith(s.shelf));
+  const cur = sets.find((x) => x.id === s.set);
+  return `<h1>Library</h1><div class="muted">Previewing for ${group().name}</div>
+  <div class="choices">${[["all", "All"], ["Template", "Templates"], ["My", "My library"]].map(([k, l]) => btn(l, "shelf:" + k, s.shelf === k ? "on" : "")).join("")}</div>
+  <div class="split"><div class="list">${shown.map((x) => `<button class="${x.id === s.set ? "on" : ""}" data-do="set:${x.id}">
+      <span>${x.name}<br><span class="muted">${x.from}</span></span>${x.used[s.group] ? '<span class="tag warn">used</span>' : ""}</button>`).join("")}</div>
+  <div><div class="box row"><div><b>${cur.name}</b><div class="muted">${cur.questions.length} questions · ${cur.topic}${cur.used[s.group] ? ` · used with ${s.group} ${cur.used[s.group]}` : ""}</div></div>
+      <div class="row">${cur.from.startsWith("Template") ? btn("Copy to my library", "clone:" + cur.id) : ""}${btn("Assign", "assign:" + cur.name, "primary")}</div></div>
+    ${cur.questions.map((x, i) => `<div class="box"><div class="row"><b>${i + 1}. ${x.text}</b>${btn(s.basket.includes(x.id) ? "✓ Picked" : "+ Pick", "pick:" + x.id, s.basket.includes(x.id) ? "on" : "")}</div>
+      ${x.parts.map((p, j) => `<div class="part"><span>${"abc"[j]}) ${p[0]}</span><span class="muted">answer ${p[1]} · ${p[2]} pt</span></div>`).join("")}</div>`).join("")}
+  </div></div>`;
+}
+
+function groupPage() {
+  const g = group();
+  return `<div class="row"><div><h1>${g.name}</h1><div class="muted">${g.students} students</div></div>
+    <div class="row">${btn("👥", "screen:students")}${btn("Library", "screen:library")}${btn("Assign", "assign:", "primary")}</div></div>
+  <h2>Tasks</h2>${tasks[g.id].length ? tasks[g.id].map((t) => `<div class="box"><div class="row"><b>${t.name}</b><span><span class="tag">${t.type}</span> <span class="muted">${t.when}</span></span></div>
+    <div class="bar"><i style="width:${Math.round((t.done / t.of) * 100)}%"></i></div><div class="muted">${t.done}/${t.of} finished · ${t.correct === null ? "no answers yet" : t.correct + "% correct"}</div></div>`).join("") : '<div class="box muted">Nothing assigned yet.</div>'}
+  <h2>Topics covered</h2><div class="box">${g.topics.map((t) => `<span class="tag">${t}</span> `).join("")}</div>
+  <h2>My notes</h2><textarea id="note" placeholder="Only you see this.">${esc(g.note)}</textarea>`;
+}
+
+function studentsPage() {
+  const cur = students[s.student], [label, cls] = level(cur);
+  const low = students.filter((x) => x.correct < 50).length, high = students.filter((x) => x.correct > 85).length;
+  return `<div class="row"><div><h1>${group().name} · students</h1><div class="muted">Shows names: don't project this screen.</div></div>${btn("← Group", "screen:group")}</div>
+  <h2>Follow-up</h2><div class="box row"><span>${low} need support · ${high} are ready for more</span>${btn("Plan follow-up", "followup", "primary")}</div>
+  <h2>Each student (sample of ${students.length})</h2><div class="split"><div class="list">${students.map((x, i) => `<button class="${i === s.student ? "on" : ""}" data-do="student:${i}"><span>${x.name}</span><span class="tag ${level(x)[1]}">${x.correct}%</span></button>`).join("")}</div>
+  <div class="box"><div class="row"><b>${cur.name}</b><span class="tag ${cls}">${label}</span></div><div class="muted">Why: ${cur.trend}</div>
+    <h2>Answers per day, this week</h2><div class="row" style="justify-content:flex-start">${["Mon", "Tue", "Wed", "Thu", "Fri"].map((d, i) => `<span class="tag">${d} ${cur.days[i]}</span>`).join("")}</div>
+    <h2>Tasks</h2>${cur.history.map(([n, c]) => `<div class="part"><span>${n}</span><span>${c}% correct</span></div>`).join("")}
+    <p>${btn("Assign to " + cur.name, "assignOne:" + cur.name)}</p></div></div>`;
+}
+
+// ---------- assign dialogs ----------
+const choose = (key, options) => `<div class="choices">${options.map((o) => btn(o, `opt:${key}:${o}`, s.assign[key] === o ? "on" : "")).join("")}</div>`;
+function dialog() {
+  const a = s.assign;
+  if (!a) return "";
+  let body;
+  if (a.followup) {
+    const column = (title, key, setName) => `<b>${title}</b> <span class="muted">→ ${setName}</span><div class="choices">${students.map((x) => x.name).map((n) => btn(n, `toggle:${key}:${n}`, a[key].includes(n) ? "on" : "")).join("")}</div>`;
+    body = `<h1>Follow-up</h1><p class="muted">Suggested from results. Tap a name to add or remove. Students don't see who got what.</p>
+      ${column("Support", "low", "Fractions: warm-up")}${column("Stretch", "high", "Linear equations: stretch")}
+      <div class="row">${btn("Cancel", "close")}${btn(`Send to ${a.low.length + a.high.length}`, "sendFollowup", "primary")}</div>`;
+  } else {
+    const recent = [...sets].sort((x, y) => (y.used[s.group] === "last week") - (x.used[s.group] === "last week")).map((x) => x.name);
+    if (a.name && !recent.includes(a.name)) recent.unshift(a.name);
+    body = `<h1>Assign to ${a.one || group().name}</h1><h2>What</h2>${choose("name", recent)}
+      <h2>Type</h2>${choose("type", ["In class", "Homework", "Extra", "Test"])}
+      <h2>When</h2>${choose("when", ["Now", "End of lesson", "Pick a date"])}
+      ${a.type === "Test" ? '<p class="muted">One try, closes after 45 minutes. Solutions are shown after it closes.</p>' : '<p class="muted">Solutions are shown after each question.</p>'}
+      <div class="row">${btn("Cancel", "close")}${btn("Assign", "send", "primary")}</div>`;
+  }
+  return `<div class="scrim"><div class="dialog">${body}</div></div>`;
+}
+
+// ---------- actions ----------
+const actions = {
+  screen: (v) => go({ screen: v }),
+  group: (v) => go({ screen: "group", group: v }),
+  shelf: (v) => go({ shelf: v }),
+  set: (v) => go({ set: Number(v) }),
+  student: (v) => go({ student: Number(v) }),
+  pick: (v) => { const id = Number(v); go({ basket: s.basket.includes(id) ? s.basket.filter((x) => x !== id) : [...s.basket, id] }); },
+  clone: (v) => { const src = sets.find((x) => x.id === Number(v)); const id = Date.now(); sets.push({ ...src, id, name: src.name + " (mine)", from: "My library", used: {} }); s.set = id; toast("Copied. Your changes stay yours."); },
+  save: () => { const all = sets.flatMap((x) => x.questions); const id = Date.now(); const mine = sets.filter((x) => x.name.startsWith("My new set")).length;
+    sets.push({ id, name: "My new set " + (mine + 1), topic: "Mixed", from: "My library", used: {}, questions: s.basket.map((i) => all.find((x) => x.id === i)) });
+    s.set = id; s.basket = []; toast("Set saved in My library."); },
+  assign: (v) => go({ assign: { name: v || "Linear equations: basics", type: "Homework", when: "Now" } }),
+  assignOne: (v) => go({ assign: { name: "Fractions: warm-up", type: "Extra", when: "Now", one: v } }),
+  opt: (key, value) => go({ assign: { ...s.assign, [key]: value } }),
+  followup: () => go({ assign: { followup: true, low: students.filter((x) => x.correct < 50).map((x) => x.name), high: students.filter((x) => x.correct > 85).map((x) => x.name) } }),
+  toggle: (key, name) => { const other = key === "low" ? "high" : "low"; const a = s.assign; const has = a[key].includes(name);
+    go({ assign: { ...a, [key]: has ? a[key].filter((n) => n !== name) : [...a[key], name], [other]: a[other].filter((n) => n !== name) } }); },
+  close: () => go({ assign: null }),
+  send: () => { const a = s.assign; if (!a.one) tasks[s.group].unshift({ name: a.name, type: a.type, when: a.when.toLowerCase(), done: 0, of: group().students, correct: null });
+    if (!a.one) s.screen = "group"; toast(`Assigned to ${a.one || s.group}.`); },
+  sendFollowup: () => toast(`Sent to ${s.assign.low.length + s.assign.high.length} students.`),
+};
+
+function render() {
+  const screens = { home, library, group: groupPage, students: studentsPage };
+  document.getElementById("app").innerHTML = `
+    <nav><b>mindSwipe</b>${[["home", "Home"], ["library", "Library"], ["group", "Group"]].map(([k, l]) => btn(l, "screen:" + k, s.screen === k ? "on" : "")).join("")}</nav>
+    <main>${screens[s.screen]()}</main>
+    ${s.screen === "library" && s.basket.length ? `<div class="tray"><div class="row"><span>${s.basket.length} question(s) picked</span><span>${btn("Clear", "clear")} ${btn("Save as new set", "save", "primary")}</span></div></div>` : ""}
+    ${dialog()}${s.toast ? `<div class="toast">${esc(s.toast)}</div>` : ""}`;
+}
+actions.clear = () => go({ basket: [] });
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-do]");
+  if (!el) return;
+  const [name, ...args] = el.dataset.do.split(":");
+  // set names contain ":", so these two take the rest of the string as one value
+  if (name === "assign" || name === "assignOne") actions[name](args.join(":"));
+  else if (name === "opt") actions.opt(args[0], args.slice(1).join(":"));
+  else actions[name](...args);
+});
+document.addEventListener("input", (e) => { if (e.target.id === "note") group().note = e.target.value; });
+render();
+</script>
+</body>
+</html>

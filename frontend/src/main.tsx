@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "katex/dist/katex.min.css";
 import "./styles.css";
+import "./classroom.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

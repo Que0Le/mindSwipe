@@ -1,0 +1,29 @@
+% An example worksheet. Print it with LaTeX, or drop it into
+% Classroom -> Library -> Import in the app.
+%   pdflatex beispiel.tex                         (students)
+%   change the option to [loesungen] and rerun    (answer key)
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{eurosym}
+\usepackage{mindswipe}
+
+\begin{document}
+\titel{Linear equations}
+
+\aufgabe{A phone plan costs 5\,\euro{} a month and 0.10\,\euro{} a minute.}
+\teil{Cost of 30 minutes in \euro?}        \loesung{8}
+\teil{How many minutes for 12\,\euro?}[2]  \loesung{70}
+\erklaerung{$5 + 0{,}10x = 12$, so $x = 70$.}
+
+\aufgabe{Solve $3x + 4 = 19$.}
+\teil{$x = $}  \loesung{5}
+
+\aufgabe{Which equation has the solution $x = 2$?}
+\teil{}  \richtig{$3x - 1 = 5$}  \wahl{$2x + 2 = 4$}  \wahl{$x - 2 = 2$}
+
+\aufgabe{Calculate $\frac34 + \frac18$.}
+\teil{As a fraction}  \loesung{7/8}
+\teil{As a decimal}   \loesung{0,875}
+
+\end{document}
