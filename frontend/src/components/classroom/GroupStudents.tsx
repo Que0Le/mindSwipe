@@ -1,32 +1,39 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ClassGroup, Credentials, RosterStudent } from "../../types";
-import { addExistingStudent, addStudent, getOtherStudents, getRoster, issueLogin, removeFromGroup } from "../../api";
+import type { ClassGroup, Credentials, GroupPerson } from "../../types";
+import { addGroupMember, addStudent, getAddablePeople, getGroupPeople, issueLogin, removeGroupMember } from "../../api";
 import type { ClassCtx } from "./Classroom";
+import Kebab, { type KebabItem } from "./Kebab";
+import SearchPick from "./SearchPick";
+import { errText } from "./format";
 
 interface Props {
   ctx: ClassCtx;
   group: ClassGroup;
 }
 
-/** Who is in the group, and their class logins. Shows names: not for the projector. */
+type Addable = { userId: string; name: string; role: "student" | "teacher" };
+
+/** The Members tab: teachers and students of the class, adding people of the
+ *  school, new students with a user name and password. */
 export default function GroupStudents({ ctx, group }: Props) {
-  const [roster, setRoster] = useState<RosterStudent[] | null>(null);
-  const [others, setOthers] = useState<{ userId: string; name: string }[]>([]);
-  const [names, setNames] = useState("");
+  const [people, setPeople] = useState<GroupPerson[] | null>(null);
+  const [addable, setAddable] = useState<Addable[]>([]);
   const [creds, setCreds] = useState<Credentials[]>([]);
+  const [newOpen, setNewOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const me = ctx.identity.userId;
 
   const reload = useCallback(async () => {
     try {
-      const [r, o] = await Promise.all([getRoster(group.id), getOtherStudents(ctx.tenantId, group.id)]);
-      setRoster(r);
-      setOthers(o);
+      const [p, a] = await Promise.all([getGroupPeople(group.id), getAddablePeople(group.id)]);
+      setPeople(p);
+      setAddable(a);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load students.");
-      setRoster([]);
+      setError(errText(e, "Could not load the members."));
+      setPeople([]);
     }
-  }, [group.id, ctx.tenantId]);
+  }, [group.id]);
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -37,7 +44,7 @@ export default function GroupStudents({ ctx, group }: Props) {
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(errText(e, "Something went wrong."));
     } finally {
       setBusy(false);
       await reload();
@@ -45,42 +52,76 @@ export default function GroupStudents({ ctx, group }: Props) {
     }
   }
 
-  const addAll = () =>
+  const add = (p: Addable) => run(() => addGroupMember(group.id, p.userId));
+
+  const addNew = (names: string[]) =>
     run(async () => {
-      const list = names
-        .split(/\n|,|;/)
-        .map((n) => n.trim())
-        .filter(Boolean);
       const made: Credentials[] = [];
-      for (const n of list) made.push(await addStudent(group.id, n));
+      for (const n of names) made.push(await addStudent(group.id, n));
       setCreds((c) => [...made, ...c]);
-      setNames("");
+      setNewOpen(false);
     });
 
-  const newLogin = (s: RosterStudent) =>
-    run(async () => {
-      if (s.username && !window.confirm(`Give ${s.name} a new password? The old one stops working.`)) return;
+  const newLogin = (s: GroupPerson) => {
+    if (s.username && !window.confirm(`Give ${s.name} a new password? The old one stops working.`)) return;
+    void run(async () => {
       const c = await issueLogin(s.userId);
       setCreds((prev) => [{ ...c, name: s.name }, ...prev.filter((p) => p.userId !== s.userId)]);
     });
+  };
 
-  const remove = (s: RosterStudent) =>
-    run(async () => {
-      if (!window.confirm(`Remove ${s.name} from ${group.name}? Their answers stay.`)) return;
-      await removeFromGroup(group.id, s.userId);
+  const remove = (s: GroupPerson) => {
+    const self = s.userId === me;
+    const msg = self
+      ? `Leave ${group.name}? You won't see this class any more.`
+      : `Remove ${s.name} from ${group.name}?${s.role === "student" ? " Their account and answers stay." : ""}`;
+    if (!window.confirm(msg)) return;
+    void run(async () => {
+      await removeGroupMember(group.id, s.userId);
+      if (self) ctx.go({ page: "home" });
     });
+  };
+
+  const teachers = (people ?? []).filter((p) => p.role === "teacher");
+  const students = (people ?? []).filter((p) => p.role === "student");
+
+  const row = (p: GroupPerson) => {
+    const items: KebabItem[] = [];
+    if (p.role === "student" && !p.hasOwnAccount)
+      items.push({ label: p.username ? "New password" : "Create login", onClick: () => newLogin(p) });
+    items.push({ label: p.userId === me ? "Leave this class" : "Remove from class", onClick: () => remove(p), danger: true });
+    return (
+      <div className="cls-member" key={p.userId}>
+        <span className="cls-grow">
+          {p.name}
+          {p.userId === me ? <span className="cls-muted"> (you)</span> : null}
+        </span>
+        <span className="cls-muted">
+          {p.role === "teacher" ? "" : p.hasOwnAccount ? "own account" : p.username ? <code>{p.username}</code> : "no login"}
+        </span>
+        <Kebab label={`Actions for ${p.name}`} items={items} />
+      </div>
+    );
+  };
 
   return (
-    <div className="cls-page">
-      <div className="cls-row">
-        <div>
-          <h1 className="cls-h1">{group.name} · students</h1>
-          <div className="cls-warn">Shows names: don't project this screen.</div>
-        </div>
-        <button className="btn-ghost btn-sm" onClick={() => ctx.go({ page: "group", groupId: group.id })}>
-          ← Group
+    <>
+      <div className="cls-search">
+        <SearchPick
+          items={addable}
+          label="Search people at this school …"
+          text={(p) => p.name}
+          sub={(p) => p.role}
+          keyOf={(p) => p.userId}
+          empty="Nobody found. New to the school? Use “New student”."
+          disabled={busy}
+          onAdd={add}
+        />
+        <button className="btn-ghost" disabled={busy} onClick={() => setNewOpen((v) => !v)}>
+          New student
         </button>
       </div>
+      {newOpen && <NewStudents busy={busy} onAdd={addNew} onCancel={() => setNewOpen(false)} />}
       {error && <p className="form-error">{error}</p>}
 
       {creds.length > 0 && (
@@ -96,7 +137,7 @@ export default function GroupStudents({ ctx, group }: Props) {
               </button>
             </span>
           </div>
-          <p className="cls-muted">Passwords are shown only now. A lost one can be replaced here.</p>
+          <p className="cls-muted">Passwords are shown only now. A lost one can be replaced with ⋮ → New password.</p>
           <div className="cls-cred-grid">
             {creds.map((c) => (
               <div className="cls-cred" key={c.userId}>
@@ -114,68 +155,48 @@ export default function GroupStudents({ ctx, group }: Props) {
         </div>
       )}
 
-      <h2 className="cls-h2">In this group ({roster?.length ?? 0})</h2>
-      {roster === null ? (
+      {people === null ? (
         <p className="sec-empty">Loading…</p>
-      ) : roster.length === 0 ? (
-        <p className="sec-empty">No students yet.</p>
       ) : (
-        <div className="cls-box cls-roster">
-          {roster.map((s) => (
-            <div className="cls-roster-row" key={s.userId}>
-              <span>{s.name}</span>
-              <span className="cls-muted">
-                {s.hasOwnAccount ? "own account" : s.username ? <code>{s.username}</code> : "no login"}
-              </span>
-              <span className="cls-actions">
-                {!s.hasOwnAccount && (
-                  <button className="link" disabled={busy} onClick={() => newLogin(s)}>
-                    {s.username ? "new password" : "create login"}
-                  </button>
-                )}
-                <button className="link danger" disabled={busy} onClick={() => remove(s)}>
-                  remove
-                </button>
-              </span>
-            </div>
-          ))}
-        </div>
+        <>
+          <h2 className="cls-h2">Teachers ({teachers.length})</h2>
+          <div className="cls-members">{teachers.map(row)}</div>
+          <h2 className="cls-h2">Students ({students.length})</h2>
+          {students.length === 0 ? (
+            <p className="cls-muted">No students yet. Search the school above, or add a new student.</p>
+          ) : (
+            <div className="cls-members">{students.map(row)}</div>
+          )}
+        </>
       )}
+    </>
+  );
+}
 
-      <h2 className="cls-h2">Add students</h2>
-      <div className="cls-box cls-form">
-        <label className="fld">
-          <span>New students, one per line</span>
-          <textarea rows={3} value={names} placeholder={"Amir K.\nBea S."} onChange={(e) => setNames(e.target.value)} />
-        </label>
-        <p className="cls-muted">
-          Each gets a user name and password, no email address. Use first names and an initial, nothing more.
-        </p>
-        <div className="author-actions">
-          <button className="btn-primary" disabled={busy || !names.trim()} onClick={addAll}>
-            {busy ? "Adding…" : "Add with logins"}
-          </button>
-        </div>
-        {others.length > 0 && (
-          <label className="fld">
-            <span>Or add someone already at the school</span>
-            <select
-              value=""
-              disabled={busy}
-              onChange={(e) => {
-                const id = e.target.value;
-                if (id) void run(() => addExistingStudent(group.id, id));
-              }}
-            >
-              <option value="">Choose…</option>
-              {others.map((o) => (
-                <option key={o.userId} value={o.userId}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+/** New students get an account at the school with a user name and password. */
+function NewStudents({ busy, onAdd, onCancel }: { busy: boolean; onAdd: (names: string[]) => void; onCancel: () => void }) {
+  const [names, setNames] = useState("");
+  const list = names
+    .split(/\n|,|;/)
+    .map((n) => n.trim())
+    .filter(Boolean);
+  return (
+    <div className="cls-box cls-form">
+      <label className="fld">
+        <span>New students, one per line</span>
+        <textarea autoFocus rows={3} value={names} placeholder={"Amir K.\nBea S."} onChange={(e) => setNames(e.target.value)} />
+      </label>
+      <p className="cls-muted">
+        Each gets a user name and password, no email address. Use first names and an initial, nothing more. Already at the
+        school? Search for them instead, so they keep one account.
+      </p>
+      <div className="author-actions">
+        <button className="btn-primary" disabled={busy || list.length === 0} onClick={() => onAdd(list)}>
+          {busy ? "Adding…" : list.length > 1 ? `Add ${list.length} with logins` : "Add with login"}
+        </button>
+        <button className="btn-ghost" onClick={onCancel}>
+          Cancel
+        </button>
       </div>
     </div>
   );

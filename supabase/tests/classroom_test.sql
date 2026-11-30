@@ -1,4 +1,4 @@
--- Tests the classroom (migration 0019). Writes nothing: it ends in rollback.
+-- Tests the classroom (migrations 0019-0021). Writes nothing: it ends in rollback.
 --
 --   npm run test:db
 --
@@ -80,6 +80,13 @@ insert into public.question_set_item (set_id, question_id, position)
 select (select v::bigint from ids where k = 'template'), (select v::bigint from ids where k = 'template_q'), 1;
 
 insert into ids values ('tenant', (select id::text from public.tenant where slug = 'lincoln'));
+
+-- A colleague at the same school, to test co-teaching.
+insert into auth.users (instance_id, id, aud, role, email, created_at, updated_at)
+values ('00000000-0000-0000-0000-000000000000', 'c0c0c0c0-0000-0000-0000-00000000c0c0',
+        'authenticated', 'authenticated', 'colleague@test.invalid', now(), now());
+insert into public.membership (tenant_id, user_id, role, display_name)
+values ((select v::bigint from ids where k = 'tenant'), 'c0c0c0c0-0000-0000-0000-00000000c0c0', 'teacher', 'Mr. Test');
 
 -- ---------------------------------------------------------------------------
 -- Teacher: library, groups, students, tasks
@@ -317,6 +324,114 @@ begin
     assert (select count(*) from public.task_key where task_id = t) = 3;
 end $$;
 
+-- Editing a handed-out list (migration 0020): locked once answered.
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+    later bigint := (select v::bigint from ids where k = 'later');
+    payload jsonb;
+begin
+    payload := jsonb_build_object('title', 'Edited', 'questions',
+        (select jsonb_agg(jsonb_build_object('id', q -> 'id', 'text', (q ->> 'text') || ' (edited)', 'parts',
+            (select jsonb_agg(jsonb_build_object('id', pp -> 'id', 'prompt', pp ->> 'prompt',
+                    'answer_type', pp ->> 'type', 'choices', pp -> 'choices', 'points', pp -> 'points',
+                    'key', k.key, 'solution', 'new solution') order by ord)
+             from jsonb_array_elements(q -> 'parts') with ordinality e(pp, ord)
+             join public.task_key k on k.task_id = t and k.part_id = (pp ->> 'id')::bigint)) order by qo)
+         from public.task, jsonb_array_elements(content -> 'questions') with ordinality x(q, qo)
+         where id = t));
+
+    -- answered: wording, keys and solutions may change
+    perform public.edit_task(t, payload);
+    assert (select title from public.task where id = t) = 'Edited';
+    assert (select modified from public.task where id = t);
+    assert (select content #>> '{questions,0,text}' from public.task where id = t) like '%(edited)';
+    assert (select count(*) from public.task_key where task_id = t and solution = 'new solution') = 3;
+    assert (select count(*) from public.task_answer where task_id = t) = 2, 'answers kept';
+
+    -- ... but not the structure
+    begin
+        perform public.edit_task(t, jsonb_set(payload, '{questions,0,parts}',
+            (payload #> '{questions,0,parts}') || '[{"prompt":"new","answer_type":"number","key":{"value":"1"},"points":1}]'));
+        assert false, 'added a part to an answered list';
+    exception when others then
+        assert sqlerrm like '%students have answered%', sqlerrm;
+    end;
+    begin
+        perform public.edit_task(t, jsonb_set(payload, '{questions,0,parts,0,answer_type}', '"single"'));
+        assert false, 'changed an answered part''s type';
+    exception when others then
+        null;  -- refused (by the lock or the type check)
+    end;
+
+    -- not answered yet: anything goes, new parts get new ids
+    perform public.edit_task(later, '{"title":"Rebuilt","questions":[
+        {"text":"Q1","parts":[{"prompt":"","answer_type":"number","key":{"value":"3"},"points":2},
+                              {"prompt":"pick","answer_type":"single","choices":[{"id":"c1","text":"x"},{"id":"c2","text":"y"}],
+                               "key":{"correct":["c2"]},"points":1}]}]}');
+    assert (select total_points from public.task where id = later) = 3;
+    assert (select string_agg(label, ',' order by label) from public.task_key where task_id = later) = '1a,1b';
+    assert (select count(distinct (p ->> 'id')) from public.task,
+            jsonb_array_elements(content #> '{questions,0,parts}') p where id = later) = 2;
+
+    -- remove a question: its keys and answers go, the rest is renumbered
+    perform public.remove_task_question(t, 1);
+    assert (select count(*) from public.task_key where task_id = t) = 1;
+    assert (select label from public.task_key where task_id = t) = '1a';
+    assert (select content #>> '{questions,0,no}' from public.task where id = t) = '1';
+    assert (select count(*) from public.task_answer where task_id = t) = 0, 'answers of the removed question stay';
+    begin
+        perform public.remove_task_question(t, 1);
+        assert false, 'removed the last question';
+    exception when others then
+        assert sqlerrm like '%at least one question%', sqlerrm;
+    end;
+end $$;
+
+-- Members (migration 0021): add and remove people of the school.
+do $$
+declare
+    g bigint := (select v::bigint from ids where k = 'group');
+    stud uuid := (select v::uuid from ids where k = 'student');
+    other uuid;
+    colleague uuid;
+begin
+    assert (select count(*) from public.group_people(g) where role = 'teacher') = 1;
+    assert (select role from public.group_people(g) where user_id = stud) = 'student';
+    assert not exists (select 1 from public.addable_people(g) where user_id = stud), 'member listed as addable';
+
+    -- a student of the school joins as a student, a teacher as a teacher
+    select user_id into other from public.addable_people(g) where role = 'student' limit 1;
+    perform public.add_group_member(g, other);
+    assert (select role from public.group_people(g) where user_id = other) = 'student';
+    colleague := 'c0c0c0c0-0000-0000-0000-00000000c0c0';
+    assert (select role from public.addable_people(g) where user_id = colleague) = 'teacher';
+    perform public.add_group_member(g, colleague);
+    assert (select role from public.group_people(g) where user_id = colleague) = 'teacher';
+    assert (select subject from public.group_member where group_id = g and user_id = colleague)
+           is not distinct from (select subject from public.group_member where group_id = g and user_id = auth.uid()),
+           'co-teacher gets the subject';
+    perform public.remove_group_member(g, colleague);
+
+    begin
+        perform public.add_group_member(g, gen_random_uuid());
+        assert false, 'added someone from another school';
+    exception when others then
+        assert sqlerrm like '%not at this school%', sqlerrm;
+    end;
+
+    perform public.remove_group_member(g, other);
+    assert not exists (select 1 from public.group_people(g) where user_id = other);
+
+    -- the last teacher cannot leave
+    begin
+        perform public.remove_group_member(g, auth.uid());
+        assert false, 'removed the last teacher';
+    exception when others then
+        assert sqlerrm like '%at least one teacher%', sqlerrm;
+    end;
+end $$;
+
 -- Another teacher (other school) sees none of it.
 reset role;
 select set_config('request.jwt.claims',
@@ -338,6 +453,20 @@ begin
     exception when others then
         assert sqlerrm like '%not your group%', sqlerrm;
     end;
+    begin
+        perform public.remove_task_question((select v::bigint from ids where k = 'task'), 1);
+        assert false, 'edited another school''s list';
+    exception when others then
+        assert sqlerrm like '%task not found%', sqlerrm;
+    end;
+    begin
+        perform public.add_group_member((select v::bigint from ids where k = 'group'), auth.uid());
+        assert false, 'joined another school''s group';
+    exception when others then
+        assert sqlerrm like '%not your group%', sqlerrm;
+    end;
+    assert (select count(*) from public.group_people((select v::bigint from ids where k = 'group'))) = 0,
+           'other teacher reads the roster';
 end $$;
 
 \echo classroom_test: OK

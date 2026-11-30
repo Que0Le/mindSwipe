@@ -29,11 +29,20 @@ Switch persona with the menu at the top right.
 4. **Moderation**, still Ms. Schmidt: dashboard → playlist **Fortgeschritten** →
    first card → *Details*. Two comments are waiting: approve one, reject the spam.
 5. **Classroom** (Phase 3), still Ms. Schmidt → **Classroom**
-   - *Home*: what needs attention, groups 7A and 7B.
-   - *7A*: tasks with results (no names), open one to see each part, fix a key.
+   - *Home*: groups 7A and 7B, nothing about students (it may be projected).
+   - *7A* → *Exercise lists*: no names, safe to project. Expand a list: each
+     question with the right answer's share and the common wrong answers. ⋮ on a
+     question: who answered what. ⋮ on a list: progress per student, edit in a
+     new tab (locked to wording and keys once answered), remove. Search a list
+     and *Add* it to the class.
    - *Library*: templates Math 7 / Math 8 and her copies; one copy offers the
      template's newer version. Pick questions into a new set, assign a set.
-   - 👥: add a student; the login is shown once. In a private window, use
+   - *Members* and *Follow-up* show names, so they open hidden: *Show* (or
+     double-click the tab); switching tabs hides them again.
+   - *Follow-up* tab (private): who hasn't finished an open list, who is
+     well below the class on the last five lists.
+   - *Members* tab: teachers and students. Search the school and *Add*; *New
+     student* creates a login, shown once; ⋮ → new password or remove. In a private window, use
      *Class login…* in the menu with it, open the task, answer.
 6. **Prof. Rivera** (private school) → **Author a card**: the studio with
    playlists and topics. Create and publish a card.

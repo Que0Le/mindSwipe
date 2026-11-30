@@ -68,7 +68,7 @@ The command set is **not fixed yet**; it depends on real worksheets. Draft:
 
 **Prepare → Hand out → Check → Follow up**
 
-- **Home:** my groups and what needs attention.
+- **Home:** my groups. What needs attention is in each class's private *Follow-up* tab.
 - **Library:** browse templates and my sets, preview exactly what students see,
   collect questions, see "already used with this group".
 - **Group page:** current and upcoming tasks, topics covered, private notes,
@@ -126,6 +126,24 @@ device cannot be prevented by the app.
   read. A lone `1.500` counts as 1.5, not 1500.
 - The import format is the draft above plus English aliases, and the `exam`
   class is read as-is. Both wait for real worksheets (open question 1).
+- The class page (from the teacher's sketch, 2026-11-30): tabs *Exercise lists*
+  and *Members*. A list expands to its questions with the right answer's share
+  and the wrong answers from most to least common (equal numbers grouped, so
+  `0,5` = `1/2`). Names only in the overlays and the Members tab. A handed-out
+  list can be edited for its class (`0020_task_edit.sql`): everything until the
+  first answer, then only wording, keys, solutions and points.
+- *Members* tab (`0021_class_members.sql`): teachers and students of the class;
+  add anyone at the school (students as students, staff as co-teachers), new
+  students with a user name and password, remove (the account and answers stay).
+  A class keeps at least one teacher. QR device pairing was considered and
+  dropped (2026-11-30): students keep user name and password.
+- *Follow-up* tab (private, with names) replaces "needs attention" on the home
+  screen, which now shows nothing about students. Neutral name on purpose: the
+  tab bar is visible when projecting. A class always opens on *Exercise lists*.
+  *Members* and *Follow-up* open hidden (*Show*, or double-click the tab) and
+  hide again on any change of tab.
+- In the app, "exercise list" replaces "set" and "task" (the code keeps the old
+  names).
 - Not yet: drawings as images, changing a due date after handing out, the
   teacher's score override (the table exists, no screen; step 5).
 

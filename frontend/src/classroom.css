@@ -1,6 +1,5 @@
-/* Phase 3 classroom: teacher screens and the student task player. Uses the
+/* Phase 3 classroom: teacher screens and the student's exercise list. Uses the
    variables from styles.css. */
-
 .cls {
   display: flex;
   flex-direction: column;
@@ -26,7 +25,7 @@
 }
 .cls-tab {
   padding: 7px 14px;
-  border-radius: 9px;
+  border-radius: 4px;
   border: none;
   background: none;
   color: var(--muted);
@@ -78,12 +77,7 @@
   color: var(--muted);
   margin: 18px 0 2px;
 }
-.cls-h3 {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 8px 0 0;
-  font-weight: 600;
-}
+
 .cls-muted {
   color: var(--muted);
   font-size: 13px;
@@ -96,7 +90,7 @@
 .cls-box {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 14px;
 }
 .cls-row {
@@ -121,14 +115,14 @@
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 3px 6px;
   font: inherit;
 }
 .btn-sm {
   padding: 7px 13px;
   font-size: 13px;
-  border-radius: 9px;
+  border-radius: 4px;
 }
 .btn-ghost:disabled {
   opacity: 0.45;
@@ -142,7 +136,7 @@
 .cls-tag {
   font-size: 12px;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 4px;
   padding: 1px 8px;
   color: var(--muted);
   white-space: nowrap;
@@ -161,7 +155,7 @@
 }
 .cls-notice {
   background: var(--accent-soft);
-  border-radius: 9px;
+  border-radius: 4px;
   padding: 8px 12px;
   font-size: 14px;
   margin: 8px 0 0;
@@ -239,7 +233,7 @@
   text-align: left;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 9px 12px;
   color: var(--text);
   font: inherit;
@@ -303,7 +297,7 @@
   background: var(--good);
   color: #08130d;
   padding: 8px 16px;
-  border-radius: 9px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 14px;
 }
@@ -319,7 +313,7 @@
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 9px 12px;
   font: inherit;
   color-scheme: dark;
@@ -376,7 +370,7 @@
   max-width: 220px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 11px 12px;
   color: var(--text);
   font-size: 17px;
@@ -401,7 +395,7 @@
   text-align: left;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 10px 12px;
   color: var(--text);
   font: inherit;
@@ -444,7 +438,7 @@
   color: var(--good);
 }
 
-/* --- task player --- */
+/* --- student: an exercise list (TaskPlayer) --- */
 .tp-dots {
   display: flex;
   gap: 6px;
@@ -507,7 +501,7 @@
   margin: 0;
 }
 
-/* --- set editor --- */
+/* --- list editor (SetEditor, TaskEditor, QuestionsForm) --- */
 .cls-qedit {
   display: flex;
   flex-direction: column;
@@ -527,11 +521,10 @@
   flex-wrap: wrap;
 }
 .cls-pedit input,
-.cls-pedit select,
-.cls-stat input {
+.cls-pedit select {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 4px;
   padding: 8px 10px;
   color: var(--text);
   font: inherit;
@@ -558,7 +551,7 @@
 }
 .cls-live {
   background: var(--bg);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 10px 12px;
 }
 .cls-live summary {
@@ -590,7 +583,7 @@
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 10px;
   font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
   resize: vertical;
@@ -611,80 +604,7 @@
   color: var(--good);
 }
 
-/* --- group page --- */
-.cls-task-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-  width: 100%;
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.cls-topic {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 10px;
-  align-items: center;
-  padding: 5px 0;
-}
-.cls-detail {
-  margin-top: 12px;
-  border-top: 1px solid var(--border);
-  padding-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cls-stat {
-  display: grid;
-  grid-template-columns: 2.4em 1fr auto auto;
-  gap: 10px;
-  align-items: center;
-  font-size: 14px;
-}
-.cls-stat-label {
-  font-weight: 700;
-  color: var(--muted);
-}
-.cls-stat-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cls-stat-key {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  color: var(--good);
-}
-.cls-stat-key .cls-key {
-  width: 90px;
-}
-
-/* --- students --- */
-.cls-roster {
-  display: flex;
-  flex-direction: column;
-}
-.cls-roster-row {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 12px;
-  align-items: center;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--border);
-}
-.cls-roster-row:last-child {
-  border-bottom: none;
-}
+/* --- logins (Members tab) --- */
 .cls-creds {
   border-color: var(--good);
 }
@@ -699,20 +619,18 @@
   flex-direction: column;
   gap: 3px;
   border: 1px dashed var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 10px;
   font-size: 14px;
 }
-.cls-cred code,
-.cls-roster code {
+.cls-cred code {
   font-size: 14px;
   color: var(--text);
 }
 .cls-cred small {
   color: var(--muted);
 }
-
-/* Print only the login cards. */
+/* Print the new logins only (Members tab). */
 @media print {
   body {
     overflow: visible;
@@ -725,11 +643,13 @@
     overflow: visible;
   }
   .cls-top,
-  .cls-page > :not(.cls-creds),
+  .cls-page > :not(.cls-panel),
+  .cls-panel > :not(.cls-creds),
   .cls-creds .cls-row,
   .cls-creds > p {
     display: none !important;
   }
+  .cls-panel,
   .cls-creds {
     border: none;
     background: none;
@@ -743,4 +663,365 @@
   .cls-cred small {
     color: #000;
   }
+}
+
+/* --- practical look: square-ish corners everywhere in the classroom --- */
+.cls .btn-primary,
+.cls .btn-ghost,
+.cls .seg-chip,
+.cls input,
+.cls select,
+.cls textarea,
+.cls .tool-modal {
+  border-radius: 4px;
+}
+
+/* --- class page: header, tabs, exercise lists --- */
+.cls-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.cls-head .cls-h1 {
+  margin: 0;
+}
+.cls-tabs {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.cls-tabs button {
+  padding: 9px 20px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cls-tabs button.on {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.cls-panel {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cls-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cls-search-box {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+}
+.cls-search-box input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font: inherit;
+}
+.cls-search-hits {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.cls-search-hits > div {
+  padding: 8px 10px;
+}
+.cls-search-hits button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cls-search-hits button:hover {
+  background: var(--surface-2);
+}
+.cls-xlist {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.cls-xlist-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px 8px 8px;
+}
+.cls-expand {
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cls-xlist-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+.cls-xlist-nums {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cls-kebab {
+  position: relative;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.cls-kebab-btn {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.cls-kebab-btn:hover,
+.cls-kebab-btn[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.cls-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 30;
+  min-width: 210px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+.cls-menu button {
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.cls-menu button:hover {
+  background: var(--surface-2);
+}
+.cls-menu button.danger {
+  color: var(--bad);
+}
+.cls-qlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px 10px 44px;
+}
+.cls-qrow {
+  display: flex;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 6px 8px 10px;
+  background: var(--bg);
+}
+.cls-qtext {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.45;
+}
+.cls-qno {
+  font-weight: 700;
+}
+.cls-qpart {
+  margin-top: 2px;
+}
+.cls-qstats {
+  flex: 0 0 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cls-pstats {
+  display: flex;
+  gap: 6px;
+}
+.cls-plabel {
+  color: var(--muted);
+  min-width: 18px;
+}
+.cls-right {
+  color: var(--good);
+}
+.cls-bad {
+  color: var(--bad);
+}
+.cls-wrong {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.cls-pad {
+  padding: 0 12px 10px;
+}
+@media (max-width: 640px) {
+  .cls-qrow {
+    flex-wrap: wrap;
+  }
+  .cls-qstats {
+    flex-basis: 100%;
+  }
+  .cls-qlist {
+    padding-left: 10px;
+  }
+}
+
+/* --- overlays with names --- */
+.cls-overlay {
+  max-width: 900px;
+  width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+.cls-overlay h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.cls-who {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cls-who-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cls-table-wrap {
+  overflow-x: auto;
+}
+.cls-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.cls-table th,
+.cls-table td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.cls-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.cls-progress td:not(:first-child),
+.cls-progress th:not(:first-child) {
+  text-align: center;
+}
+.cls-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Members tab --- */
+.cls-members {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.cls-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cls-member:last-child {
+  border-bottom: none;
+}
+.cls-member .cls-kebab {
+  align-self: center;
+}
+
+/* --- Follow-up tab --- */
+.cls-fu {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cls-fu:last-child {
+  border-bottom: none;
+}
+.cls-fu-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* --- private tabs: hidden until shown --- */
+.cls-hidden {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px 12px;
+  text-align: center;
 }

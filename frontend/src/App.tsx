@@ -251,6 +251,13 @@ export default function App() {
     }
   }, []);
 
+  // "Up" from the classroom or an exercise list: always the dashboard, never
+  // just the previous page.
+  const upToDashboard = useCallback(() => {
+    setView("dashboard");
+    window.history.pushState({ ms: "dashboard" }, "", "/");
+  }, []);
+
   const openDetail = useCallback((post: Post) => {
     inDetailRef.current = true;
     window.history.pushState({ ms: "detail", c: post.publicId }, "", `/swipe?c=${post.publicId}`);
@@ -358,7 +365,7 @@ export default function App() {
   if (view === "class") {
     return (
       <div className="app">
-        <Classroom identity={identity} onClose={exitToDashboard} />
+        <Classroom identity={identity} onClose={upToDashboard} />
       </div>
     );
   }
@@ -366,7 +373,7 @@ export default function App() {
   if (view === "task" && taskId != null) {
     return (
       <div className="app">
-        <TaskPlayer taskId={taskId} onClose={exitToDashboard} />
+        <TaskPlayer taskId={taskId} onClose={upToDashboard} />
       </div>
     );
   }

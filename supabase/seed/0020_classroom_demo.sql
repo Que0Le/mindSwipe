@@ -64,7 +64,7 @@ begin
             n := n + 1;
             exit when n > p_parts_max - (st.rn % 3);
             if k.answer_type = 'number' then
-                wrong := (public.parse_number(k.key ->> 'value') + 1 + st.rn % 4)::text;
+                wrong := trim_scale(public.parse_number(k.key ->> 'value') + 1 + st.rn % 4)::text;
                 resp := jsonb_build_object('value',
                     case when random() < skill then k.key ->> 'value' else wrong end);
             else

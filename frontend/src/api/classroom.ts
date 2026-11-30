@@ -6,21 +6,27 @@ import type {
   Choice,
   ClassGroup,
   Credentials,
+  GroupPerson,
   PartFeedback,
   PartKey,
+  QPart,
   QSet,
   Question,
-  RosterStudent,
   SetDraft,
   Task,
   TaskKind,
   TaskOverview,
-  TaskPartStat,
+  TaskAnswer,
   TaskQuestion,
 } from "../types";
 import { supabase } from "../supabase";
 import { ensureAuth } from "../auth";
 import { currentUserId } from "./common";
+
+/** Number of answer fields in a list. */
+export function partCount(questions: TaskQuestion[]): number {
+  return questions.reduce((n, q) => n + q.parts.length, 0);
+}
 
 /** Turn a Postgres error into a sentence for the teacher. */
 function fail(error: { message: string } | null, what: string): never {
@@ -82,34 +88,39 @@ export async function createGroup(tenantId: number, name: string, kind: string, 
   return data as number;
 }
 
-export async function renameGroup(groupId: number, name: string): Promise<void> {
+/** Teachers and students of a group (its teachers only). */
+export async function getGroupPeople(groupId: number): Promise<GroupPerson[]> {
   await ensureAuth();
-  const { error } = await supabase.from("learning_group").update({ name: name.trim() }).eq("id", groupId);
-  if (error) fail(error, "Renaming the group");
-}
-
-export async function getRoster(groupId: number): Promise<RosterStudent[]> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("group_roster", { p_group: groupId });
-  if (error) fail(error, "Loading students");
-  return ((data ?? []) as { user_id: string; name: string; username: string | null; has_own_account: boolean }[]).map(
-    (r) => ({ userId: r.user_id, name: r.name, username: r.username, hasOwnAccount: r.has_own_account })
+  const { data, error } = await supabase.rpc("group_people", { p_group: groupId });
+  if (error) fail(error, "Loading members");
+  return ((data ?? []) as { user_id: string; name: string; role: "student" | "teacher"; username: string | null; has_own_account: boolean }[]).map(
+    (r) => ({ userId: r.user_id, name: r.name, role: r.role, username: r.username, hasOwnAccount: r.has_own_account })
   );
 }
 
-/** Students of the school who are not in this group yet. */
-export async function getOtherStudents(tenantId: number, groupId: number): Promise<{ userId: string; name: string }[]> {
+/** People of the school who could join this group. */
+export async function getAddablePeople(groupId: number): Promise<{ userId: string; name: string; role: "student" | "teacher" }[]> {
   await ensureAuth();
-  const [all, inGroup] = await Promise.all([
-    supabase.from("membership").select("user_id, display_name").eq("tenant_id", tenantId).eq("role", "student"),
-    supabase.from("group_member").select("user_id").eq("group_id", groupId),
-  ]);
-  if (all.error) fail(all.error, "Loading students");
-  const taken = new Set(((inGroup.data ?? []) as { user_id: string }[]).map((r) => r.user_id));
-  return ((all.data ?? []) as { user_id: string; display_name: string | null }[])
-    .filter((r) => !taken.has(r.user_id))
-    .map((r) => ({ userId: r.user_id, name: r.display_name ?? "Student" }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const { data, error } = await supabase.rpc("addable_people", { p_group: groupId });
+  if (error) fail(error, "Loading people");
+  return ((data ?? []) as { user_id: string; name: string; role: "student" | "teacher" }[]).map((r) => ({
+    userId: r.user_id,
+    name: r.name,
+    role: r.role,
+  }));
+}
+
+export async function addGroupMember(groupId: number, userId: string): Promise<void> {
+  await ensureAuth();
+  const { error } = await supabase.rpc("add_group_member", { p_group: groupId, p_user: userId });
+  if (error) fail(error, "Adding");
+}
+
+/** Out of the class; the account and its answers stay. */
+export async function removeGroupMember(groupId: number, userId: string): Promise<void> {
+  await ensureAuth();
+  const { error } = await supabase.rpc("remove_group_member", { p_group: groupId, p_user: userId });
+  if (error) fail(error, "Removing");
 }
 
 export async function addStudent(groupId: number, name: string): Promise<Credentials> {
@@ -120,18 +131,6 @@ export async function addStudent(groupId: number, name: string): Promise<Credent
   return { userId: d.user_id, username: d.username, password: d.password, name: d.name };
 }
 
-export async function addExistingStudent(groupId: number, userId: string): Promise<void> {
-  await ensureAuth();
-  const { error } = await supabase.from("group_member").insert({ group_id: groupId, user_id: userId, role: "student" });
-  if (error && error.code !== "23505") fail(error, "Adding the student");
-}
-
-export async function removeFromGroup(groupId: number, userId: string): Promise<void> {
-  await ensureAuth();
-  const { error } = await supabase.from("group_member").delete().eq("group_id", groupId).eq("user_id", userId);
-  if (error) fail(error, "Removing the student");
-}
-
 /** A class login for a student, or a new password for an existing one. */
 export async function issueLogin(userId: string): Promise<Credentials> {
   await ensureAuth();
@@ -139,21 +138,6 @@ export async function issueLogin(userId: string): Promise<Credentials> {
   if (error) fail(error, "Creating the login");
   const d = data as { user_id: string; username: string; password: string };
   return { userId: d.user_id, username: d.username, password: d.password };
-}
-
-export async function getGroupNote(groupId: number): Promise<string> {
-  await ensureAuth();
-  const { data } = await supabase.from("group_note").select("body").eq("group_id", groupId).maybeSingle();
-  return (data?.body as string) ?? "";
-}
-
-export async function saveGroupNote(groupId: number, body: string): Promise<void> {
-  await ensureAuth();
-  const uid = await currentUserId();
-  const { error } = await supabase
-    .from("group_note")
-    .upsert({ group_id: groupId, user_id: uid, body, updated_at: new Date().toISOString() });
-  if (error) fail(error, "Saving the note");
 }
 
 // ---------------------------------------------------------------------------
@@ -244,6 +228,22 @@ export async function getSetQuestions(setId: number): Promise<Question[]> {
     }));
 }
 
+/** A part as the save_set / edit_task functions take it. */
+function partPayload(p: QPart) {
+  return {
+    id: p.id ?? null,
+    prompt: p.prompt,
+    answer_type: p.answerType,
+    choices: p.answerType === "number" ? [] : p.choices,
+    key:
+      p.answerType === "number"
+        ? { value: (p.key.value ?? "").trim(), ...(p.key.tolerance?.trim() ? { tolerance: p.key.tolerance.trim() } : {}) }
+        : { correct: p.key.correct ?? [] },
+    solution: p.solution,
+    points: p.points,
+  };
+}
+
 /** Save the whole set from the editor; returns its id. */
 export async function saveSet(tenantId: number, draft: SetDraft): Promise<number> {
   await ensureAuth();
@@ -257,18 +257,7 @@ export async function saveSet(tenantId: number, draft: SetDraft): Promise<number
       id: q.id ?? null,
       text: q.text,
       topic: q.topic,
-      parts: q.parts.map((p) => ({
-        id: p.id ?? null,
-        prompt: p.prompt,
-        answer_type: p.answerType,
-        choices: p.answerType === "number" ? [] : p.choices,
-        key:
-          p.answerType === "number"
-            ? { value: (p.key.value ?? "").trim(), ...(p.key.tolerance?.trim() ? { tolerance: p.key.tolerance.trim() } : {}) }
-            : { correct: p.key.correct ?? [] },
-        solution: p.solution,
-        points: p.points,
-      })),
+      parts: q.parts.map(partPayload),
     })),
   };
   const { data, error } = await supabase.rpc("save_set", { p: payload });
@@ -321,11 +310,13 @@ interface DbTask {
   topics: string[] | null;
   total_points: number;
   content: { questions?: TaskQuestion[] } | null;
+  modified?: boolean;
   created_at: string;
   learning_group?: { name: string } | null;
 }
 
-const TASK_COLS = "id,group_id,set_id,title,kind,starts_at,due_at,topics,total_points,content,created_at,learning_group(name)";
+const TASK_COLS =
+  "id,group_id,set_id,title,kind,starts_at,due_at,topics,total_points,content,modified,created_at,learning_group(name)";
 
 function mapTask(r: DbTask): Task {
   return {
@@ -340,6 +331,7 @@ function mapTask(r: DbTask): Task {
     topics: r.topics ?? [],
     totalPoints: r.total_points,
     questions: r.content?.questions ?? [],
+    modified: r.modified ?? false,
     createdAt: r.created_at,
   };
 }
@@ -365,6 +357,19 @@ export async function createTask(input: {
   return data as number;
 }
 
+/** Which list went to which group when: no content (for counts and "used recently"). */
+export async function getListUse(groupIds: number[]): Promise<{ groupId: number; setId: number | null; createdAt: string }[]> {
+  await ensureAuth();
+  if (groupIds.length === 0) return [];
+  const { data, error } = await supabase.from("task").select("group_id,set_id,created_at").in("group_id", groupIds);
+  if (error) fail(error, "Loading lists");
+  return ((data ?? []) as { group_id: number; set_id: number | null; created_at: string }[]).map((r) => ({
+    groupId: r.group_id,
+    setId: r.set_id,
+    createdAt: r.created_at,
+  }));
+}
+
 /** Tasks of some groups (teacher), newest first. */
 export async function getGroupTasks(groupIds: number[]): Promise<Task[]> {
   await ensureAuth();
@@ -378,84 +383,134 @@ export async function getGroupTasks(groupIds: number[]): Promise<Task[]> {
   return ((data ?? []) as unknown as DbTask[]).map(mapTask);
 }
 
-export async function getTaskOverviews(taskIds: number[]): Promise<Map<number, TaskOverview>> {
+/** Points earned / possible per list of a group, everyone together. No names. */
+export async function getTaskOverviews(groupId: number): Promise<Map<number, TaskOverview>> {
   await ensureAuth();
-  const out = new Map<number, TaskOverview>();
-  if (taskIds.length === 0) return out;
-  const { data, error } = await supabase.from("task_overview").select("*").in("task_id", taskIds);
+  const { data, error } = await supabase.from("task_overview").select("task_id,earned,possible").eq("group_id", groupId);
   if (error) fail(error, "Loading results");
-  for (const r of (data ?? []) as {
-    task_id: number;
-    students: number;
-    parts: number;
-    started: number;
-    finished: number;
-    earned: number;
-    possible: number;
-  }[]) {
-    out.set(r.task_id, {
-      taskId: r.task_id,
-      students: r.students,
-      parts: r.parts,
-      started: r.started,
-      finished: r.finished,
-      earned: Number(r.earned),
-      possible: Number(r.possible),
-    });
-  }
-  return out;
-}
-
-export async function getTaskPartStats(taskId: number): Promise<TaskPartStat[]> {
-  await ensureAuth();
-  const { data, error } = await supabase
-    .from("task_part_stats")
-    .select("part_id,question_no,label,answer_type,key,points,answers,correct")
-    .eq("task_id", taskId)
-    .order("question_no")
-    .order("label");
-  if (error) fail(error, "Loading results");
-  return ((data ?? []) as {
-    part_id: number;
-    question_no: number;
-    label: string;
-    answer_type: AnswerType;
-    key: PartKey;
-    points: number;
-    answers: number;
-    correct: number;
-  }[]).map((r) => ({
-    partId: r.part_id,
-    questionNo: r.question_no,
-    label: r.label,
-    answerType: r.answer_type,
-    key: r.key ?? {},
-    points: r.points,
-    answers: r.answers,
-    correct: r.correct,
-  }));
-}
-
-/** Fix a key in a handed-out task; every answer is regraded. */
-export async function updateTaskKey(taskId: number, partId: number, key: PartKey): Promise<void> {
-  await ensureAuth();
-  const { error } = await supabase.from("task_key").update({ key }).eq("task_id", taskId).eq("part_id", partId);
-  if (error) fail(error, "Saving the answer");
-}
-
-export async function updateTask(taskId: number, patch: { title?: string; dueAt?: string | null }): Promise<void> {
-  await ensureAuth();
-  const row: Record<string, unknown> = {};
-  if (patch.title !== undefined) row.title = patch.title.trim();
-  if (patch.dueAt !== undefined) row.due_at = patch.dueAt;
-  const { error } = await supabase.from("task").update(row).eq("id", taskId);
-  if (error) fail(error, "Saving the task");
+  return new Map(
+    ((data ?? []) as { task_id: number; earned: number; possible: number }[]).map((r) => [
+      r.task_id,
+      { taskId: r.task_id, earned: Number(r.earned), possible: Number(r.possible) },
+    ])
+  );
 }
 
 export async function deleteTask(taskId: number): Promise<void> {
   await ensureAuth();
   const { error } = await supabase.from("task").delete().eq("id", taskId);
-  if (error) fail(error, "Deleting the task");
+  if (error) fail(error, "Removing the list");
+}
+
+/** The keys and solutions of a handed-out list, by part id (teachers only). */
+export async function getTaskKeys(taskId: number): Promise<Map<number, { key: PartKey; solution: string }>> {
+  await ensureAuth();
+  const { data, error } = await supabase.from("task_key").select("part_id,key,solution").eq("task_id", taskId);
+  if (error) fail(error, "Loading the answers");
+  return new Map(
+    ((data ?? []) as { part_id: number; key: PartKey; solution: string | null }[]).map((k) => [
+      k.part_id,
+      { key: k.key ?? {}, solution: k.solution ?? "" },
+    ])
+  );
+}
+
+/** A handed-out list as an editable draft: its content plus the keys. */
+export async function getTaskDraft(taskId: number): Promise<{ task: Task; draft: SetDraft; answered: boolean } | null> {
+  await ensureAuth();
+  const [task, keys, answers] = await Promise.all([
+    getTask(taskId),
+    getTaskKeys(taskId),
+    supabase.from("task_answer").select("id", { count: "exact", head: true }).eq("task_id", taskId),
+  ]);
+  if (!task) return null;
+  const draft: SetDraft = {
+    title: task.title,
+    folder: "",
+    description: "",
+    questions: task.questions.map((q) => ({
+      id: q.id,
+      text: q.text,
+      topic: "",
+      parts: q.parts.map((p) => ({
+        id: p.id,
+        prompt: p.prompt,
+        answerType: p.type,
+        choices: p.choices,
+        key: keys.get(p.id)?.key ?? {},
+        solution: keys.get(p.id)?.solution ?? "",
+        points: p.points,
+      })),
+    })),
+  };
+  return { task, draft, answered: (answers.count ?? 0) > 0 };
+}
+
+/** Save the class's copy of a list. Once students answered, only wording,
+ *  keys, solutions and points may change (the database checks). */
+export async function editTask(taskId: number, draft: SetDraft): Promise<void> {
+  await ensureAuth();
+  const payload = {
+    title: draft.title,
+    questions: draft.questions.map((q) => ({
+      id: q.id ?? null,
+      text: q.text,
+      parts: q.parts.map(partPayload),
+    })),
+  };
+  const { error } = await supabase.rpc("edit_task", { p_task: taskId, p: payload });
+  if (error) fail(error, "Saving the list");
+}
+
+export async function removeTaskQuestion(taskId: number, questionNo: number): Promise<void> {
+  await ensureAuth();
+  const { error } = await supabase.rpc("remove_task_question", { p_task: taskId, p_no: questionNo });
+  if (error) fail(error, "Removing the question");
+}
+
+/** Per student and list: parts answered, points earned (teachers only). */
+export async function getStudentResults(
+  taskIds: number[]
+): Promise<{ taskId: number; userId: string; answered: number; earned: number; possible: number }[]> {
+  await ensureAuth();
+  if (taskIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from("task_student_result")
+    .select("task_id,user_id,answered,earned,possible")
+    .in("task_id", taskIds);
+  if (error) fail(error, "Loading results");
+  return ((data ?? []) as { task_id: number; user_id: string; answered: number; earned: number; possible: number }[]).map((r) => ({
+    taskId: r.task_id,
+    userId: r.user_id,
+    answered: Number(r.answered),
+    earned: Number(r.earned),
+    possible: Number(r.possible),
+  }));
+}
+
+/** Every answer to a list, graded (teachers of the group only). */
+export async function getTaskAnswers(taskId: number): Promise<TaskAnswer[]> {
+  await ensureAuth();
+  const { data, error } = await supabase
+    .from("task_answer_score")
+    .select("user_id,part_id,response,correct,earned,points")
+    .eq("task_id", taskId);
+  if (error) fail(error, "Loading answers");
+  return ((data ?? []) as {
+    user_id: string;
+    part_id: number;
+    response: { value?: string; choices?: string[] };
+    correct: boolean;
+    earned: number;
+    points: number;
+  }[]).map((r) => ({
+    userId: r.user_id,
+    partId: r.part_id,
+    response: r.response,
+    correct: r.correct,
+    earned: Number(r.earned),
+    points: r.points,
+  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -477,7 +532,7 @@ export async function getMyTasks(): Promise<{ task: Task; answered: number; part
   for (const a of (answers.data ?? []) as { task_id: number }[]) count.set(a.task_id, (count.get(a.task_id) ?? 0) + 1);
   return ((tasks.data ?? []) as unknown as DbTask[]).map((r) => {
     const task = mapTask(r);
-    const parts = task.questions.reduce((n, q) => n + q.parts.length, 0);
+    const parts = partCount(task.questions);
     return { task, answered: count.get(task.id) ?? 0, parts };
   });
 }

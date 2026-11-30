@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { QSet, TaskKind } from "../../types";
-import { createTask, getGroupTasks, getLibrary } from "../../api";
+import { createTask, getLibrary, getListUse } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import { KIND_LABEL, toLocalInput } from "./format";
 
@@ -26,7 +26,7 @@ function tomorrowAt(hour: number): Date {
   return d;
 }
 
-/** Assign → what (recent sets first) → type → now or later. */
+/** Assign → what (recently used lists first) → type → now or later. */
 export default function AssignDialog({ ctx, sets: given, setId, groupId, onClose, onDone }: Props) {
   const { groups } = ctx;
   const [sets, setSets] = useState<QSet[]>(given ?? []);
@@ -45,9 +45,9 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, onClose
     if (!given) getLibrary().then(setSets).catch(() => {});
   }, [given]);
 
-  // Recently used with any of my groups first, then my sets, then templates.
+  // Recently used with any of my groups first, then my lists, then templates.
   useEffect(() => {
-    getGroupTasks(groups.map((g) => g.id))
+    getListUse(groups.map((g) => g.id))
       .then((tasks) => {
         const m = new Map<number, string>();
         for (const t of tasks) if (t.setId && (!m.has(t.setId) || m.get(t.setId)! < t.createdAt)) m.set(t.setId, t.createdAt);

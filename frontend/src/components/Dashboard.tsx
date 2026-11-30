@@ -23,7 +23,6 @@ import {
 } from "../api";
 import { type Persona } from "../auth";
 import PersonaSwitcher from "./PersonaSwitcher";
-import PlaylistInsights from "./PlaylistInsights";
 import { KIND_LABEL, whenLabel } from "./classroom/format";
 
 interface Props {
@@ -68,7 +67,6 @@ export default function Dashboard({
   const [review, setReview] = useState<ReviewSummary | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ topic: string; count: number }[]>([]);
-  const [insights, setInsights] = useState<{ id: number; title: string } | null>(null);
 
   const flags = identity.flags;
   const isStaff = identity.role === "teacher" || identity.role === "tenant_admin";
@@ -86,6 +84,7 @@ export default function Dashboard({
   }, []);
 
   useEffect(() => {
+    if (isStaff) return; // the learner sections below are hidden for teachers
     getStats().then(setStats);
     getTopicMastery().then(setMastery);
     getReviewSummary().then(setReview);
@@ -95,7 +94,7 @@ export default function Dashboard({
       getAssignments().then(setAssignments);
     }
     if (isMember && identity.role === "student") getMyTasks().then(setTasks);
-  }, [isMember, reloadInterests, identity.role]);
+  }, [isMember, isStaff, reloadInterests, identity.role]);
 
   // Debounced topic search.
   useEffect(() => {
@@ -137,42 +136,47 @@ export default function Dashboard({
             {identity.displayName ? `Hi, ${identity.displayName}` : "Welcome"}
             {identity.role && <span className="role-badge">{identity.role}</span>}
           </h1>
-          <div className="stat-row">
-            <div className="stat">
-              <b>{stats.answered}</b>
-              <span>answered</span>
-            </div>
-            <div className="stat">
-              <b>{accuracy}%</b>
-              <span>correct</span>
-            </div>
-            <div className="stat">
-              <b>{stats.likes}</b>
-              <span>liked</span>
-            </div>
-            <div className="stat">
-              <b>{stats.viewed}</b>
-              <span>seen</span>
-            </div>
-          </div>
-          {review && review.due > 0 && (
-            <button className="start-hero" onClick={() => onStartSession({ type: "review" })}>
-              ↻ Due today: {review.due}
-            </button>
+          {/* The learner block; teachers start from the classroom instead. */}
+          {!isStaff && (
+            <>
+              <div className="stat-row">
+                <div className="stat">
+                  <b>{stats.answered}</b>
+                  <span>answered</span>
+                </div>
+                <div className="stat">
+                  <b>{accuracy}%</b>
+                  <span>correct</span>
+                </div>
+                <div className="stat">
+                  <b>{stats.likes}</b>
+                  <span>liked</span>
+                </div>
+                <div className="stat">
+                  <b>{stats.viewed}</b>
+                  <span>seen</span>
+                </div>
+              </div>
+              {review && review.due > 0 && (
+                <button className="start-hero" onClick={() => onStartSession({ type: "review" })}>
+                  ↻ Due today: {review.due}
+                </button>
+              )}
+              {review && review.due === 0 && review.nextOn && (
+                <p className="sec-empty">
+                  Nothing due today. Next review:{" "}
+                  {new Date(`${review.nextOn}T00:00`).toLocaleDateString("en-GB", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </p>
+              )}
+              <button className="start-hero" onClick={() => onStartSession(randomSource)}>
+                ▶ Start {interests.length > 0 ? "from my topics" : "swiping"}
+              </button>
+            </>
           )}
-          {review && review.due === 0 && review.nextOn && (
-            <p className="sec-empty">
-              Nothing due today. Next review:{" "}
-              {new Date(`${review.nextOn}T00:00`).toLocaleDateString("en-GB", {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              })}
-            </p>
-          )}
-          <button className="start-hero" onClick={() => onStartSession(randomSource)}>
-            ▶ Start {interests.length > 0 ? "from my topics" : "swiping"}
-          </button>
         </section>
 
         {/* Public tier shows ads; paid/private tenants have the flag off. */}
@@ -215,7 +219,7 @@ export default function Dashboard({
 
         {tasks.length > 0 && (
           <section className="dash-sec">
-            <h2 className="sec-title">Tasks</h2>
+            <h2 className="sec-title">Exercise lists</h2>
             {tasks.map(({ task: t, answered, parts }) => {
               const pctDone = parts ? Math.round((answered / parts) * 100) : 0;
               const overdue = t.dueAt != null && new Date(t.dueAt).getTime() < Date.now();
@@ -245,7 +249,8 @@ export default function Dashboard({
           </section>
         )}
 
-        {isMember && (
+        {/* Assignments and topics are for learners; teachers work in the classroom. */}
+        {isMember && !isStaff && (
           <section className="dash-sec">
             <h2 className="sec-title">Assignments</h2>
             {assignments.length === 0 && <p className="sec-empty">Nothing assigned right now.</p>}
@@ -280,54 +285,56 @@ export default function Dashboard({
           </section>
         )}
 
-        <section className="dash-sec">
-          <h2 className="sec-title">Topics</h2>
-          <div className="topic-search">
-            <input
-              type="search"
-              placeholder="Search topics to follow…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search topics"
-            />
-            {results.length > 0 && (
-              <div className="search-results">
-                {results.map((r) => (
-                  <button key={r.topic} className="search-row" onClick={() => follow(r.topic)}>
-                    <span>{r.topic}</span>
-                    <span className="search-count">{r.count} · follow +</span>
-                  </button>
-                ))}
+        {!isStaff && (
+          <section className="dash-sec">
+            <h2 className="sec-title">Topics</h2>
+            <div className="topic-search">
+              <input
+                type="search"
+                placeholder="Search topics to follow…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search topics"
+              />
+              {results.length > 0 && (
+                <div className="search-results">
+                  {results.map((r) => (
+                    <button key={r.topic} className="search-row" onClick={() => follow(r.topic)}>
+                      <span>{r.topic}</span>
+                      <span className="search-count">{r.count} · follow +</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {interests.length === 0 ? (
+              <p className="sec-empty">Follow a topic to build your own feed.</p>
+            ) : (
+              <div className="topic-chips">
+                {interests.map((t) => {
+                  const m = masteryMap.get(t);
+                  return (
+                    <div className="chip" key={t}>
+                      <button className="chip-go" onClick={() => onStartSession({ type: "topic", topic: t })}>
+                        ▶
+                      </button>
+                      <span className="chip-text">
+                        {t}
+                        {m && <small>{m.answered} done · {m.correct}✓</small>}
+                      </span>
+                      <button className="chip-x" aria-label={`Unfollow ${t}`} onClick={() => unfollow(t)}>
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
-          </div>
+          </section>
+        )}
 
-          {interests.length === 0 ? (
-            <p className="sec-empty">Follow a topic to build your own feed.</p>
-          ) : (
-            <div className="topic-chips">
-              {interests.map((t) => {
-                const m = masteryMap.get(t);
-                return (
-                  <div className="chip" key={t}>
-                    <button className="chip-go" onClick={() => onStartSession({ type: "topic", topic: t })}>
-                      ▶
-                    </button>
-                    <span className="chip-text">
-                      {t}
-                      {m && <small>{m.answered} done · {m.correct}✓</small>}
-                    </span>
-                    <button className="chip-x" aria-label={`Unfollow ${t}`} onClick={() => unfollow(t)}>
-                      ×
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {isMember && playlists.length > 0 && (
+        {isMember && !isStaff && playlists.length > 0 && (
           <section className="dash-sec">
             <h2 className="sec-title">Playlists</h2>
             <div className="playlists">
@@ -338,15 +345,6 @@ export default function Dashboard({
                     {p.description && <p>{p.description}</p>}
                     <span className="playlist-count">{p.count} cards</span>
                   </div>
-                  {isStaff && (
-                    <button
-                      className="btn-insights"
-                      aria-label="Insights"
-                      onClick={() => setInsights({ id: p.id, title: p.title })}
-                    >
-                      📊
-                    </button>
-                  )}
                   <button
                     className="btn-go"
                     onClick={() => onStartSession({ type: "playlist", playlistId: p.id, title: p.title })}
@@ -359,14 +357,6 @@ export default function Dashboard({
           </section>
         )}
       </div>
-
-      {insights && (
-        <PlaylistInsights
-          playlistId={insights.id}
-          title={insights.title}
-          onClose={() => setInsights(null)}
-        />
-      )}
     </div>
   );
 }

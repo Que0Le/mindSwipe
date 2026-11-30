@@ -21,8 +21,8 @@ interface Props {
   groupId: number | null;
 }
 
-/** Browse our templates and my sets, preview exactly what students see,
- *  pick questions into a new set, copy, assign. */
+/** Browse our templates and my lists, preview exactly what students see,
+ *  pick questions into a new list, copy, assign. */
 export default function Library({ ctx, groupId }: Props) {
   const { groups, go, tenantId } = ctx;
   const [sets, setSets] = useState<QSet[] | null>(null);
@@ -54,7 +54,7 @@ export default function Library({ ctx, groupId }: Props) {
     void reload();
   }, [reload]);
 
-  // "Already used with this group": the set itself, or a copy of a template.
+  // "Already used with this group": the list itself, or a copy of a template.
   useEffect(() => {
     if (!forGroup) {
       setUsed(new Map());
@@ -111,7 +111,7 @@ export default function Library({ ctx, groupId }: Props) {
     setQuestions([]);
     getSetQuestions(selected)
       .then((q) => alive && setQuestions(q))
-      .catch((e) => alive && setError(e instanceof Error ? e.message : "Could not load the set."));
+      .catch((e) => alive && setError(e instanceof Error ? e.message : "Could not load the list."));
     return () => {
       alive = false;
     };
@@ -140,7 +140,7 @@ export default function Library({ ctx, groupId }: Props) {
 
   const takeUpdate = (s: QSet) =>
     run(async () => {
-      if (!window.confirm("Take the new version of the template? Your changes to this copy are replaced. Tasks already handed out don't change.")) return;
+      if (!window.confirm("Take the new version of the template? Your changes to this copy are replaced. Lists already handed out don't change.")) return;
       await refreshClone(s.id);
       await reload();
       setQuestions(await getSetQuestions(s.id));
@@ -149,23 +149,23 @@ export default function Library({ ctx, groupId }: Props) {
 
   const remove = (s: QSet) =>
     run(async () => {
-      if (!window.confirm(`Delete “${s.title}”? Tasks already handed out keep working.`)) return;
+      if (!window.confirm(`Delete “${s.title}”? Lists already handed out keep working.`)) return;
       await deleteSet(s.id);
       setSelected(null);
       await reload();
-      flash("Set deleted.");
+      flash("List deleted.");
     });
 
   const saveBasket = () =>
     run(async () => {
-      const title = window.prompt("Name of the new set", "My new set");
+      const title = window.prompt("Name of the new exercise list", "My new list");
       if (!title?.trim()) return;
       const id = await setFromQuestions(tenantId, title.trim(), basket.map((b) => b.id));
       setBasket([]);
       await reload();
       setShelf("all");
       setSelected(id);
-      flash("Set saved in your library.");
+      flash("List saved in your library.");
     });
 
   const togglePick = (q: Question, no: number) => {
@@ -197,7 +197,7 @@ export default function Library({ ctx, groupId }: Props) {
           )}
         </div>
         <button className="btn-primary btn-sm" onClick={() => go({ page: "set", setId: null, groupId: forGroup })}>
-          + New set or import
+          + New list or import
         </button>
       </div>
 
@@ -322,7 +322,7 @@ export default function Library({ ctx, groupId }: Props) {
               Clear
             </button>
             <button className="btn-primary btn-sm" onClick={saveBasket}>
-              Save as new set
+              Save as new list
             </button>
           </span>
         </div>

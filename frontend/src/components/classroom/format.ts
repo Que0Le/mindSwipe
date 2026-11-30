@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { PartKey, Question, TaskKind, TaskQuestion, QPart } from "../../types";
 import { PART_LABELS } from "../../answers";
 
@@ -7,7 +8,7 @@ export const KIND_LABEL: Record<TaskKind, string> = {
   extra: "Extra",
 };
 
-const DAY = 86_400_000;
+export const DAY = 86_400_000;
 
 function startOfDay(d: Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -68,3 +69,24 @@ export function toLocalInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/** An error as a sentence for the teacher. */
+export function errText(e: unknown, fallback: string): string {
+  return e instanceof Error ? e.message : fallback;
+}
+
+/** Ask before leaving the page while there are unsaved changes. */
+export function useUnsavedWarning(dirty: boolean): void {
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
+}
+
+/** Tabs of the app tell each other here when a handed-out list was saved. */
+export const LIST_CHANNEL = "mindswipe-lists";
+
+/** Shown on everything that lists student names. */
+export const NAMES_WARNING = "Shows names: don't project this.";

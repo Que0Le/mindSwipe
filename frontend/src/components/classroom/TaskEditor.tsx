@@ -1,0 +1,115 @@
+import { useCallback, useEffect, useState } from "react";
+import type { SetDraft } from "../../types";
+import { editTask, getTaskDraft } from "../../api";
+import type { ClassCtx } from "./Classroom";
+import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
+import { errText, LIST_CHANNEL, useUnsavedWarning } from "./format";
+
+interface Props {
+  ctx: ClassCtx;
+  taskId: number;
+  /** The class it belongs to, for the way back. */
+  groupId: number | null;
+}
+
+/** Edit one class's copy of a handed-out list (opened in a new tab). Once
+ *  students have answered, only wording, answers, solutions and points can
+ *  change; the database checks that too. */
+export default function TaskEditor({ ctx, taskId, groupId }: Props) {
+  const [draft, setDraft] = useState<SetDraft | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [classId, setClassId] = useState<number | null>(groupId);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await getTaskDraft(taskId);
+    if (!r) throw new Error("This list is not in one of your classes.");
+    setDraft(r.draft);
+    setLocked(r.answered);
+    setClassId(r.task.groupId);
+  }, [taskId]);
+
+  useEffect(() => {
+    load().catch((e) => setError(errText(e, "Could not load the list.")));
+  }, [load]);
+
+  useUnsavedWarning(dirty);
+
+  if (error && !draft) return <p className="form-error">{error}</p>;
+  if (!draft) return <p className="sec-empty">Loading…</p>;
+
+  const update = (fn: (d: SetDraft) => SetDraft) => {
+    setDraft((d) => (d ? fn(d) : d));
+    setDirty(true);
+    setSaved(false);
+  };
+
+  async function save() {
+    if (!draft) return;
+    const missing = missingAnswers(draft.questions);
+    const problem =
+      draftProblem(draft) ?? (missing.length ? `${missing.join(", ")} still need${missing.length === 1 ? "s" : ""} an answer.` : null);
+    setError(problem);
+    if (problem) return;
+    setSaving(true);
+    try {
+      await editTask(taskId, draft);
+      await load();
+      setDirty(false);
+      setSaved(true);
+      // tell the class page in the other tab
+      new BroadcastChannel(LIST_CHANNEL).postMessage({ taskId });
+    } catch (e) {
+      setError(errText(e, "Could not save."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const className = ctx.groups.find((g) => g.id === classId)?.name ?? "the class";
+
+  return (
+    <div className="cls-page">
+      <h1 className="cls-h1">Edit list for {className}</h1>
+      <p className="cls-notice">
+        {locked
+          ? "Students have answered this list. You can change wording, answers, solutions and points; everyone is regraded at once. Questions, parts and choices can't be added or removed."
+          : "Changes apply to this class only. Your library list stays as it is."}
+      </p>
+
+      <div className="cls-box cls-form">
+        <label className="fld">
+          <span>Title for students</span>
+          <input value={draft.title} onChange={(e) => update((d) => ({ ...d, title: e.target.value }))} />
+        </label>
+      </div>
+
+      <QuestionsForm
+        questions={draft.questions}
+        locked={locked}
+        onChange={(fn) => update((d) => ({ ...d, questions: fn(d.questions) }))}
+      />
+
+      {error && <p className="form-error">{error}</p>}
+      {saved && <p className="cls-notice">Saved. Students see the change now.</p>}
+      <div className="author-actions cls-sticky">
+        <button className="btn-primary" disabled={saving} onClick={save}>
+          {saving ? "Saving…" : "Save"}
+        </button>
+        <button
+          className="btn-ghost"
+          onClick={() => {
+            if (dirty && !window.confirm("Leave without saving?")) return;
+            window.close(); // works when opened with "Edit in new tab"
+            ctx.go(classId != null ? { page: "group", groupId: classId } : { page: "home" });
+          }}
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}

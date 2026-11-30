@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PartFeedback, PartResponse, Task } from "../../types";
-import { getMyFeedback, getTask, submitAnswers } from "../../api";
+import { getMyFeedback, getTask, partCount, submitAnswers } from "../../api";
 import { hasResponse } from "../../answers";
 import QuestionView from "./QuestionView";
 import { KIND_LABEL, whenLabel } from "./format";
@@ -10,7 +10,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** A student works through a task one question at a time. "Check" sends the
+/** A student works through an exercise list one question at a time. "Check" sends the
  *  question's answers; the database grades them and sends back the verdict and
  *  solution. Paper is for the working; the answer fields are the evidence. */
 export default function TaskPlayer({ taskId, onClose }: Props) {
@@ -63,7 +63,7 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
     return {
       earned: fbs.reduce((n, f) => n + f.earned, 0),
       answered: fbs.length,
-      parts: task ? task.questions.reduce((n, q) => n + q.parts.length, 0) : 0,
+      parts: task ? partCount(task.questions) : 0,
     };
   }, [feedback, task]);
 
@@ -77,7 +77,7 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
           </button>
         </header>
         <div className="cls-body">
-          <p className="sec-empty">This task is not available.</p>
+          <p className="sec-empty">This exercise list is not available.</p>
         </div>
       </div>
     );

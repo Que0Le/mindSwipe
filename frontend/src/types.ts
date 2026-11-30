@@ -296,7 +296,9 @@ export interface ClassGroup {
   students: number;
 }
 
-export interface RosterStudent {
+/** A member of a group as its teachers see it. */
+export interface GroupPerson {
+  role: "student" | "teacher";
   userId: string;
   name: string;
   username: string | null;
@@ -341,28 +343,25 @@ export interface Task {
   topics: string[];
   totalPoints: number;
   questions: TaskQuestion[];
+  modified: boolean; // edited for this class after handing out
   createdAt: string;
 }
 
-export interface TaskOverview {
-  taskId: number;
-  students: number;
-  parts: number;
-  started: number;
-  finished: number;
+/** One student's answer to one part, graded (teacher view). */
+export interface TaskAnswer {
+  userId: string;
+  partId: number;
+  response: { value?: string; choices?: string[] };
+  correct: boolean;
   earned: number;
-  possible: number;
+  points: number;
 }
 
-export interface TaskPartStat {
-  partId: number;
-  questionNo: number;
-  label: string;
-  answerType: AnswerType;
-  key: PartKey;
-  points: number;
-  answers: number;
-  correct: number;
+/** A list's result for the whole class (no names). */
+export interface TaskOverview {
+  taskId: number;
+  earned: number;
+  possible: number;
 }
 
 /** What a student gets back after answering a part. */
