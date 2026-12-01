@@ -127,9 +127,12 @@ device cannot be prevented by the app.
 - The import format is the draft above plus English aliases, and the `exam`
   class is read as-is. Both wait for real worksheets (open question 1).
 - The class page (from the teacher's sketch, 2026-11-30): tabs *Exercise lists*
-  and *Members*. A list expands to its questions with the right answer's share
-  and the wrong answers from most to least common (equal numbers grouped, so
-  `0,5` = `1/2`). Names only in the overlays and the Members tab. A handed-out
+  and *Members*. A list expands to its questions as students see them, with the
+  answers given: per choice (plus "all correct" for several right choices), or
+  the numbers from most to least common (equal numbers grouped, so `0,5` =
+  `1/2`). Which answer is right stays hidden until "12 answers" is clicked (one
+  question) or the *Exercise lists* tab is double-clicked (all); a click on the
+  tab, collapsing the list or another tab hides them again. Names only in the overlays and the Members tab. A handed-out
   list can be edited for its class (`0020_task_edit.sql`): everything until the
   first answer, then only wording, keys, solutions and points.
 - *Members* tab (`0021_class_members.sql`): teachers and students of the class;

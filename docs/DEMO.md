@@ -31,7 +31,9 @@ Switch persona with the menu at the top right.
 5. **Classroom** (Phase 3), still Ms. Schmidt → **Classroom**
    - *Home*: groups 7A and 7B, nothing about students (it may be projected).
    - *7A* → *Exercise lists*: no names, safe to project. Expand a list: each
-     question with the right answer's share and the common wrong answers. ⋮ on a
+     question as students see it, with the answers given (per choice, or the
+     numbers by frequency). Right answers stay hidden: click "12 answers" on a
+     question, or double-click the tab for all. ⋮ on a
      question: who answered what. ⋮ on a list: progress per student, edit in a
      new tab (locked to wording and keys once answered), remove. Search a list
      and *Add* it to the class.

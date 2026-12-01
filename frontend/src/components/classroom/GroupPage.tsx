@@ -10,12 +10,13 @@ import {
   getTaskOverviews,
   removeTaskQuestion,
 } from "../../api";
-import { groupAnswers, type AnswerGroup } from "../../answerStats";
+import { groupAnswers } from "../../answerStats";
 import type { ClassCtx, GroupTab } from "./Classroom";
 import AssignDialog from "./AssignDialog";
 import GroupStudents from "./GroupStudents";
 import FollowUp from "./FollowUp";
 import Kebab from "./Kebab";
+import QuestionResults, { LETTERS } from "./QuestionResults";
 import SearchPick from "./SearchPick";
 import MathText from "../MathText";
 import { useEscape } from "./useEscape";
@@ -34,16 +35,21 @@ const PRIVATE: Record<GroupTab, boolean> = { lists: false, members: true, follow
 
 /** One class: its exercise lists (no names, safe to project), its members and
  *  the follow-up. The two tabs with names stay hidden until "Show" is pressed
- *  and hide again on any change of tab; a double-click on the tab opens it shown. */
+ *  and hide again on any change of tab; a double-click on the tab opens it
+ *  shown. On Exercise lists a double-click on the tab marks every right answer. */
 export default function GroupPage({ ctx, group, tab }: Props) {
   const { go } = ctx;
   const [shownTab, setShownTab] = useState<GroupTab | null>(null);
   // A change of tab (click, Back, Forward) hides again before the new tab
   // renders, so names never flash up.
   const [lastTab, setLastTab] = useState(tab);
+  // Right answers on the Exercise lists tab: all shown (double-click on the
+  // tab), and a counter that hides every shown one (single click on it).
+  const [answers, setAnswers] = useState({ all: false, hideAll: 0 });
   if (tab !== lastTab) {
     setLastTab(tab);
     setShownTab(null);
+    setAnswers((a) => ({ ...a, all: false }));
   }
   const hidden = PRIVATE[tab] && shownTab !== tab;
 
@@ -52,9 +58,15 @@ export default function GroupPage({ ctx, group, tab }: Props) {
       role="tab"
       aria-selected={tab === t}
       className={tab === t ? "on" : ""}
-      title={PRIVATE[t] ? "Double-click to open it shown" : undefined}
-      onClick={() => tab !== t && go({ page: "group", groupId: group.id, tab: t })}
-      onDoubleClick={() => PRIVATE[t] && setShownTab(t)}
+      title={PRIVATE[t] ? "Double-click to open it shown" : "Double-click to show all answers"}
+      onClick={() => {
+        if (tab !== t) go({ page: "group", groupId: group.id, tab: t });
+        else if (t === "lists") setAnswers((a) => ({ all: false, hideAll: a.hideAll + 1 }));
+      }}
+      onDoubleClick={() => {
+        if (PRIVATE[t]) setShownTab(t);
+        else setAnswers((a) => ({ ...a, all: true }));
+      }}
     >
       {label}
     </button>
@@ -76,7 +88,7 @@ export default function GroupPage({ ctx, group, tab }: Props) {
       </div>
       <div className="cls-panel">
         {tab === "lists" ? (
-          <ExerciseLists ctx={ctx} group={group} />
+          <ExerciseLists ctx={ctx} group={group} allAnswers={answers.all} hideAll={answers.hideAll} />
         ) : hidden ? (
           <div className="cls-hidden">
             <p className="cls-muted">Hidden, because this tab shows names.</p>
@@ -108,7 +120,19 @@ interface Details {
 
 type Overlay = { kind: "progress"; task: Task } | { kind: "who"; task: Task; question: TaskQuestion };
 
-function ExerciseLists({ ctx, group }: { ctx: ClassCtx; group: ClassGroup }) {
+function ExerciseLists({
+  ctx,
+  group,
+  allAnswers,
+  hideAll,
+}: {
+  ctx: ClassCtx;
+  group: ClassGroup;
+  /** Mark every right answer (double-click on the tab). */
+  allAnswers: boolean;
+  /** Changes when every shown answer should be hidden again. */
+  hideAll: number;
+}) {
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [overview, setOverview] = useState<Map<number, TaskOverview>>(new Map());
   const [library, setLibrary] = useState<QSet[]>([]);
@@ -116,6 +140,9 @@ function ExerciseLists({ ctx, group }: { ctx: ClassCtx; group: ClassGroup }) {
   const loaded = useRef(details);
   loaded.current = details;
   const [open, setOpen] = useState<Set<number>>(new Set());
+  // Questions whose right answer is shown, as "taskId:questionId".
+  const [shown, setShown] = useState<Set<string>>(new Set());
+  useEffect(() => setShown(new Set()), [hideAll]);
   const [assign, setAssign] = useState<number | null>(null);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -179,7 +206,17 @@ function ExerciseLists({ ctx, group }: { ctx: ClassCtx; group: ClassGroup }) {
       return n;
     });
     if (opening && !details.has(t.id)) void loadDetails(t.id);
+    // collapsing a list hides its answers again
+    if (!opening) setShown((s) => new Set([...s].filter((k) => !k.startsWith(`${t.id}:`))));
   };
+
+  const toggleAnswer = (key: string) =>
+    setShown((s) => {
+      const n = new Set(s);
+      if (n.has(key)) n.delete(key);
+      else n.add(key);
+      return n;
+    });
 
   const show = (o: Overlay) => {
     if (!details.has(o.task.id)) void loadDetails(o.task.id);
@@ -234,6 +271,8 @@ function ExerciseLists({ ctx, group }: { ctx: ClassCtx; group: ClassGroup }) {
           open={open.has(t.id)}
           details={details.get(t.id)}
           onToggle={() => toggle(t)}
+          isShown={(q) => allAnswers || shown.has(`${t.id}:${q.id}`)}
+          onToggleAnswer={(q) => toggleAnswer(`${t.id}:${q.id}`)}
           onEdit={() => window.open(`/class/task/${t.id}/edit?group=${t.groupId}`, "_blank")}
           onRemove={() => remove(t)}
           onProgress={() => show({ kind: "progress", task: t })}
@@ -307,6 +346,8 @@ function ListRow(props: {
   onProgress: () => void;
   onWho: (q: TaskQuestion) => void;
   onRemoveQuestion: (q: TaskQuestion) => void;
+  isShown: (q: TaskQuestion) => boolean;
+  onToggleAnswer: (q: TaskQuestion) => void;
 }) {
   const { task: t, overview: o, open } = props;
   const avg = o ? pct(o.earned, o.possible) : null;
@@ -340,7 +381,14 @@ function ListRow(props: {
       </div>
       {open &&
         (props.details ? (
-          <ListQuestions task={t} details={props.details} onWho={props.onWho} onRemove={props.onRemoveQuestion} />
+          <ListQuestions
+            task={t}
+            details={props.details}
+            isShown={props.isShown}
+            onToggleAnswer={props.onToggleAnswer}
+            onWho={props.onWho}
+            onRemove={props.onRemoveQuestion}
+          />
         ) : (
           <p className="cls-muted cls-pad">Loading…</p>
         ))}
@@ -351,91 +399,40 @@ function ListRow(props: {
 function ListQuestions({
   task,
   details,
+  isShown,
+  onToggleAnswer,
   onWho,
   onRemove,
 }: {
   task: Task;
   details: Details;
+  isShown: (q: TaskQuestion) => boolean;
+  onToggleAnswer: (q: TaskQuestion) => void;
   onWho: (q: TaskQuestion) => void;
   onRemove: (q: TaskQuestion) => void;
 }) {
-  const groups = useMemo(() => {
-    const answers = byPart(details.answers);
-    return new Map(
-      task.questions.flatMap((q) => q.parts.map((p) => [p.id, groupAnswers(p.type, p.choices, answers.get(p.id) ?? [])] as const))
-    );
-  }, [task, details.answers]);
-
+  const answers = useMemo(() => byPart(details.answers), [details.answers]);
   return (
     <div className="cls-qlist">
       {task.questions.map((q) => (
-        <div className="cls-qrow" key={q.id}>
-          <div className="cls-qtext">
-            <span className="cls-qno">{q.no}.</span> <MathText text={q.text} />
-            {(q.parts.length > 1 || q.parts[0]?.prompt) &&
-              q.parts.map((p) => (
-                <div key={p.id} className="cls-qpart">
-                  {q.parts.length > 1 && <span className="cls-muted">{p.label}) </span>}
-                  <MathText text={p.prompt} />
-                </div>
-              ))}
-          </div>
-          <div className="cls-qstats">
-            {q.parts.map((p) => (
-              <PartStats
-                key={p.id}
-                label={q.parts.length > 1 ? `${p.label})` : ""}
-                keyText={keyText(p, details.keys)}
-                groups={groups.get(p.id) ?? []}
-              />
-            ))}
-          </div>
-          <Kebab
-            label={`Actions for question ${q.no}`}
-            items={[
-              { label: "Who answered what", onClick: () => onWho(q) },
-              { label: "Remove from this list", onClick: () => onRemove(q), danger: true },
-            ]}
-          />
-        </div>
+        <QuestionResults
+          key={q.id}
+          question={q}
+          answers={answers}
+          keys={details.keys}
+          shown={isShown(q)}
+          onToggle={() => onToggleAnswer(q)}
+          menu={
+            <Kebab
+              label={`Actions for question ${q.no}`}
+              items={[
+                { label: "Who answered what", onClick: () => onWho(q) },
+                { label: "Remove from this list", onClick: () => onRemove(q), danger: true },
+              ]}
+            />
+          }
+        />
       ))}
-    </div>
-  );
-}
-
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const SHOW_WRONG = 4;
-
-/** "✓ 8 · 56%", then the wrong answers from most to least common. */
-function PartStats({ label, keyText, groups }: { label: string; keyText: string; groups: AnswerGroup[] }) {
-  const wrong = groups.filter((g) => !g.correct);
-  const rightShare = groups.reduce((n, g) => n + (g.correct ? g.share : 0), 0);
-  const total = groups.reduce((n, g) => n + g.count, 0);
-  return (
-    <div className="cls-pstats">
-      {label && <span className="cls-plabel">{label}</span>}
-      <div>
-        {total === 0 ? (
-          <span className="cls-muted">
-            ✓ <MathText text={keyText} /> · no answers yet
-          </span>
-        ) : (
-          <>
-            <span className="cls-right">
-              ✓ <MathText text={keyText} /> · {rightShare}%
-            </span>
-            <span className="cls-muted"> of {total}</span>
-            <div className="cls-wrong">
-              {wrong.slice(0, SHOW_WRONG).map((g, i) => (
-                <span key={i}>
-                  {LETTERS[i]}. <MathText text={g.text} /> · {g.share}%
-                </span>
-              ))}
-              {wrong.length > SHOW_WRONG && <span className="cls-muted">+{wrong.length - SHOW_WRONG} more</span>}
-            </div>
-          </>
-        )}
-      </div>
     </div>
   );
 }
