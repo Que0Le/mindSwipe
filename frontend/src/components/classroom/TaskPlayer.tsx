@@ -3,7 +3,7 @@ import type { PartFeedback, PartResponse, Task } from "../../types";
 import { getMyFeedback, getTask, partCount, submitAnswers } from "../../api";
 import { hasResponse } from "../../answers";
 import QuestionView from "./QuestionView";
-import { KIND_LABEL, whenLabel } from "./format";
+import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./format";
 
 interface Props {
   taskId: number;
@@ -12,7 +12,8 @@ interface Props {
 
 /** A student works through an exercise list one question at a time. "Check" sends the
  *  question's answers; the database grades them and sends back the verdict and
- *  solution. Paper is for the working; the answer fields are the evidence. */
+ *  solution. Paper is for the working; the answer fields are the evidence.
+ *  Past the due date the list is read-only: what was sent, nothing more. */
 export default function TaskPlayer({ taskId, onClose }: Props) {
   const [task, setTask] = useState<Task | null | undefined>(undefined);
   const [feedback, setFeedback] = useState<Record<number, PartFeedback>>({});
@@ -20,6 +21,8 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The database refused an answer: the list closed while it was open here.
+  const [refused, setRefused] = useState(false);
 
   // Unsent answers survive a reload or a lost connection on this device.
   const draftKey = `ms_task_draft_${taskId}`;
@@ -82,9 +85,10 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
       </div>
     );
 
+  const closed = refused || isClosed(task.dueAt);
   const q = task.questions[index];
   const done = index >= task.questions.length;
-  const open = q ? q.parts.filter((p) => !feedback[p.id]) : [];
+  const open = q && !closed ? q.parts.filter((p) => !feedback[p.id]) : [];
   const ready = open.filter((p) => hasResponse(p.type, drafts[p.id]));
 
   async function check() {
@@ -105,7 +109,13 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
         return next;
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not send. Check the connection and try again.");
+      const msg = e instanceof Error ? e.message : "";
+      if (msg.includes("closed")) {
+        setRefused(true);
+        // the due date was moved while the list was open: show the real one
+        getTask(taskId).then((t) => t && setTask(t), () => {});
+      }
+      else setError(msg || "Could not send. Check the connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -120,7 +130,7 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
         <span className="cls-title">{task.title}</span>
         <span className="cls-sub">
           {KIND_LABEL[task.kind]}
-          {task.dueAt ? ` · ${whenLabel(task.dueAt)}` : ""}
+          {task.dueAt ? ` · ${closed ? `closed ${dayTimeLabel(task.dueAt)}` : whenLabel(task.dueAt)}` : ""}
         </span>
       </header>
 
@@ -153,7 +163,8 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
             <p className="tp-score">
               {totals.earned} of {task.totalPoints} points
             </p>
-            {totals.answered < totals.parts && (
+            {closed && <p className="cls-muted">This list is closed.</p>}
+            {!closed && totals.answered < totals.parts && (
               <button className="btn-primary" onClick={() => setIndex(task.questions.findIndex((qq) => qq.parts.some((p) => !feedback[p.id])))}>
                 Continue
               </button>
@@ -164,19 +175,29 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
           </div>
         ) : (
           <>
+            {closed && (
+              <p className="tp-closed">
+                {task.dueAt ? `This list closed on ${dayTimeLabel(task.dueAt)}.` : "This list is closed."} You can still
+                look at your answers.
+              </p>
+            )}
             <QuestionView
               question={q}
-              responses={drafts}
+              responses={closed ? {} : drafts}
               feedback={feedback}
-              onChange={(pid, r) => setDrafts((d) => ({ ...d, [pid]: r }))}
+              onChange={closed ? undefined : (pid, r) => setDrafts((d) => ({ ...d, [pid]: r }))}
             />
-            <p className="tp-paper">Work it out on paper, then type the result.</p>
+            {!closed && <p className="tp-paper">Work it out on paper, then type the result.</p>}
             {error && <p className="form-error">{error}</p>}
             <div className="tp-actions">
               <button className="btn-ghost" disabled={index === 0} onClick={() => setIndex(index - 1)}>
                 ← Back
               </button>
-              {open.length > 0 ? (
+              {closed ? (
+                <button className="btn-primary" onClick={() => setIndex(index + 1)}>
+                  Next →
+                </button>
+              ) : open.length > 0 ? (
                 <button className="btn-primary" disabled={busy || ready.length === 0} onClick={check}>
                   {busy ? "Checking…" : ready.length < open.length && ready.length > 0 ? `Check ${ready.length} of ${open.length}` : "Check"}
                 </button>

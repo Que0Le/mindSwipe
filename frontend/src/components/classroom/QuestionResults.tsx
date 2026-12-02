@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { PartKey, TaskAnswer, TaskPart, TaskQuestion } from "../../types";
 import { countChoices, groupAnswers } from "../../answerStats";
 import MathText from "../MathText";
-import { keyLabel } from "./format";
+import { partKeyText } from "./format";
 
 export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 /** Number answers listed before "+ n more". */
@@ -13,6 +13,8 @@ interface Props {
   /** Answers to this question's parts, by part id. */
   answers: Map<number, TaskAnswer[]>;
   keys: Map<number, { key: PartKey }>;
+  /** Students in the class, for "12 of 27". */
+  students: number;
   /** The correct answers are marked (green). */
   shown: boolean;
   onToggle: () => void;
@@ -21,12 +23,18 @@ interface Props {
 }
 
 /** A question as students see it, with the class's answers under each part:
- *  per choice, or the numbers given from most to least common. Which answer
- *  is right stays hidden until "12 answers" is clicked. No names. */
-export default function QuestionResults({ question: q, answers, keys, shown, onToggle, menu }: Props) {
+ *  per choice, or the numbers given in the order they came in. Which answer
+ *  is right stays hidden until "12 of 27" is clicked. No names. */
+export default function QuestionResults({ question: q, answers, keys, students, shown, onToggle, menu }: Props) {
   const single = q.parts.length === 1;
   const button = (p: TaskPart) => (
-    <AnswersButton count={answers.get(p.id)?.length ?? 0} keyText={keyText(p, keys)} onClick={onToggle} />
+    <AnswersButton
+      count={answers.get(p.id)?.length ?? 0}
+      students={students}
+      shown={shown}
+      keyText={partKeyText(p, keys)}
+      onClick={onToggle}
+    />
   );
   return (
     <div className={`cls-res ${shown ? "shown" : ""}`}>
@@ -62,40 +70,53 @@ export default function QuestionResults({ question: q, answers, keys, shown, onT
   );
 }
 
-function keyText(p: TaskPart, keys: Props["keys"]): string {
-  return keyLabel({ answerType: p.type, choices: p.choices }, keys.get(p.id)?.key ?? {});
-}
-
-/** "12 answers": click to show or hide which answer is right. */
-function AnswersButton({ count, keyText, onClick }: { count: number; keyText: string; onClick: () => void }) {
+/** "12 of 27" with an eye: click to show or hide which answer is right. */
+function AnswersButton(props: { count: number; students: number; shown: boolean; keyText: string; onClick: () => void }) {
+  const { count, students, shown, keyText, onClick } = props;
   return (
-    <button className="cls-ans" title="Show or hide the answer" onClick={onClick}>
-      {count === 0 ? (
-        <>
-          no answers yet
-          <span className="cls-reveal">
-            {" "}
-            · <MathText text={keyText} />
-          </span>
-        </>
-      ) : (
-        `${count} answer${count === 1 ? "" : "s"}`
+    <button
+      className="cls-ans"
+      title={shown ? "Hide the answer" : "Show the answer"}
+      aria-pressed={shown}
+      onClick={onClick}
+    >
+      {count === 0 ? "no answers yet" : `${count} of ${students}`}
+      {count === 0 && (
+        <span className="cls-reveal">
+          {" "}
+          · <MathText text={keyText} />
+        </span>
       )}
+      <Eye />
     </button>
   );
 }
 
-function Row({ correct, children, share, count }: { correct: boolean; children: ReactNode; share: string; count: string }) {
+function Eye() {
+  return (
+    <svg className="cls-eye" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
+    </svg>
+  );
+}
+
+function Row({ correct, children, count }: { correct: boolean; children: ReactNode; count?: number }) {
   return (
     <div className={`cls-res-row ${correct ? "is-correct" : ""}`}>
       <span>{children}</span>
-      <span className="cls-res-pct">{share}</span>
-      <span className="cls-res-n">{count}</span>
+      <span className="cls-res-n">{count ?? ""}</span>
     </div>
   );
 }
 
-/** The numbers given, equal values together, from most to least common. */
+/** The numbers given, equal values together, in the order they came in. */
 function NumberRows({ answers }: { answers: TaskAnswer[] }) {
   const [all, setAll] = useState(false);
   const groups = groupAnswers("number", [], answers);
@@ -104,7 +125,7 @@ function NumberRows({ answers }: { answers: TaskAnswer[] }) {
   return (
     <div className="cls-res-rows">
       {visible.map((g) => (
-        <Row key={g.text} correct={g.correct} share={`${g.share}%`} count={String(g.count)}>
+        <Row key={g.text} correct={g.correct} count={g.count}>
           <MathText text={g.text} />
         </Row>
       ))}
@@ -125,12 +146,7 @@ function ChoiceRows({ part, answers, correct }: { part: TaskPart; answers: TaskA
   return (
     <div className="cls-res-rows">
       {part.choices.map((c, i) => (
-        <Row
-          key={c.id}
-          correct={correct.includes(c.id)}
-          share={none ? "–" : `${counts.choices[i].share}%`}
-          count={none ? "" : String(counts.choices[i].count)}
-        >
+        <Row key={c.id} correct={correct.includes(c.id)} count={none ? undefined : counts.choices[i].count}>
           <span className="cls-res-letter">{LETTERS[i]}</span>
           <MathText text={c.text} />
         </Row>
@@ -140,7 +156,6 @@ function ChoiceRows({ part, answers, correct }: { part: TaskPart; answers: TaskA
           <span>
             All correct<span className="cls-reveal"> ({letters.join(" + ")}, nothing else)</span>
           </span>
-          <span className="cls-res-pct">{counts.allCorrectShare}%</span>
           <span className="cls-res-n">{counts.allCorrect}</span>
         </div>
       )}

@@ -1,4 +1,4 @@
--- Tests the classroom (migrations 0019-0021). Writes nothing: it ends in rollback.
+-- Tests the classroom (migrations 0019-0023). Writes nothing: it ends in rollback.
 --
 --   npm run test:db
 --
@@ -431,6 +431,104 @@ begin
         assert sqlerrm like '%at least one teacher%', sqlerrm;
     end;
 end $$;
+
+-- Archived: the teacher keeps it, students no longer see or answer it.
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+begin
+    update public.task set archived_at = now() where id = t;
+    assert (select archived_at from public.task where id = t) is not null, 'teacher cannot archive';
+end $$;
+
+reset role;
+select set_config('request.jwt.claims',
+    json_build_object('sub', (select v from ids where k = 'student'), 'role', 'authenticated')::text,
+    true) \g /dev/null
+set local role authenticated;
+
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+begin
+    assert (select count(*) from public.task where id = t) = 0, 'student sees an archived list';
+    begin
+        perform public.submit_answers(t, '[]');
+        assert false, 'answered an archived list';
+    exception when others then
+        assert sqlerrm like '%task not found%', sqlerrm;
+    end;
+    begin
+        update public.task set archived_at = null where id = t;
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+do $$
+begin
+    assert (select archived_at from public.task where id = (select v::bigint from ids where k = 'task')) is not null,
+           'a student restored the list';
+    update public.task set archived_at = null where id = (select v::bigint from ids where k = 'task');
+end $$;
+
+-- Past its due date (plus 2 minutes' grace) a list takes no answers; moving
+-- the due date later reopens it.
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+begin
+    insert into ids select 'starts', starts_at::text from public.task where id = t;
+    insert into ids select 'due', due_at::text from public.task where id = t;
+    update public.task set starts_at = now() - interval '2 days', due_at = now() - interval '1 hour' where id = t;
+end $$;
+
+reset role;
+select set_config('request.jwt.claims',
+    json_build_object('sub', (select v from ids where k = 'student'), 'role', 'authenticated')::text,
+    true) \g /dev/null
+set local role authenticated;
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+begin
+    assert (select count(*) from public.task where id = t) = 1, 'student no longer sees a closed list';
+    begin
+        perform public.submit_answers(t, '[]');
+        assert false, 'answered a closed list';
+    exception when others then
+        assert sqlerrm like '%closed%', sqlerrm;
+    end;
+end $$;
+
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+update public.task set due_at = now() - interval '1 minute'
+where id = (select v::bigint from ids where k = 'task');
+
+reset role;
+select set_config('request.jwt.claims',
+    json_build_object('sub', (select v from ids where k = 'student'), 'role', 'authenticated')::text,
+    true) \g /dev/null
+set local role authenticated;
+do $$
+begin
+    perform public.submit_answers((select v::bigint from ids where k = 'task'), '[]');  -- within the grace
+end $$;
+
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+update public.task
+set starts_at = (select v::timestamptz from ids where k = 'starts'),
+    due_at = (select v::timestamptz from ids where k = 'due')
+where id = (select v::bigint from ids where k = 'task');
 
 -- Another teacher (other school) sees none of it.
 reset role;

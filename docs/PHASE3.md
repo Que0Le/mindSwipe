@@ -129,10 +129,11 @@ device cannot be prevented by the app.
 - The class page (from the teacher's sketch, 2026-11-30): tabs *Exercise lists*
   and *Members*. A list expands to its questions as students see them, with the
   answers given: per choice (plus "all correct" for several right choices), or
-  the numbers from most to least common (equal numbers grouped, so `0,5` =
-  `1/2`). Which answer is right stays hidden until "12 answers" is clicked (one
-  question) or the *Exercise lists* tab is double-clicked (all); a click on the
-  tab, collapsing the list or another tab hides them again. Names only in the overlays and the Members tab. A handed-out
+  the numbers in the order they came in (equal numbers grouped, so `0,5` =
+  `1/2`); counts only, no percentages, and never sorted, so the order gives
+  nothing away. Which answer is right stays hidden until "12 of 27" is clicked
+  (one question) or *Show all answers* (every one); collapsing the list hides
+  them again. Names only in the overlays and the Members tab. A handed-out
   list can be edited for its class (`0020_task_edit.sql`): everything until the
   first answer, then only wording, keys, solutions and points.
 - *Members* tab (`0021_class_members.sql`): teachers and students of the class;
@@ -143,11 +144,25 @@ device cannot be prevented by the app.
 - *Follow-up* tab (private, with names) replaces "needs attention" on the home
   screen, which now shows nothing about students. Neutral name on purpose: the
   tab bar is visible when projecting. A class always opens on *Exercise lists*.
-  *Members* and *Follow-up* open hidden (*Show*, or double-click the tab) and
-  hide again on any change of tab.
+  *Follow-up* opens hidden (*Show*, or double-click the tab) and hides again on
+  any change of tab. *Members* shows no results, so it is never hidden.
+- *Presenting* switch (2026-12-01) in the class header, off at first and kept
+  for the browser tab: light projector colours, larger text, the *Follow-up*
+  tab is gone, every shown answer hidden again. Switching fades the page.
+- List rows (2026-12-01): kind as a tag, "edited", "n / 27 done", the status
+  (due, open, closed, starts), the average; grouped into *Current*,
+  *Upcoming*, *Past* (collapsed) and *Archived*, with a filter. The page checks
+  for new answers every 15 s while visible. *Archive* (`0022_task_archive.sql`)
+  replaces *Remove*: students no longer see or answer the list, the teacher
+  keeps it; deleting for good only from *Archived*.
+- Closed (2026-12-02, `0023_task_closed.sql`): past its due date (plus 2
+  minutes' grace for a slow connection) a list takes no answers. Students see
+  it read-only ("closed Tue 1 Dec, 08:00"), with what they sent. The teacher
+  reopens it with *Reopen: new due date …* in its ⋮ (or *Change due date …*
+  while open). Lists without a due date stay open until archived.
 - In the app, "exercise list" replaces "set" and "task" (the code keeps the old
   names).
-- Not yet: drawings as images, changing a due date after handing out, the
+- Not yet: drawings as images, the
   teacher's score override (the table exists, no screen; step 5).
 
 ## Before real pupils

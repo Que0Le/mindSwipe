@@ -1,5 +1,11 @@
 /* Phase 3 classroom: teacher screens and the student's exercise list. Uses the
    variables from styles.css. */
+/* Classroom colours: due soon / extra, and a right answer once shown. */
+:root {
+  --due: #e0a13a;
+  --right: #27a463;
+}
+
 .cls {
   display: flex;
   flex-direction: column;
@@ -476,6 +482,13 @@
   width: 100%;
   margin: 0 auto;
 }
+.tp-closed {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--muted);
+  background: var(--surface-2);
+  font-size: 14px;
+}
 .tp-paper {
   color: var(--muted);
   font-size: 13px;
@@ -772,10 +785,15 @@
   border-radius: 4px;
   background: var(--surface);
 }
+.cls-xlist.cls-archived {
+  opacity: 0.7;
+}
+/* expand | title | done | status | average | ⋮ */
 .cls-xlist-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 6.5em 8.5em 4em 28px;
   align-items: center;
-  gap: 8px;
+  column-gap: 10px;
   padding: 8px 6px 8px 8px;
 }
 .cls-expand {
@@ -803,13 +821,224 @@
   cursor: pointer;
   padding: 0;
 }
-.cls-xlist-nums {
+.cls-xlist-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cls-xlist-col {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   font-size: 14px;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.cls-xlist-col small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cls-done-bar {
+  width: 80px;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.cls-done-bar b {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.cls-st-open {
+  color: var(--good);
+}
+.cls-st-today {
+  color: var(--due);
+}
+.cls-st-muted {
+  color: var(--muted);
+}
+.cls-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--muted);
+}
+.cls-tag.cls-k-homework {
+  color: #6aa6f8;
+  border-color: rgba(106, 166, 248, 0.4);
+}
+.cls-tag.cls-k-in_class {
+  color: #c08af0;
+  border-color: rgba(192, 138, 240, 0.4);
+}
+.cls-tag.cls-k-extra {
+  color: var(--due);
+  border-color: rgba(224, 161, 58, 0.4);
+}
+@media (max-width: 720px) {
+  .cls-xlist-head {
+    grid-template-columns: 28px minmax(0, 1fr) auto 28px;
+  }
+  .cls-xlist-head .cls-xlist-col:not(.cls-xlist-avg) {
+    display: none;
+  }
+}
+
+/* filter, show all answers, live */
+.cls-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cls-filter {
+  width: 240px;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font: inherit;
+  font-size: 14px;
+}
+.cls-on {
+  color: var(--good);
+  border-color: var(--good);
+}
+.cls-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cls-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  animation: cls-pulse 2s infinite;
+}
+@keyframes cls-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Current / Upcoming / Past / Archived */
+.cls-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cls-sec-head {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.cls-sec-n {
+  font-weight: 400;
+}
+.cls-sec-empty {
+  margin: 0 0 0 20px;
+}
+
+/* header: the Presenting switch and its banner */
+.cls-present {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cls-knob {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--border);
+}
+.cls-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+.cls-present.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.cls-present.on .cls-knob {
+  background: rgba(255, 255, 255, 0.45);
+}
+.cls-present.on .cls-knob::after {
+  left: 16px;
+}
+
+/* Presenting: switching fades the page out and back in (FADE_MS in GroupPage) */
+#root {
+  transition: opacity 0.18s ease;
+}
+body {
+  transition: background-color 0.3s ease;
+}
+body.cls-fade #root {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root,
+  body {
+    transition: none;
+  }
+}
+
+/* Presenting: light projector colours and larger text */
+body.cls-presenting {
+  --bg: #f4f4f2;
+  --surface: #ffffff;
+  --surface-2: #ebebe8;
+  --border: #c9c9c4;
+  --text: #111113;
+  --muted: #4b4b52;
+  --accent: #4f46c8;
+  --good: #13804a;
+  --right: #13804a;
+  --bad: #c62828;
+  background: var(--bg);
+  color: var(--text);
+}
+body.cls-presenting .cls-page {
+  zoom: 1.15;
+}
+body.cls-presenting .cls-res-row {
+  box-shadow: inset 0 -1px 0 #e6e6e2;
 }
 .cls-kebab {
   position: relative;
@@ -890,7 +1119,6 @@
 
 /* --- a question with the class's answers (QuestionResults) --- */
 .cls-res {
-  --right: #27a463;
   display: flex;
   gap: 8px;
   border: 1px solid var(--border);
@@ -919,7 +1147,7 @@
 }
 .cls-res-row {
   display: grid;
-  grid-template-columns: 1fr 48px 30px;
+  grid-template-columns: 1fr 36px;
   column-gap: 8px;
   align-items: baseline;
   padding: 3px 4px 3px 14px;
@@ -929,9 +1157,6 @@
 }
 .cls-res-row:last-child {
   box-shadow: none;
-}
-.cls-res-pct {
-  text-align: right;
 }
 .cls-res-n {
   text-align: right;
@@ -952,6 +1177,9 @@
   padding: 2px 0 0 14px;
 }
 .cls-ans {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font: inherit;
   font-size: 12px;
   color: var(--muted);
@@ -967,7 +1195,10 @@
   color: var(--text);
   border-color: #45454c;
 }
-/* hidden until "12 answers" is clicked (or the tab double-clicked) */
+.cls-eye {
+  flex-shrink: 0;
+}
+/* hidden until "12 of 27" (or "Show all answers") is clicked */
 .cls-reveal {
   display: none;
 }
@@ -1089,7 +1320,7 @@
   flex-wrap: wrap;
 }
 
-/* --- private tabs: hidden until shown --- */
+/* --- Follow-up: hidden until shown --- */
 .cls-hidden {
   display: flex;
   flex-direction: column;

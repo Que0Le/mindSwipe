@@ -23,7 +23,7 @@ import {
 } from "../api";
 import { type Persona } from "../auth";
 import PersonaSwitcher from "./PersonaSwitcher";
-import { KIND_LABEL, whenLabel } from "./classroom/format";
+import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./classroom/format";
 
 interface Props {
   identity: Identity;
@@ -222,15 +222,15 @@ export default function Dashboard({
             <h2 className="sec-title">Exercise lists</h2>
             {tasks.map(({ task: t, answered, parts }) => {
               const pctDone = parts ? Math.round((answered / parts) * 100) : 0;
-              const overdue = t.dueAt != null && new Date(t.dueAt).getTime() < Date.now();
+              const closed = isClosed(t.dueAt);
               return (
                 <div className="assign" key={t.id}>
                   <div className="assign-main">
                     <div className="assign-head">
                       <strong>{t.title}</strong>
-                      <span className={`due ${overdue && answered < parts ? "overdue" : ""}`}>
+                      <span className="due">
                         {KIND_LABEL[t.kind]}
-                        {t.dueAt ? ` · ${whenLabel(t.dueAt)}` : ""}
+                        {t.dueAt ? ` · ${closed ? `closed ${dayTimeLabel(t.dueAt)}` : whenLabel(t.dueAt)}` : ""}
                       </span>
                     </div>
                     <div className="progress">
@@ -241,7 +241,7 @@ export default function Dashboard({
                     </span>
                   </div>
                   <button className="btn-go" onClick={() => onOpenTask(t.id)}>
-                    {answered === 0 ? "Start" : answered < parts ? "Resume" : "Review"}
+                    {closed || answered === parts ? "Review" : answered === 0 ? "Start" : "Resume"}
                   </button>
                 </div>
               );

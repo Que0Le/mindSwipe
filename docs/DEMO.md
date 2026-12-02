@@ -31,16 +31,22 @@ Switch persona with the menu at the top right.
 5. **Classroom** (Phase 3), still Ms. Schmidt → **Classroom**
    - *Home*: groups 7A and 7B, nothing about students (it may be projected).
    - *7A* → *Exercise lists*: no names, safe to project. Expand a list: each
-     question as students see it, with the answers given (per choice, or the
-     numbers by frequency). Right answers stay hidden: click "12 answers" on a
-     question, or double-click the tab for all. ⋮ on a
-     question: who answered what. ⋮ on a list: progress per student, edit in a
-     new tab (locked to wording and keys once answered), remove. Search a list
-     and *Add* it to the class.
+     question as students see it, with how many gave each answer (per choice,
+     or the numbers in the order they came in). Right answers stay hidden:
+     click "12 of 27" on a question, or *Show all answers*. Lists are grouped
+     into Current / Upcoming / Past / Archived, with a filter; new answers
+     appear by themselves. ⋮ on a question: who answered what. ⋮ on a list:
+     edit in a new tab (locked to wording and keys once answered), progress
+     per student, change the due date (*Reopen* on a closed list), archive
+     (restore or delete for good under *Archived*). After the due date
+     students can only look at a list, no longer answer it.
+     Search the library to hand a list out.
+   - *Presenting* (top right): projector colours, larger text, no Follow-up
+     tab, answers hidden again. Switch it off at the desk.
    - *Library*: templates Math 7 / Math 8 and her copies; one copy offers the
      template's newer version. Pick questions into a new set, assign a set.
-   - *Members* and *Follow-up* show names, so they open hidden: *Show* (or
-     double-click the tab); switching tabs hides them again.
+   - *Follow-up* opens hidden: *Show*, or double-click the tab; switching
+     tabs hides it again.
    - *Follow-up* tab (private): who hasn't finished an open list, who is
      well below the class on the last five lists.
    - *Members* tab: teachers and students. Search the school and *Add*; *New

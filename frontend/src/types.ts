@@ -344,6 +344,7 @@ export interface Task {
   totalPoints: number;
   questions: TaskQuestion[];
   modified: boolean; // edited for this class after handing out
+  archivedAt: string | null; // hidden from students, kept for the teacher
   createdAt: string;
 }
 
@@ -360,8 +361,11 @@ export interface TaskAnswer {
 /** A list's result for the whole class (no names). */
 export interface TaskOverview {
   taskId: number;
+  students: number; // in the group now
+  finished: number; // answered every part
   earned: number;
   possible: number;
+  answers: number; // parts answered, everyone together
 }
 
 /** What a student gets back after answering a part. */

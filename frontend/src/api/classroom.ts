@@ -311,12 +311,13 @@ interface DbTask {
   total_points: number;
   content: { questions?: TaskQuestion[] } | null;
   modified?: boolean;
+  archived_at?: string | null;
   created_at: string;
   learning_group?: { name: string } | null;
 }
 
 const TASK_COLS =
-  "id,group_id,set_id,title,kind,starts_at,due_at,topics,total_points,content,modified,created_at,learning_group(name)";
+  "id,group_id,set_id,title,kind,starts_at,due_at,topics,total_points,content,modified,archived_at,created_at,learning_group(name)";
 
 function mapTask(r: DbTask): Task {
   return {
@@ -332,6 +333,7 @@ function mapTask(r: DbTask): Task {
     totalPoints: r.total_points,
     questions: r.content?.questions ?? [],
     modified: r.modified ?? false,
+    archivedAt: r.archived_at ?? null,
     createdAt: r.created_at,
   };
 }
@@ -383,17 +385,46 @@ export async function getGroupTasks(groupIds: number[]): Promise<Task[]> {
   return ((data ?? []) as unknown as DbTask[]).map(mapTask);
 }
 
-/** Points earned / possible per list of a group, everyone together. No names. */
+/** Per list of a group, everyone together: how many are done, points, and
+ *  how many answers there are. No names. */
 export async function getTaskOverviews(groupId: number): Promise<Map<number, TaskOverview>> {
   await ensureAuth();
-  const { data, error } = await supabase.from("task_overview").select("task_id,earned,possible").eq("group_id", groupId);
+  const { data, error } = await supabase
+    .from("task_overview")
+    .select("task_id,students,finished,earned,possible,answers")
+    .eq("group_id", groupId);
   if (error) fail(error, "Loading results");
+  type Row = { task_id: number; students: number; finished: number; earned: number; possible: number; answers: number };
   return new Map(
-    ((data ?? []) as { task_id: number; earned: number; possible: number }[]).map((r) => [
+    ((data ?? []) as Row[]).map((r) => [
       r.task_id,
-      { taskId: r.task_id, earned: Number(r.earned), possible: Number(r.possible) },
+      {
+        taskId: r.task_id,
+        students: Number(r.students),
+        finished: Number(r.finished),
+        earned: Number(r.earned),
+        possible: Number(r.possible),
+        answers: Number(r.answers),
+      },
     ])
   );
+}
+
+/** Archive a handed-out list (students no longer see it), or bring it back. */
+export async function setTaskArchived(taskId: number, archived: boolean): Promise<void> {
+  await ensureAuth();
+  const { error } = await supabase
+    .from("task")
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq("id", taskId);
+  if (error) fail(error, archived ? "Archiving the list" : "Restoring the list");
+}
+
+/** A new due date: later than now reopens a closed list. */
+export async function setTaskDue(taskId: number, dueAt: string): Promise<void> {
+  await ensureAuth();
+  const { error } = await supabase.from("task").update({ due_at: dueAt }).eq("id", taskId);
+  if (error) fail(error, "Changing the due date");
 }
 
 export async function deleteTask(taskId: number): Promise<void> {
@@ -494,7 +525,8 @@ export async function getTaskAnswers(taskId: number): Promise<TaskAnswer[]> {
   const { data, error } = await supabase
     .from("task_answer_score")
     .select("user_id,part_id,response,correct,earned,points")
-    .eq("task_id", taskId);
+    .eq("task_id", taskId)
+    .order("created_at");
   if (error) fail(error, "Loading answers");
   return ((data ?? []) as {
     user_id: string;

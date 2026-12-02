@@ -1,26 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ClassGroup, GroupPerson, PartKey, QSet, Task, TaskAnswer, TaskOverview, TaskPart, TaskQuestion } from "../../types";
-import {
-  deleteTask,
-  getGroupPeople,
-  getGroupTasks,
-  getLibrary,
-  getTaskAnswers,
-  getTaskKeys,
-  getTaskOverviews,
-  removeTaskQuestion,
-} from "../../api";
-import { groupAnswers } from "../../answerStats";
+import { useEffect, useState } from "react";
+import type { ClassGroup } from "../../types";
 import type { ClassCtx, GroupTab } from "./Classroom";
-import AssignDialog from "./AssignDialog";
+import ExerciseLists from "./ExerciseLists";
 import GroupStudents from "./GroupStudents";
 import FollowUp from "./FollowUp";
-import Kebab from "./Kebab";
-import QuestionResults, { LETTERS } from "./QuestionResults";
-import SearchPick from "./SearchPick";
-import MathText from "../MathText";
-import { useEscape } from "./useEscape";
-import { errText, KIND_LABEL, keyLabel, LIST_CHANNEL, NAMES_WARNING, pct } from "./format";
+import { usePresenting } from "./usePresenting";
+import { NAMES_WARNING } from "./format";
 
 interface Props {
   ctx: ClassCtx;
@@ -30,43 +15,36 @@ interface Props {
 
 const GROUP_KIND: Record<string, string> = { class: "Class", course: "Course" };
 
-/** Tabs that show student names start hidden. */
-const PRIVATE: Record<GroupTab, boolean> = { lists: false, members: true, followup: true };
-
-/** One class: its exercise lists (no names, safe to project), its members and
- *  the follow-up. The two tabs with names stay hidden until "Show" is pressed
- *  and hide again on any change of tab; a double-click on the tab opens it
- *  shown. On Exercise lists a double-click on the tab marks every right answer. */
+/** One class: its exercise lists (no names), its members and the follow-up.
+ *  Follow-up (who is behind, by name) stays hidden until "Show" is pressed or
+ *  its tab double-clicked, and hides again on any change of tab. "Presenting"
+ *  is for the projector: the Follow-up tab is gone and every right answer is
+ *  hidden again. */
 export default function GroupPage({ ctx, group, tab }: Props) {
   const { go } = ctx;
-  const [shownTab, setShownTab] = useState<GroupTab | null>(null);
-  // A change of tab (click, Back, Forward) hides again before the new tab
-  // renders, so names never flash up.
+  const [presenting, setPresenting] = usePresenting();
+  const [shown, setShown] = useState(false);
+  // A change of tab (click, Back, Forward) hides Follow-up again before the
+  // new tab renders, so names never flash up.
   const [lastTab, setLastTab] = useState(tab);
-  // Right answers on the Exercise lists tab: all shown (double-click on the
-  // tab), and a counter that hides every shown one (single click on it).
-  const [answers, setAnswers] = useState({ all: false, hideAll: 0 });
   if (tab !== lastTab) {
     setLastTab(tab);
-    setShownTab(null);
-    setAnswers((a) => ({ ...a, all: false }));
+    setShown(false);
   }
-  const hidden = PRIVATE[tab] && shownTab !== tab;
+
+  // No Follow-up while presenting: leave it for the lists.
+  useEffect(() => {
+    if (presenting && tab === "followup") go({ page: "group", groupId: group.id, tab: "lists" }, true);
+  }, [presenting, tab, go, group.id]);
 
   const tabButton = (t: GroupTab, label: string) => (
     <button
       role="tab"
       aria-selected={tab === t}
       className={tab === t ? "on" : ""}
-      title={PRIVATE[t] ? "Double-click to open it shown" : "Double-click to show all answers"}
-      onClick={() => {
-        if (tab !== t) go({ page: "group", groupId: group.id, tab: t });
-        else if (t === "lists") setAnswers((a) => ({ all: false, hideAll: a.hideAll + 1 }));
-      }}
-      onDoubleClick={() => {
-        if (PRIVATE[t]) setShownTab(t);
-        else setAnswers((a) => ({ ...a, all: true }));
-      }}
+      title={t === "followup" ? "Double-click to open it shown" : undefined}
+      onClick={() => tab !== t && go({ page: "group", groupId: group.id, tab: t })}
+      onDoubleClick={() => t === "followup" && setShown(true)}
     >
       {label}
     </button>
@@ -80,525 +58,43 @@ export default function GroupPage({ ctx, group, tab }: Props) {
           {group.name}
         </h1>
         {group.subject && <span className="cls-muted">{group.subject}</span>}
+        <span className="cls-grow" />
+        <button
+          className={`cls-present ${presenting ? "on" : ""}`}
+          role="switch"
+          aria-checked={presenting}
+          title="For the projector: no Follow-up, answers hidden, larger text"
+          onClick={() => setPresenting(!presenting)}
+        >
+          <span className="cls-knob" />
+          Presenting
+        </button>
       </div>
       <div className="cls-tabs" role="tablist">
         {tabButton("lists", "Exercise lists")}
         {tabButton("members", "Members")}
-        {tabButton("followup", "Follow-up")}
+        {!presenting && tabButton("followup", "Follow-up")}
       </div>
       <div className="cls-panel">
         {tab === "lists" ? (
-          <ExerciseLists ctx={ctx} group={group} allAnswers={answers.all} hideAll={answers.hideAll} />
-        ) : hidden ? (
-          <div className="cls-hidden">
-            <p className="cls-muted">Hidden, because this tab shows names.</p>
-            <button className="btn-ghost" onClick={() => setShownTab(tab)}>
-              Show
-            </button>
-            <p className="cls-muted">Tip: double-click a tab to open it shown.</p>
-          </div>
-        ) : (
+          <ExerciseLists ctx={ctx} group={group} presenting={presenting} />
+        ) : tab === "members" ? (
+          <GroupStudents ctx={ctx} group={group} />
+        ) : presenting ? null : shown ? (
           <>
             <p className="cls-warn">{NAMES_WARNING}</p>
-            {tab === "members" ? <GroupStudents ctx={ctx} group={group} /> : <FollowUp group={group} />}
+            <FollowUp group={group} />
           </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Exercise lists tab
-// ---------------------------------------------------------------------------
-
-/** What an expanded list or an overlay needs: every answer, and the keys. */
-interface Details {
-  answers: TaskAnswer[];
-  keys: Map<number, { key: PartKey }>;
-}
-
-type Overlay = { kind: "progress"; task: Task } | { kind: "who"; task: Task; question: TaskQuestion };
-
-function ExerciseLists({
-  ctx,
-  group,
-  allAnswers,
-  hideAll,
-}: {
-  ctx: ClassCtx;
-  group: ClassGroup;
-  /** Mark every right answer (double-click on the tab). */
-  allAnswers: boolean;
-  /** Changes when every shown answer should be hidden again. */
-  hideAll: number;
-}) {
-  const [tasks, setTasks] = useState<Task[] | null>(null);
-  const [overview, setOverview] = useState<Map<number, TaskOverview>>(new Map());
-  const [library, setLibrary] = useState<QSet[]>([]);
-  const [details, setDetails] = useState<Map<number, Details>>(new Map());
-  const loaded = useRef(details);
-  loaded.current = details;
-  const [open, setOpen] = useState<Set<number>>(new Set());
-  // Questions whose right answer is shown, as "taskId:questionId".
-  const [shown, setShown] = useState<Set<string>>(new Set());
-  useEffect(() => setShown(new Set()), [hideAll]);
-  const [assign, setAssign] = useState<number | null>(null);
-  const [overlay, setOverlay] = useState<Overlay | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    try {
-      const [t, o] = await Promise.all([getGroupTasks([group.id]), getTaskOverviews(group.id)]);
-      setTasks(t);
-      setOverview(o);
-    } catch (e) {
-      setError(errText(e, "Could not load the lists."));
-      setTasks([]);
-    }
-  }, [group.id]);
-
-  const loadDetails = useCallback(async (taskId: number) => {
-    try {
-      const [answers, keys] = await Promise.all([getTaskAnswers(taskId), getTaskKeys(taskId)]);
-      setDetails((m) => new Map(m).set(taskId, { answers, keys }));
-    } catch (e) {
-      setError(errText(e, "Could not load the answers."));
-    }
-  }, []);
-
-  // A list or its questions changed: the list row and, if loaded, its details.
-  const changed = useCallback(
-    (taskId: number) => {
-      void reload();
-      if (loaded.current.has(taskId)) void loadDetails(taskId);
-    },
-    [reload, loadDetails]
-  );
-
-  useEffect(() => {
-    void reload();
-    getLibrary().then(setLibrary).catch(() => {});
-  }, [reload]);
-
-  // Saved in the editor tab ("Edit in new tab"): refresh that one list.
-  useEffect(() => {
-    const ch = new BroadcastChannel(LIST_CHANNEL);
-    ch.onmessage = (e: MessageEvent<{ taskId: number }>) => changed(e.data.taskId);
-    return () => ch.close();
-  }, [changed]);
-
-  const sets = useMemo(() => new Map(library.map((s) => [s.id, s])), [library]);
-  const searchable = useMemo(
-    () =>
-      library
-        .filter((s) => s.questionCount > 0)
-        .sort((a, b) => Number(b.mine) - Number(a.mine) || a.title.localeCompare(b.title)),
-    [library]
-  );
-
-  const toggle = (t: Task) => {
-    const opening = !open.has(t.id);
-    setOpen((s) => {
-      const n = new Set(s);
-      if (opening) n.add(t.id);
-      else n.delete(t.id);
-      return n;
-    });
-    if (opening && !details.has(t.id)) void loadDetails(t.id);
-    // collapsing a list hides its answers again
-    if (!opening) setShown((s) => new Set([...s].filter((k) => !k.startsWith(`${t.id}:`))));
-  };
-
-  const toggleAnswer = (key: string) =>
-    setShown((s) => {
-      const n = new Set(s);
-      if (n.has(key)) n.delete(key);
-      else n.add(key);
-      return n;
-    });
-
-  const show = (o: Overlay) => {
-    if (!details.has(o.task.id)) void loadDetails(o.task.id);
-    setOverlay(o);
-  };
-
-  async function remove(t: Task) {
-    if (!window.confirm(`Remove “${t.title}” from ${group.name}? All answers to it are deleted.`)) return;
-    try {
-      await deleteTask(t.id);
-      await reload();
-    } catch (e) {
-      setError(errText(e, "Could not remove the list."));
-    }
-  }
-
-  async function removeQuestion(t: Task, q: TaskQuestion) {
-    if (!window.confirm(`Remove question ${q.no} from “${t.title}”? Answers to it are deleted.`)) return;
-    try {
-      await removeTaskQuestion(t.id, q.no);
-      changed(t.id);
-    } catch (e) {
-      setError(errText(e, "Could not remove the question."));
-    }
-  }
-
-  return (
-    <>
-      <div className="cls-search">
-        <SearchPick
-          items={searchable}
-          label="Search existing lists …"
-          text={(s) => s.title}
-          extra={(s) => `${s.folder ?? ""} ${s.packTitle ?? ""}`}
-          sub={(s) =>
-            `${s.mine ? "my list" : `template${s.packTitle ? `, ${s.packTitle}` : ""}`} · ${s.questionCount} question${s.questionCount === 1 ? "" : "s"}`
-          }
-          keyOf={(s) => s.id}
-          empty="No list matches."
-          onAdd={(s) => setAssign(s.id)}
-        />
-      </div>
-      {error && <p className="form-error">{error}</p>}
-      {tasks === null && <p className="sec-empty">Loading…</p>}
-      {tasks?.length === 0 && <p className="cls-muted">No exercise lists yet. Search your library above and add one.</p>}
-      {tasks?.map((t) => (
-        <ListRow
-          key={t.id}
-          task={t}
-          origin={originOf(t, sets)}
-          overview={overview.get(t.id)}
-          open={open.has(t.id)}
-          details={details.get(t.id)}
-          onToggle={() => toggle(t)}
-          isShown={(q) => allAnswers || shown.has(`${t.id}:${q.id}`)}
-          onToggleAnswer={(q) => toggleAnswer(`${t.id}:${q.id}`)}
-          onEdit={() => window.open(`/class/task/${t.id}/edit?group=${t.groupId}`, "_blank")}
-          onRemove={() => remove(t)}
-          onProgress={() => show({ kind: "progress", task: t })}
-          onWho={(q) => show({ kind: "who", task: t, question: q })}
-          onRemoveQuestion={(q) => removeQuestion(t, q)}
-        />
-      ))}
-
-      {assign != null && (
-        <AssignDialog
-          ctx={ctx}
-          sets={library}
-          setId={assign}
-          groupId={group.id}
-          onClose={() => setAssign(null)}
-          onDone={() => {
-            setAssign(null);
-            void reload();
-          }}
-        />
-      )}
-      {overlay && (
-        <AnswersOverlay overlay={overlay} group={group} details={details.get(overlay.task.id)} onClose={() => setOverlay(null)} />
-      )}
-    </>
-  );
-}
-
-/** Where a handed-out list came from, in a few words. */
-function originOf(t: Task, sets: Map<number, QSet>): string {
-  const modified = t.modified ? "modified for this class" : "";
-  const s = t.setId != null ? sets.get(t.setId) : undefined;
-  const template = s?.clonedFrom != null ? sets.get(s.clonedFrom) : undefined;
-  const from = !s
-    ? t.setId == null
-      ? "library list deleted"
-      : ""
-    : s.packId
-      ? `from template ${s.title}`
-      : template
-        ? `from template ${template.title}`
-        : `from my list ${s.title}`;
-  return [from, modified].filter(Boolean).join(", ");
-}
-
-/** The key of a part as a teacher reads it. */
-function keyText(p: TaskPart, keys: Details["keys"]): string {
-  return keyLabel({ answerType: p.type, choices: p.choices }, keys.get(p.id)?.key ?? {});
-}
-
-/** Answers grouped per part id, in one pass. */
-function byPart(answers: TaskAnswer[]): Map<number, TaskAnswer[]> {
-  const m = new Map<number, TaskAnswer[]>();
-  for (const a of answers) m.set(a.partId, [...(m.get(a.partId) ?? []), a]);
-  return m;
-}
-
-// ---------------------------------------------------------------------------
-// One list: head row, and its questions when expanded
-// ---------------------------------------------------------------------------
-
-function ListRow(props: {
-  task: Task;
-  origin: string;
-  overview?: TaskOverview;
-  open: boolean;
-  details?: Details;
-  onToggle: () => void;
-  onEdit: () => void;
-  onRemove: () => void;
-  onProgress: () => void;
-  onWho: (q: TaskQuestion) => void;
-  onRemoveQuestion: (q: TaskQuestion) => void;
-  isShown: (q: TaskQuestion) => boolean;
-  onToggleAnswer: (q: TaskQuestion) => void;
-}) {
-  const { task: t, overview: o, open } = props;
-  const avg = o ? pct(o.earned, o.possible) : null;
-  const notYet = new Date(t.startsAt).getTime() > Date.now();
-  return (
-    <div className="cls-xlist">
-      <div className="cls-xlist-head">
-        <button className="cls-expand" aria-expanded={open} aria-label={open ? "Collapse" : "Expand"} onClick={props.onToggle}>
-          {open ? "△" : "▽"}
-        </button>
-        <button className="cls-xlist-title" onClick={props.onToggle}>
-          <strong>
-            {t.title}: {KIND_LABEL[t.kind]}
-          </strong>
-          <span className="cls-muted">
-            {[props.origin, notYet ? `starts ${new Date(t.startsAt).toLocaleDateString()}` : ""].filter(Boolean).join(" · ")}
-          </span>
-        </button>
-        <div className="cls-xlist-nums">
-          <span>total: {t.questions.length}</span>
-          <span>avg: {avg == null ? "–" : `${avg}%`}</span>
-        </div>
-        <Kebab
-          label={`Actions for ${t.title}`}
-          items={[
-            { label: "Edit in new tab", onClick: props.onEdit },
-            { label: "Remove", onClick: props.onRemove, danger: true },
-            { label: "View progress in details", onClick: props.onProgress },
-          ]}
-        />
-      </div>
-      {open &&
-        (props.details ? (
-          <ListQuestions
-            task={t}
-            details={props.details}
-            isShown={props.isShown}
-            onToggleAnswer={props.onToggleAnswer}
-            onWho={props.onWho}
-            onRemove={props.onRemoveQuestion}
-          />
         ) : (
-          <p className="cls-muted cls-pad">Loading…</p>
-        ))}
-    </div>
-  );
-}
-
-function ListQuestions({
-  task,
-  details,
-  isShown,
-  onToggleAnswer,
-  onWho,
-  onRemove,
-}: {
-  task: Task;
-  details: Details;
-  isShown: (q: TaskQuestion) => boolean;
-  onToggleAnswer: (q: TaskQuestion) => void;
-  onWho: (q: TaskQuestion) => void;
-  onRemove: (q: TaskQuestion) => void;
-}) {
-  const answers = useMemo(() => byPart(details.answers), [details.answers]);
-  return (
-    <div className="cls-qlist">
-      {task.questions.map((q) => (
-        <QuestionResults
-          key={q.id}
-          question={q}
-          answers={answers}
-          keys={details.keys}
-          shown={isShown(q)}
-          onToggle={() => onToggleAnswer(q)}
-          menu={
-            <Kebab
-              label={`Actions for question ${q.no}`}
-              items={[
-                { label: "Who answered what", onClick: () => onWho(q) },
-                { label: "Remove from this list", onClick: () => onRemove(q), danger: true },
-              ]}
-            />
-          }
-        />
-      ))}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Overlays with names: who answered what, progress per student
-// ---------------------------------------------------------------------------
-
-function AnswersOverlay({
-  overlay,
-  group,
-  details,
-  onClose,
-}: {
-  overlay: Overlay;
-  group: ClassGroup;
-  details?: Details;
-  onClose: () => void;
-}) {
-  const [students, setStudents] = useState<GroupPerson[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const t = overlay.task;
-  useEscape(onClose);
-
-  useEffect(() => {
-    getGroupPeople(group.id)
-      .then((p) => setStudents(p.filter((x) => x.role === "student")))
-      .catch((e) => setError(errText(e, "Could not load the class.")));
-  }, [group.id]);
-
-  const names = useMemo(() => new Map((students ?? []).map((s) => [s.userId, s.name])), [students]);
-  const name = (id: string) => names.get(id) ?? "Former member";
-
-  return (
-    <div className="tool-scrim" onClick={onClose}>
-      <div className="tool-modal cls-overlay" role="dialog" aria-label="Answers" onClick={(e) => e.stopPropagation()}>
-        <div className="cls-row">
-          <h2>{overlay.kind === "who" ? `${t.title}: question ${overlay.question.no}` : `${t.title}: progress`}</h2>
-          <button className="btn-ghost btn-sm" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <p className="cls-warn">{NAMES_WARNING}</p>
-        {error && <p className="form-error">{error}</p>}
-        {!students || !details ? (
-          <p className="cls-muted">Loading…</p>
-        ) : overlay.kind === "who" ? (
-          <WhoAnswered question={overlay.question} details={details} students={students} name={name} />
-        ) : (
-          <Progress task={t} answers={details.answers} students={students} name={name} />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function WhoAnswered({
-  question: q,
-  details,
-  students,
-  name,
-}: {
-  question: TaskQuestion;
-  details: Details;
-  students: GroupPerson[];
-  name: (id: string) => string;
-}) {
-  const answers = byPart(details.answers);
-  return (
-    <div className="cls-who">
-      <div className="cls-qtext">
-        <MathText text={q.text} />
-      </div>
-      {q.parts.map((p) => {
-        const mine = answers.get(p.id) ?? [];
-        const done = new Set(mine.map((a) => a.userId));
-        const missing = students.filter((s) => !done.has(s.userId));
-        let letter = 0;
-        return (
-          <div key={p.id} className="cls-who-part">
-            <strong>
-              {q.parts.length > 1 ? `${p.label}) ` : ""}
-              <MathText text={p.prompt} />
-            </strong>
-            <span className="cls-muted">
-              {" "}
-              answer: <MathText text={keyText(p, details.keys)} />
-            </span>
-            <table className="cls-table">
-              <tbody>
-                {groupAnswers(p.type, p.choices, mine).map((g, i) => (
-                  <tr key={i}>
-                    <td className={g.correct ? "cls-right" : ""}>
-                      {g.correct ? "✓" : `${LETTERS[letter++]}.`} <MathText text={g.text} />
-                    </td>
-                    <td className="cls-num">{g.share}%</td>
-                    <td>{g.userIds.map(name).sort().join(", ")}</td>
-                  </tr>
-                ))}
-                {missing.length > 0 && (
-                  <tr>
-                    <td className="cls-muted">not answered</td>
-                    <td />
-                    <td className="cls-muted">{missing.map((s) => s.name).join(", ")}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+          <div className="cls-hidden">
+            <p className="cls-muted">Hidden, because this tab shows who is behind.</p>
+            <button className="btn-ghost" onClick={() => setShown(true)}>
+              Show
+            </button>
+            <p className="cls-muted">Tip: double-click the tab to open it shown.</p>
           </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function Progress({
-  task,
-  answers,
-  students,
-  name,
-}: {
-  task: Task;
-  answers: TaskAnswer[];
-  students: GroupPerson[];
-  name: (id: string) => string;
-}) {
-  const parts = task.questions.flatMap((q) => q.parts.map((p) => ({ id: p.id, label: `${q.no}${q.parts.length > 1 ? p.label : ""}` })));
-  const byUser = new Map<string, Map<number, TaskAnswer>>();
-  for (const a of answers) byUser.set(a.userId, (byUser.get(a.userId) ?? new Map()).set(a.partId, a));
-  // Everyone in the class, plus anyone who answered and has left since.
-  const rows = [...new Set([...students.map((s) => s.userId), ...byUser.keys()])]
-    .map((id) => {
-      const m = byUser.get(id) ?? new Map<number, TaskAnswer>();
-      return { id, name: name(id), m, earned: [...m.values()].reduce((n, a) => n + a.earned, 0) };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
-  return (
-    <div className="cls-table-wrap">
-      <table className="cls-table cls-progress">
-        <thead>
-          <tr>
-            <th>Student</th>
-            {parts.map((p) => (
-              <th key={p.id}>{p.label}</th>
-            ))}
-            <th>Score</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.id}>
-              <td>{r.name}</td>
-              {parts.map((p) => {
-                const a = r.m.get(p.id);
-                return (
-                  <td key={p.id} className={a ? (a.correct ? "cls-right" : "cls-bad") : "cls-muted"}>
-                    {a ? (a.correct ? "✓" : "✗") : "·"}
-                  </td>
-                );
-              })}
-              <td className="cls-num">{r.m.size === 0 ? "–" : `${pct(r.earned, task.totalPoints) ?? 0}%`}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="cls-muted">✓ right, ✗ wrong, · not answered yet</p>
+        )}
+      </div>
     </div>
   );
 }

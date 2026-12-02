@@ -44,7 +44,7 @@ export default function FollowUp({ group }: { group: ClassGroup }) {
       const [people, tasks] = await Promise.all([getGroupPeople(group.id), getGroupTasks([group.id])]);
       const students = people.filter((p) => p.role === "student");
       const now = Date.now();
-      const started = tasks.filter((t) => new Date(t.startsAt).getTime() <= now);
+      const started = tasks.filter((t) => !t.archivedAt && new Date(t.startsAt).getTime() <= now);
       const recent = [...started].sort((a, b) => b.startsAt.localeCompare(a.startsAt)).slice(0, RECENT_LISTS);
       const openTasks = started.filter((t) => {
         const at = new Date(t.dueAt ?? t.startsAt).getTime();

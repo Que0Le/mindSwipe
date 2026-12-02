@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { PartKey, Question, TaskKind, TaskQuestion, QPart } from "../../types";
+import type { PartKey, Question, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
 import { PART_LABELS } from "../../answers";
 
 export const KIND_LABEL: Record<TaskKind, string> = {
@@ -23,6 +23,22 @@ export function whenLabel(dueAt: string): string {
   if (days === 1) return "due tomorrow";
   if (days < 7) return `due ${due.toLocaleDateString("en-GB", { weekday: "long" })}`;
   return `due ${due.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+}
+
+/** Past its due date: students can no longer answer (the database refuses
+ *  2 minutes after it). */
+export function isClosed(dueAt: string | null): boolean {
+  return dueAt != null && Date.parse(dueAt) <= Date.now();
+}
+
+/** "Mon 7 Dec, 08:00". */
+export function dayTimeLabel(iso: string): string {
+  return `${dayLabel(iso)}, ${new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+/** "Mon 7 Dec". */
+export function dayLabel(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
 
 /** "today", "yesterday", "3 days ago", "in 2 days", "12 Dec". */
@@ -56,6 +72,11 @@ export function asTaskQuestion(q: Question, no: number): TaskQuestion {
       choices: p.answerType === "number" ? [] : p.choices,
     })),
   };
+}
+
+/** A handed-out part's key, from the keys by part id. */
+export function partKeyText(p: TaskPart, keys: Map<number, { key: PartKey }>): string {
+  return keyLabel({ answerType: p.type, choices: p.choices }, keys.get(p.id)?.key ?? {});
 }
 
 /** The key as a teacher reads it: "7/8", or the correct choices' text. */

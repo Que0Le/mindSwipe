@@ -1,6 +1,6 @@
-// Group the answers to one part: equal answers together (0,5 = 1/2), from
-// most to least common. Never "right first": the order must not give the
-// answer away while the teacher keeps it hidden.
+// Group the answers to one part: equal answers together (0,5 = 1/2), in the
+// order they first came in. Never sorted by count or "right first": the order
+// must not give the answer away while the teacher keeps it hidden.
 import { parseNumber, type AnswerType, type Response } from "./answers.ts";
 
 export interface GivenAnswer {
@@ -12,7 +12,6 @@ export interface GivenAnswer {
 export interface AnswerGroup {
   text: string; // as most students wrote it, or the chosen choices' text
   count: number;
-  share: number; // 0..100, of everyone who answered this part
   correct: boolean;
   userIds: string[];
 }
@@ -44,23 +43,14 @@ export function groupAnswers(
     g.userIds.push(a.userId);
     groups.set(key, g);
   }
-  const total = answers.length;
-  return [...groups.values()]
-    .map((g) => ({
-      // the most common way of writing it
-      text: [...g.forms.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0],
-      count: g.userIds.length,
-      share: total ? Math.round((g.userIds.length / total) * 100) : 0,
-      correct: g.correct,
-      userIds: g.userIds,
-    }))
-    .sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
-}
-
-export interface ChoiceCount {
-  id: string;
-  count: number;
-  share: number; // 0..100 of everyone who answered; for several choices they add up to more
+  // a Map keeps the order of first appearance
+  return [...groups.values()].map((g) => ({
+    // the most common way of writing it
+    text: [...g.forms.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0],
+    count: g.userIds.length,
+    correct: g.correct,
+    userIds: g.userIds,
+  }));
 }
 
 /** How many students ticked each choice, in the order students see them, and
@@ -68,16 +58,23 @@ export interface ChoiceCount {
 export function countChoices(
   choices: { id: string }[],
   answers: GivenAnswer[]
-): { choices: ChoiceCount[]; allCorrect: number; allCorrectShare: number } {
-  const total = answers.length;
-  const share = (n: number) => (total ? Math.round((n / total) * 100) : 0);
-  const allCorrect = answers.filter((a) => a.correct).length;
+): { choices: { id: string; count: number }[]; allCorrect: number } {
   return {
-    choices: choices.map((c) => {
-      const count = answers.filter((a) => (a.response.choices ?? []).includes(c.id)).length;
-      return { id: c.id, count, share: share(count) };
-    }),
-    allCorrect,
-    allCorrectShare: share(allCorrect),
+    choices: choices.map((c) => ({
+      id: c.id,
+      count: answers.filter((a) => (a.response.choices ?? []).includes(c.id)).length,
+    })),
+    allCorrect: answers.filter((a) => a.correct).length,
   };
+}
+
+/** Answers grouped per part id, in one pass, keeping their order. */
+export function byPart<A extends { partId: number }>(answers: A[]): Map<number, A[]> {
+  const m = new Map<number, A[]>();
+  for (const a of answers) {
+    const list = m.get(a.partId);
+    if (list) list.push(a);
+    else m.set(a.partId, [a]);
+  }
+  return m;
 }
