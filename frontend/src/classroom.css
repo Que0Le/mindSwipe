@@ -563,19 +563,102 @@
 .cls-key-label {
   width: 3.2em;
 }
-.cls-solution {
+.cls-qedit.cls-focused {
+  border-color: var(--accent);
+}
+
+/* A text field that takes maths: grows with its text, warns under it. */
+.cls-mfield {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cls-mfield textarea {
   width: 100%;
-}
-.cls-live {
-  background: var(--bg);
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: var(--r-ctl);
-  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
 }
-.cls-live summary {
-  color: var(--muted);
+.fld > .cls-mfield {
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  color: inherit;
+}
+.cls-mfield textarea[aria-invalid] {
+  border-color: var(--due);
+}
+.cls-mfield-warn {
+  color: var(--due);
   font-size: 12px;
-  cursor: pointer;
-  margin-bottom: 6px;
+}
+
+/* Editor left, the question as students get it right. */
+.cls-page.cls-editor {
+  max-width: 1240px;
+}
+.cls-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 18px;
+  align-items: start;
+}
+.cls-split-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.cls-split-preview {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 90px);
+}
+.cls-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+.cls-preview-card {
+  overflow-y: auto;
+  padding: 18px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+}
+.cls-split > .cls-split-tabs {
+  display: none;
+}
+@media (max-width: 900px) {
+  .cls-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cls-split > .cls-split-tabs {
+    display: flex;
+  }
+  .cls-show-edit .cls-split-preview,
+  .cls-show-preview .cls-split-edit {
+    display: none;
+  }
+  .cls-split-preview {
+    position: static;
+    max-height: none;
+  }
 }
 .cls-sticky {
   position: sticky;

@@ -45,6 +45,10 @@ Switch persona with the menu at the top right.
      tab, answers hidden again. Switch it off at the desk.
    - *Library*: templates Math 7 / Math 8 and her copies; one copy offers the
      template's newer version. Pick questions into a new set, assign a set.
+     *New list*: the form on the left, the question being edited on the
+     right as students get it (*Before* / *After answering*). Every text
+     field takes maths: `$x$` or `\(x\)` in a line, `$$x$$` or `\[x\]` as a
+     block; Ctrl+M wraps the selection in `$…$`.
    - *Follow-up* opens hidden: *Show*, or double-click the tab; switching
      tabs hides it again.
    - *Follow-up* tab (private): who hasn't finished an open list, who is

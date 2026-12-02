@@ -32,12 +32,13 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         const s = sets.find((x) => x.id === setId);
         if (!s || !s.mine) return setError("Only your own lists can be edited. Copy a template to your library first.");
         setDraft({ id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", questions });
+        go({ page: "set", setId, groupId, title: s.title }, true); // the saved title in the URL
       })
       .catch((e) => alive && setError(errText(e, "Could not load the list.")));
     return () => {
       alive = false;
     };
-  }, [setId]);
+  }, [setId, groupId, go]);
 
   useUnsavedWarning(dirty);
 
@@ -70,7 +71,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
   }
 
   return (
-    <div className="cls-page">
+    <div className="cls-page cls-editor">
       <div className="cls-row">
         <h1 className="cls-h1">{draft.id ? "Edit exercise list" : "New exercise list"}</h1>
         <button className="btn-ghost btn-sm" onClick={() => setShowImport((v) => !v)}>

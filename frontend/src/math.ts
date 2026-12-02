@@ -28,3 +28,16 @@ export function richHtml(html: string): string {
   }
   return doc.body.innerHTML;
 }
+
+/** The first TeX error in a text's maths, as KaTeX words it, or null. */
+export function texError(raw: string): string | null {
+  for (const s of splitMath(raw)) {
+    if (!s.math) continue;
+    try {
+      katex.renderToString(s.tex, { displayMode: s.display, throwOnError: true, strict: false });
+    } catch (e) {
+      return e instanceof Error ? e.message.replace(/^KaTeX parse error: /, "").replace(/ at position \d+:[\s\S]*$/, "") : "TeX error";
+    }
+  }
+  return null;
+}

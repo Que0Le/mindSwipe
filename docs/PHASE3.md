@@ -160,6 +160,18 @@ device cannot be prevented by the app.
   it read-only ("closed Tue 1 Dec, 08:00"), with what they sent. The teacher
   reopens it with *Reopen: new due date …* in its ⋮ (or *Change due date …*
   while open). Lists without a due date stay open until archived.
+- Question editor (2026-12-02): split view, the form on the left and the
+  focused question on the right through the student's own view, before or
+  after answering (with the worked solution). Question text, part texts,
+  choices and solutions are plain text with maths: `$…$` / `\(…\)` inline
+  (never across a line break), `$$…$$` / `\[…\]` as a block (the line breaks
+  around it are dropped). A field warns when maths will stay text or has a
+  TeX error. Titles stay plain text.
+- URLs (2026-12-02): `/classes`, `/classes/12--7a` (with `/members`,
+  `/follow-up`), `/classes/12--7a/lists/45--fractions` for a class's copy,
+  `/lists` and `/lists/8--fractions` for the library. Only the number before
+  `--` is read; the title is for people and is corrected in place after a
+  rename. Old `/class/...` links still work.
 - In the app, "exercise list" replaces "set" and "task" (the code keeps the old
   names).
 - Not yet: drawings as images, the

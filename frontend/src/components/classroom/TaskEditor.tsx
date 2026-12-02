@@ -30,7 +30,8 @@ export default function TaskEditor({ ctx, taskId, groupId }: Props) {
     setDraft(r.draft);
     setLocked(r.answered);
     setClassId(r.task.groupId);
-  }, [taskId]);
+    ctx.go({ page: "task", taskId, groupId: r.task.groupId, title: r.draft.title }, true); // the saved title in the URL
+  }, [taskId, ctx.go]);
 
   useEffect(() => {
     load().catch((e) => setError(errText(e, "Could not load the list.")));
@@ -72,7 +73,7 @@ export default function TaskEditor({ ctx, taskId, groupId }: Props) {
   const className = ctx.groups.find((g) => g.id === classId)?.name ?? "the class";
 
   return (
-    <div className="cls-page">
+    <div className="cls-page cls-editor">
       <h1 className="cls-h1">Edit list for {className}</h1>
       <p className="cls-notice">
         {locked

@@ -1,7 +1,9 @@
-import type { AnswerType, QPart, Question, SetDraft } from "../../types";
+import { useState } from "react";
+import type { AnswerType, PartFeedback, PartResponse, QPart, Question, SetDraft } from "../../types";
 import { keyIsComplete, parseNumber, PART_LABELS } from "../../answers";
 import QuestionView from "./QuestionView";
-import { asTaskQuestion, keyLabel } from "./format";
+import MathField from "./MathField";
+import { asTaskQuestion } from "./format";
 
 const TYPE_LABEL: Record<AnswerType, string> = {
   number: "Number",
@@ -49,9 +51,15 @@ interface Props {
   locked?: boolean;
 }
 
-/** The questions of a list with their parts a, b, c, answers and a live
- *  preview. Used by the library editor and for a class's copy of a list. */
+/** The questions of a list with their parts a, b, c and answers on the left;
+ *  on the right the question being edited, exactly as a student gets it.
+ *  Every text field takes maths. Used by the library editor and for a class's
+ *  copy of a list. */
 export default function QuestionsForm({ questions, onChange, topic = "", locked = false }: Props) {
+  const [focused, setFocused] = useState(0);
+  const [answered, setAnswered] = useState(false);
+  const [narrowView, setNarrowView] = useState<"edit" | "preview">("edit");
+  const current = Math.max(0, Math.min(focused, questions.length - 1));
   const setQ = (qi: number, fn: (q: Question) => Question) => onChange((qs) => qs.map((q, i) => (i === qi ? fn(q) : q)));
   const setP = (qi: number, pi: number, fn: (p: QPart) => QPart) =>
     setQ(qi, (q) => ({ ...q, parts: q.parts.map((p, i) => (i === pi ? fn(p) : p)) }));
@@ -63,12 +71,25 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
       return next;
     });
 
+  const tab = (v: "edit" | "preview", label: string) => (
+    <button role="tab" aria-selected={narrowView === v} className={narrowView === v ? "on" : ""} onClick={() => setNarrowView(v)}>
+      {label}
+    </button>
+  );
+
   return (
-    <>
-      {questions.map((q, qi) => {
-        const tq = asTaskQuestion(q, qi + 1);
-        return (
-        <div className="cls-box cls-qedit" key={q.id ?? `n${qi}`}>
+    <div className={`cls-split cls-show-${narrowView}`}>
+      <div className="cls-tabs cls-split-tabs" role="tablist">
+        {tab("edit", "Edit")}
+        {tab("preview", "Preview")}
+      </div>
+      <div className="cls-split-edit">
+      {questions.map((q, qi) => (
+        <div
+          className={`cls-box cls-qedit ${qi === current ? "cls-focused" : ""}`}
+          key={q.id ?? `n${qi}`}
+          onFocusCapture={() => setFocused(qi)}
+        >
           <div className="cls-row">
             <strong>Question {qi + 1}</strong>
             {!locked && (
@@ -87,11 +108,11 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
           </div>
           <label className="fld">
             <span>Text, shared by all parts</span>
-            <textarea
+            <MathField
               rows={2}
               value={q.text}
               placeholder="A phone plan costs 5 € a month and 0.10 € a minute.   Maths: $3x + 4 = 19$"
-              onChange={(e) => setQ(qi, (x) => ({ ...x, text: e.target.value }))}
+              onChange={(v) => setQ(qi, (x) => ({ ...x, text: v }))}
             />
           </label>
 
@@ -102,12 +123,12 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
               <div className="cls-pedit" key={p.id ?? `n${pi}`}>
                 <div className="cls-pedit-row">
                   <span className="qv-label">{PART_LABELS[pi]})</span>
-                  <input
+                  <MathField
                     className="cls-grow"
                     value={p.prompt}
                     placeholder={q.parts.length === 1 ? "Part text (optional)" : "Cost of 30 minutes in €?"}
                     aria-label={`Part ${label}`}
-                    onChange={(e) => setP(qi, pi, (x) => ({ ...x, prompt: e.target.value }))}
+                    onChange={(v) => setP(qi, pi, (x) => ({ ...x, prompt: v }))}
                   />
                   <select
                     value={p.answerType}
@@ -195,14 +216,15 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
                               })
                             }
                           />
-                          <input
-                            className="choice-text"
+                          <MathField
+                            className="cls-grow"
                             value={c.text}
                             placeholder="Choice"
-                            onChange={(e) =>
+                            aria-label={`Choice ${label}`}
+                            onChange={(v) =>
                               setP(qi, pi, (x) => ({
                                 ...x,
-                                choices: x.choices.map((y) => (y.id === c.id ? { ...y, text: e.target.value } : y)),
+                                choices: x.choices.map((y) => (y.id === c.id ? { ...y, text: v } : y)),
                               }))
                             }
                           />
@@ -235,12 +257,11 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
                   </div>
                 )}
 
-                <input
-                  className="cls-solution"
+                <MathField
                   value={p.solution}
                   placeholder="Worked solution, shown after answering (optional)"
                   aria-label={`Solution ${label}`}
-                  onChange={(e) => setP(qi, pi, (x) => ({ ...x, solution: e.target.value }))}
+                  onChange={(v) => setP(qi, pi, (x) => ({ ...x, solution: v }))}
                 />
               </div>
             );
@@ -251,24 +272,76 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
             </button>
           )}
 
-          <details className="cls-live" open>
-            <summary>Preview</summary>
-            <QuestionView
-              question={tq}
-              responses={{}}
-              feedback={{}}
-              keys={Object.fromEntries(tq.parts.map((tp, j) => [tp.id, keyLabel(q.parts[j], q.parts[j].key) || "— missing"]))}
-            />
-          </details>
         </div>
-        );
-      })}
+      ))}
 
       {!locked && (
-        <button className="btn-ghost" onClick={() => onChange((qs) => [...qs, blankQuestion(topic)])}>
+        <button
+          className="btn-ghost"
+          onClick={() => {
+            onChange((qs) => [...qs, blankQuestion(topic)]);
+            setFocused(questions.length);
+          }}
+        >
           + Question
         </button>
       )}
-    </>
+      </div>
+
+      <aside className="cls-split-preview" aria-label="Preview">
+        <div className="cls-preview-head">
+          <span className="cls-muted">
+            {questions.length ? `Question ${current + 1} of ${questions.length}, as students see it` : "Preview"}
+          </span>
+          <span className="cls-chips">
+            <button className={`seg-chip ${!answered ? "on" : ""}`} onClick={() => setAnswered(false)}>
+              Before answering
+            </button>
+            <button className={`seg-chip ${answered ? "on" : ""}`} onClick={() => setAnswered(true)}>
+              After answering
+            </button>
+          </span>
+        </div>
+        <div className="cls-preview-card">
+          {questions[current] ? (
+            <Preview question={questions[current]} no={current + 1} answered={answered} />
+          ) : (
+            <p className="cls-muted">Add a question to see it here.</p>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/** One question through the student's own view. Before answering the fields
+ *  work, to try them out (nothing is sent). "After answering" shows it
+ *  answered right: the key filled in and the worked solution under it. */
+function Preview({ question, no, answered }: { question: Question; no: number; answered: boolean }) {
+  const [tried, setTried] = useState<{ no: number; responses: Record<number, PartResponse> }>({ no, responses: {} });
+  const responses = tried.no === no ? tried.responses : {};
+  const tq = asTaskQuestion(question, no);
+  const feedback: Record<number, PartFeedback> = {};
+  if (answered)
+    tq.parts.forEach((tp, i) => {
+      const p = question.parts[i];
+      const number = p.answerType === "number";
+      feedback[tp.id] = {
+        partId: tp.id,
+        response: number ? { value: p.key.value ?? "" } : { choices: p.key.correct ?? [] },
+        correct: true,
+        earned: p.points,
+        points: p.points,
+        key: number ? (p.key.value ?? null) : (p.key.correct ?? []),
+        solution: p.solution || null,
+      };
+    });
+  return (
+    <QuestionView
+      question={tq}
+      responses={responses}
+      feedback={feedback}
+      onChange={(pid, r) => setTried({ no, responses: { ...responses, [pid]: r } })}
+    />
   );
 }

@@ -26,6 +26,7 @@ import Feed from "./components/Feed";
 import Detail from "./components/Detail";
 import Classroom from "./components/classroom/Classroom";
 import TaskPlayer from "./components/classroom/TaskPlayer";
+import { isClassPath } from "./components/classroom/routes";
 import ClassLogin from "./components/ClassLogin";
 
 type View = "dashboard" | "swipe" | "teach" | "author" | "class" | "task";
@@ -61,7 +62,7 @@ function pathView(): View {
   if (p.startsWith("/teach")) return "teach";
   if (p.startsWith("/author")) return "author"; // incl. /author/<tab>
   if (p.startsWith("/swipe")) return "swipe";
-  if (p.startsWith("/class")) return "class"; // incl. /class/library, /class/group/<id>
+  if (isClassPath(p)) return "class"; // /classes/..., /lists/...
   if (/^\/task\/\d+/.test(p)) return "task";
   return "dashboard";
 }
@@ -233,7 +234,7 @@ export default function App() {
 
   const openClass = useCallback(() => {
     setView("class");
-    window.history.pushState({ ms: "class" }, "", "/class");
+    window.history.pushState({ ms: "class" }, "", "/classes");
   }, []);
 
   const openTask = useCallback((id: number) => {

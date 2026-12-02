@@ -18,6 +18,7 @@ import AnswersOverlay, { type Details, type Overlay } from "./AnswersOverlay";
 import Kebab, { type KebabItem } from "./Kebab";
 import QuestionResults from "./QuestionResults";
 import SearchPick from "./SearchPick";
+import { pathOf } from "./routes";
 import { DAY, dayLabel, errText, KIND_LABEL, LIST_CHANNEL, pct, relDay, whenLabel } from "./format";
 
 /** The Exercise lists tab: no names, safe to project. Lists by section, each
@@ -207,7 +208,7 @@ export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCt
           { label: "Delete for good …", onClick: () => remove(t), danger: true },
         ]
       : [
-          { label: "Edit in new tab", onClick: () => window.open(`/class/task/${t.id}/edit?group=${t.groupId}`, "_blank") },
+          { label: "Edit in new tab", onClick: () => window.open(pathOf({ page: "task", taskId: t.id, groupId: t.groupId, title: t.title }, ctx.nameOf), "_blank") },
           progress,
           ...(t.dueAt
             ? [{ label: Date.parse(t.dueAt) <= Date.now() ? "Reopen: new due date …" : "Change due date …", onClick: () => setDueOf(t) }]

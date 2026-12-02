@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClassGroup, Identity } from "../../types";
 import { getMyGroups } from "../../api";
 import ClassHome from "./ClassHome";
@@ -6,60 +6,9 @@ import Library from "./Library";
 import SetEditor from "./SetEditor";
 import GroupPage from "./GroupPage";
 import TaskEditor from "./TaskEditor";
+import { isClassPath, pathOf, routeFromPath, upOf, type GroupTab, type Route } from "./routes";
 
-/** The tabs of a class page; Members and Follow-up show names. */
-export type GroupTab = "lists" | "members" | "followup";
-const TAB_PATH: Record<GroupTab, string> = { lists: "", members: "/students", followup: "/follow-up" };
-
-// Each screen is a real URL under /class, so Back and reload work.
-export type Route =
-  | { page: "home" }
-  | { page: "library"; groupId: number | null }
-  | { page: "set"; setId: number | null; groupId: number | null }
-  | { page: "group"; groupId: number; tab?: GroupTab }
-  | { page: "task"; taskId: number; groupId: number | null };
-
-export function routeFromPath(path = window.location.pathname, search = window.location.search): Route {
-  const group = Number(new URLSearchParams(search).get("group")) || null;
-  let m = /^\/class\/task\/(\d+)\/edit/.exec(path);
-  if (m) return { page: "task", taskId: Number(m[1]), groupId: group };
-  m = /^\/class\/group\/(\d+)(\/students|\/follow-up)?/.exec(path);
-  if (m) return { page: "group", groupId: Number(m[1]), tab: m[2] === "/students" ? "members" : m[2] ? "followup" : "lists" };
-  m = /^\/class\/set\/(new|\d+)/.exec(path);
-  if (m) return { page: "set", setId: m[1] === "new" ? null : Number(m[1]), groupId: group };
-  if (path.startsWith("/class/library")) return { page: "library", groupId: group };
-  return { page: "home" };
-}
-
-export function pathOf(r: Route): string {
-  const q = (g: number | null) => (g ? `?group=${g}` : "");
-  switch (r.page) {
-    case "library":
-      return `/class/library${q(r.groupId)}`;
-    case "set":
-      return `/class/set/${r.setId ?? "new"}${q(r.groupId)}`;
-    case "group":
-      return `/class/group/${r.groupId}${TAB_PATH[r.tab ?? "lists"]}`;
-    case "task":
-      return `/class/task/${r.taskId}/edit${q(r.groupId)}`;
-    default:
-      return "/class";
-  }
-}
-
-/** One level up in the classroom: null means out of the classroom. */
-export function upOf(r: Route): Route | null {
-  switch (r.page) {
-    case "home":
-      return null;
-    case "set":
-      return { page: "library", groupId: r.groupId };
-    case "task":
-      return r.groupId ? { page: "group", groupId: r.groupId } : { page: "home" };
-    default: // library, a class page and its tabs
-      return { page: "home" };
-  }
-}
+export type { GroupTab, Route };
 
 export interface ClassCtx {
   identity: Identity;
@@ -67,6 +16,8 @@ export interface ClassCtx {
   groups: ClassGroup[];
   reloadGroups: () => Promise<void>;
   go: (r: Route, replace?: boolean) => void;
+  /** A class's name, for links built outside `go`. */
+  nameOf: (id: number) => string | undefined;
 }
 
 interface Props {
@@ -75,7 +26,7 @@ interface Props {
 }
 
 export default function Classroom({ identity, onClose }: Props) {
-  const [route, setRoute] = useState<Route>(() => routeFromPath());
+  const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname, window.location.search));
   const [groups, setGroups] = useState<ClassGroup[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -94,19 +45,31 @@ export default function Classroom({ identity, onClose }: Props) {
 
   useEffect(() => {
     const onPop = () => {
-      if (window.location.pathname.startsWith("/class")) setRoute(routeFromPath());
+      if (isClassPath(window.location.pathname)) setRoute(routeFromPath(window.location.pathname, window.location.search));
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  // class names for the links; a ref so `go` stays stable
+  const groupsRef = useRef<ClassGroup[]>([]);
+  groupsRef.current = groups ?? [];
+  const nameOf = useCallback((id: number) => groupsRef.current.find((g) => g.id === id)?.name, []);
+
   const go = useCallback((r: Route, replace = false) => {
-    const url = pathOf(r);
+    const url = pathOf(r, nameOf);
     if (replace) window.history.replaceState({ ms: "class" }, "", url);
     else window.history.pushState({ ms: "class" }, "", url);
     setRoute(r);
-    document.querySelector(".cls-body")?.scrollTo(0, 0);
-  }, []);
+    if (!replace) document.querySelector(".cls-body")?.scrollTo(0, 0);
+  }, [nameOf]);
+
+  // An old, renamed or bare link shows the current one, without a new history entry.
+  useEffect(() => {
+    if (groups === null) return;
+    const url = pathOf(route, nameOf);
+    if (url !== window.location.pathname + window.location.search) window.history.replaceState({ ms: "class" }, "", url);
+  }, [route, groups, nameOf]);
 
   const tenantId = identity.tenantId;
   if (tenantId == null) {
@@ -122,7 +85,7 @@ export default function Classroom({ identity, onClose }: Props) {
     );
   }
 
-  const ctx: ClassCtx = { identity, tenantId, groups: groups ?? [], reloadGroups, go };
+  const ctx: ClassCtx = { identity, tenantId, groups: groups ?? [], reloadGroups, go, nameOf };
   const current = route.page === "group" ? groups?.find((g) => g.id === route.groupId) ?? null : null;
 
   return (
