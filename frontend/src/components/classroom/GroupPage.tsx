@@ -5,7 +5,10 @@ import ExerciseLists from "./ExerciseLists";
 import GroupStudents from "./GroupStudents";
 import FollowUp from "./FollowUp";
 import { usePresenting } from "./usePresenting";
-import { NAMES_WARNING } from "./format";
+import { dayLabel, errText, NAMES_WARNING } from "./format";
+import { restoreGroup } from "../../api";
+import Kebab from "./Kebab";
+import { ArchiveDialog, NewYearDialog, RenameDialog } from "./GroupDialogs";
 
 interface Props {
   ctx: ClassCtx;
@@ -24,6 +27,8 @@ export default function GroupPage({ ctx, group, tab }: Props) {
   const { go } = ctx;
   const [presenting, setPresenting] = usePresenting();
   const [shown, setShown] = useState(false);
+  const [dialog, setDialog] = useState<"rename" | "year" | "archive" | null>(null);
+  const [error, setError] = useState<string | null>(null);
   // A change of tab (click, Back, Forward) hides Follow-up again before the
   // new tab renders, so names never flash up.
   const [lastTab, setLastTab] = useState(tab);
@@ -36,6 +41,15 @@ export default function GroupPage({ ctx, group, tab }: Props) {
   useEffect(() => {
     if (presenting && tab === "followup") go({ page: "group", groupId: group.id, tab: "lists" }, true);
   }, [presenting, tab, go, group.id]);
+
+  async function restore() {
+    try {
+      await restoreGroup(group.id);
+      await ctx.reloadGroups();
+    } catch (e) {
+      setError(errText(e, "Could not restore the group."));
+    }
+  }
 
   const tabButton = (t: GroupTab, label: string) => (
     <button
@@ -57,7 +71,16 @@ export default function GroupPage({ ctx, group, tab }: Props) {
           {GROUP_KIND[group.kind] ? `${GROUP_KIND[group.kind]} ` : ""}
           {group.name}
         </h1>
+        {group.period && <span className="cls-muted">{group.period}</span>}
         {group.subject && <span className="cls-muted">{group.subject}</span>}
+        {group.previous && (
+          <span className="cls-muted">
+            continues{" "}
+            <button className="cls-link" onClick={() => go({ page: "group", groupId: group.previous!.id })}>
+              {group.previous.label}
+            </button>
+          </span>
+        )}
         <span className="cls-grow" />
         <button
           className={`cls-present ${presenting ? "on" : ""}`}
@@ -69,7 +92,39 @@ export default function GroupPage({ ctx, group, tab }: Props) {
           <span className="cls-knob" />
           Presenting
         </button>
+        {!presenting && (
+          <Kebab
+            label="Class menu"
+            items={[
+              { label: "Name and period …", onClick: () => setDialog("rename") },
+              ...(group.archivedAt
+                ? [{ label: "Restore", onClick: restore }]
+                : [
+                    { label: "New school year …", onClick: () => setDialog("year") },
+                    { label: "Archive …", onClick: () => setDialog("archive") },
+                  ]),
+            ]}
+          />
+        )}
       </div>
+      {group.archivedAt && (
+        <p className="cls-notice">
+          Archived {dayLabel(group.archivedAt)}: no new answers.
+          {group.next && (
+            <>
+              {" "}
+              Continues as{" "}
+              <button className="cls-link" onClick={() => go({ page: "group", groupId: group.next!.id })}>
+                {group.next.label} →
+              </button>
+            </>
+          )}
+        </p>
+      )}
+      {error && <p className="form-error">{error}</p>}
+      {dialog === "rename" && <RenameDialog ctx={ctx} group={group} onClose={() => setDialog(null)} />}
+      {dialog === "year" && <NewYearDialog ctx={ctx} group={group} onClose={() => setDialog(null)} />}
+      {dialog === "archive" && <ArchiveDialog ctx={ctx} group={group} onClose={() => setDialog(null)} />}
       <div className="cls-tabs" role="tablist">
         {tabButton("lists", "Exercise lists")}
         {tabButton("members", "Members")}

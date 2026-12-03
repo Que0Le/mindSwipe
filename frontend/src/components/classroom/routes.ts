@@ -1,6 +1,6 @@
 // The classroom's URLs. A page is named by its id; the title after "--" is
 // only there for people reading the link, so a rename never breaks one:
-//   /classes                          my classes
+//   /classes, /classes?period=2026-27  my classes, of one period
 //   /classes/12--7a                   a class (tabs: /members, /follow-up)
 //   /classes/12--7a/lists/45--bruche  that class's copy of a list
 //   /lists, /lists/new, /lists/8--bruche   the library and its editor
@@ -12,7 +12,7 @@ export type GroupTab = "lists" | "members" | "followup";
 const TAB_PATH: Record<GroupTab, string> = { lists: "", members: "/members", followup: "/follow-up" };
 
 export type Route =
-  | { page: "home" }
+  | { page: "home"; period?: string }
   | { page: "library"; groupId: number | null }
   | { page: "set"; setId: number | null; groupId: number | null; title?: string }
   | { page: "group"; groupId: number; tab?: GroupTab }
@@ -58,7 +58,8 @@ export function routeFromPath(path: string, search = ""): Route {
   m = SET.exec(path) ?? /^\/class\/set\/(?:new|(\d+))/.exec(path);
   if (m) return { page: "set", setId: m[1] ? Number(m[1]) : null, groupId: group };
   if (/^\/lists\/?$/.test(path) || path.startsWith("/class/library")) return { page: "library", groupId: group };
-  return { page: "home" };
+  const period = new URLSearchParams(search).get("period");
+  return period ? { page: "home", period } : { page: "home" };
 }
 
 /** The URL of a route. `groupName` gives a class's name for the link. */
@@ -76,7 +77,7 @@ export function pathOf(r: Route, groupName: (id: number) => string | undefined =
         ? `/classes/0/lists/${named(r.taskId, r.title)}` // the editor puts in the class once loaded
         : `/classes/${named(r.groupId, groupName(r.groupId))}/lists/${named(r.taskId, r.title)}`;
     default:
-      return "/classes";
+      return r.period ? `/classes?period=${slug(r.period)}` : "/classes";
   }
 }
 

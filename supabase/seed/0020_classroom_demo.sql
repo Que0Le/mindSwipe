@@ -139,7 +139,7 @@ begin
     perform pg_temp.q(s, 2, 'Two numbers add up to 40. One is 3 times the other.', 'Linear equations',
         jsonb_build_array(pg_temp.num('Smaller number?', '10'), pg_temp.num('Larger number?', '30')));
     perform pg_temp.q(s, 3, 'Which equation has the solution $x = 2$?', 'Linear equations',
-        jsonb_build_array(jsonb_build_object('prompt', '', 'type', 'single', 'points', 1,
+        jsonb_build_array(jsonb_build_object('prompt', '', 'type', 'choice', 'points', 1,
             'choices', '[{"id":"c1","text":"$3x - 1 = 5$"},{"id":"c2","text":"$2x + 2 = 4$"},{"id":"c3","text":"$x - 2 = 2$"}]'::jsonb,
             'key', '{"correct":["c1"]}'::jsonb, 'solution', '$3 \cdot 2 - 1 = 5$')));
 
@@ -149,13 +149,13 @@ begin
         jsonb_build_array(pg_temp.num('Result as a fraction', '7/8', 1, '$\frac34 = \frac68$'),
                           pg_temp.num('Result as a decimal', '0.875')));
     perform pg_temp.q(fractions, 2, 'Which is larger?', 'Fractions',
-        jsonb_build_array(jsonb_build_object('prompt', '', 'type', 'single', 'points', 1,
+        jsonb_build_array(jsonb_build_object('prompt', '', 'type', 'choice', 'points', 1,
             'choices', '[{"id":"c1","text":"$\\frac23$"},{"id":"c2","text":"$\\frac35$"}]'::jsonb,
             'key', '{"correct":["c1"]}'::jsonb, 'solution', '$\frac23 = \frac{10}{15}$ and $\frac35 = \frac{9}{15}$')));
     perform pg_temp.q(fractions, 3, 'Calculate $\frac23 \cdot \frac{9}{10}$.', 'Fractions',
         jsonb_build_array(pg_temp.num('Result, fully reduced', '3/5', 1, '$\frac{18}{30} = \frac35$')));
     perform pg_temp.q(fractions, 4, 'Which of these are equal to $\frac12$?', 'Fractions',
-        jsonb_build_array(jsonb_build_object('prompt', 'Choose all that apply', 'type', 'multiple', 'points', 2,
+        jsonb_build_array(jsonb_build_object('prompt', 'Choose all that apply', 'type', 'choice', 'points', 2,
             'choices', '[{"id":"c1","text":"$\\frac24$"},{"id":"c2","text":"$0{,}5$"},{"id":"c3","text":"$\\frac35$"},{"id":"c4","text":"$\\frac{5}{10}$"}]'::jsonb,
             'key', '{"correct":["c1","c2","c4"]}'::jsonb)));
 

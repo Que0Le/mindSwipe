@@ -21,13 +21,28 @@ test("equal numbers are one answer, in the order they first came in", () => {
 
 test("choices: the same set of choices in any order is one answer", () => {
   const choices = [{ id: "c1", text: "x" }, { id: "c2", text: "y" }, { id: "c3", text: "z" }];
-  const g = groupAnswers("multiple", choices, [
+  const g = groupAnswers("choice", choices, [
     { userId: "c", response: { choices: ["c3"] }, correct: true },
     { userId: "a", response: { choices: ["c2", "c1"] }, correct: false },
     { userId: "b", response: { choices: ["c1", "c2"] }, correct: false },
   ]);
   assert.deepEqual(g.map((x) => [x.text, x.count]), [["z", 1], ["x + y", 2]]);
-  assert.deepEqual(groupAnswers("single", choices, []), []);
+  assert.deepEqual(groupAnswers("choice", choices, []), []);
+});
+
+test("text: the same words are one answer, unless case decided right and wrong", () => {
+  const g = groupAnswers("text", [], [
+    { userId: "a", response: { value: "Pythagoras" }, correct: true },
+    { userId: "b", response: { value: " pythagoras" }, correct: true },
+    { userId: "c", response: { value: "Pytagoras" }, correct: false },
+    { userId: "d", response: { value: "Pythagoras " }, correct: true },
+  ]);
+  assert.deepEqual(g.map((x) => [x.text, x.count, x.correct]), [["Pythagoras", 3, true], ["Pytagoras", 1, false]]);
+  const cs = groupAnswers("text", [], [
+    { userId: "a", response: { value: "Ja" }, correct: true },
+    { userId: "b", response: { value: "ja" }, correct: false },
+  ]);
+  assert.deepEqual(cs.map((x) => [x.text, x.correct]), [["Ja", true], ["ja", false]]);
 });
 
 test("choices: counted per choice in the students' order, plus all correct", () => {

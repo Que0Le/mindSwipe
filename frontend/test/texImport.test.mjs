@@ -42,9 +42,9 @@ some stray words
   assert.equal(r.title, "Fractions");
   assert.equal(r.questions.length, 3);
   const [a, b, c] = r.questions;
-  assert.equal(a.parts[0].answerType, "single");
+  assert.equal(a.parts[0].answerType, "choice");
   assert.deepEqual(a.parts[0].key.correct, ["c2"]);
-  assert.equal(b.parts[0].answerType, "multiple");
+  assert.equal(b.parts[0].answerType, "choice");
   assert.equal(b.parts[0].points, 2);
   assert.deepEqual(b.parts[0].key.correct, ["c1", "c3"]);
   assert.equal(c.parts[0].solution, "$3x = 15$");
@@ -56,6 +56,14 @@ some stray words
     "14: Text outside \\aufgabe{…} or \\teil{…} was skipped.",
     "15: \\foo is not an import command and was skipped.",
   ]);
+});
+
+test("our format: an answer that is not a number is checked as text", () => {
+  const r = importTex("\\aufgabe{Is 7 a prime?}\n\\teil{} \\loesung{ ja }");
+  const p = r.questions[0].parts[0];
+  assert.equal(p.answerType, "text");
+  assert.deepEqual(p.key, { accepted: ["ja"] });
+  assert.deepEqual(warnings(r), ['2: 1a: "ja" is not a number, so it is checked as text. Check it in the form.']);
 });
 
 test("our format: an unclosed brace stops with an error, earlier questions stay", () => {
@@ -99,7 +107,7 @@ test("the exam class", () => {
   assert.equal(a.text, "A rectangle has a perimeter of 26 cm.");
   assert.deepEqual(a.parts.map((p) => [p.prompt, p.points, p.key.value]), [["Width in cm?", 2, "5"], ["Area?", 1, "40"]]);
   assert.equal(b.parts.length, 1);
-  assert.equal(b.parts[0].answerType, "single");
+  assert.equal(b.parts[0].answerType, "choice");
   assert.deepEqual(b.parts[0].choices.map((x) => x.text), ["$\\frac35$", "$\\frac23$"]);
   assert.deepEqual(b.parts[0].key.correct, ["c2"]);
   assert.equal(c.parts[0].points, 3);
@@ -127,4 +135,13 @@ test("the example worksheet imports cleanly", () => {
   assert.equal(r.format, "mindswipe");
   assert.ok(r.questions.length >= 3);
   assert.deepEqual(r.issues, []);
+});
+
+test("the example in Edit tips and Import LaTeX imports cleanly", async () => {
+  const { EXAMPLE_TEX } = await import("../src/components/classroom/exampleTex.ts");
+  const r = importTex(EXAMPLE_TEX);
+  assert.equal(r.title, "Linear equations");
+  assert.deepEqual(r.questions.map((q) => q.parts.map((p) => p.answerType).join(",")), ["number,number", "number,number", "choice", "text"]);
+  assert.deepEqual(r.questions[2].parts[0].key.correct, ["c1", "c3"]);
+  assert.deepEqual(warnings(r), ['16: 4a: "ja" is not a number, so it is checked as text. Check it in the form.']);
 });

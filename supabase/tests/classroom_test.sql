@@ -36,12 +36,26 @@ begin
     assert not public.part_correct('number', '{"value":"1/3"}', '{"value":"0.33"}');
     assert public.part_correct('number', '{"value":"1/3","tolerance":"0.01"}', '{"value":"0,33"}');
     assert not public.part_correct('number', '{"value":"8"}', '{"value":""}');
-    assert public.part_correct('single', '{"correct":["c2"]}', '{"choices":["c2"]}');
-    assert not public.part_correct('multiple', '{"correct":["c1","c3"]}', '{"choices":["c1"]}');
-    assert public.part_correct('multiple', '{"correct":["c1","c3"]}', '{"choices":["c3","c1"]}');
-    assert not public.part_correct('single', '{"correct":["c2"]}', '{"choices":[]}');
+    assert public.part_correct('choice', '{"correct":["c2"]}', '{"choices":["c2"]}');
+    assert not public.part_correct('choice', '{"correct":["c1","c3"]}', '{"choices":["c1"]}');
+    assert public.part_correct('choice', '{"correct":["c1","c3"]}', '{"choices":["c3","c1"]}');
+    assert not public.part_correct('choice', '{"correct":["c2"]}', '{"choices":[]}');
+    assert public.part_correct('single', '{"correct":["c2"]}', '{"choices":["c2"]}'), 'old name';
     assert not public.key_is_complete('number', '{"value":""}');
-    assert public.key_is_complete('single', '{"correct":["c1"]}');
+    assert public.key_is_complete('choice', '{"correct":["c1"]}');
+
+    -- text: exact, but not about invisible spaces, umlaut encoding or case
+    assert public.part_correct('text', '{"accepted":["Pythagoras","Satz des Pythagoras"]}', '{"value":"  satz des   PYTHAGORAS "}');
+    assert public.part_correct('text', '{"accepted":["Ja"]}', '{"value":"ja"}');
+    assert not public.part_correct('text', '{"accepted":["Ja"],"match_case":true}', '{"value":"ja"}');
+    assert public.part_correct('text', '{"accepted":["Ja"],"match_case":true}', '{"value":"Ja"}');
+    assert public.part_correct('text', '{"accepted":["Lösung"]}', jsonb_build_object('value', normalize('lösung', nfd)));
+    assert not public.part_correct('text', '{"accepted":["Pythagoras"]}', '{"value":"Pytagoras"}');
+    assert not public.part_correct('text', '{"accepted":["5"]}', '{"value":"5,0"}'), 'text is not a number';
+    assert not public.part_correct('text', '{"accepted":[""]}', '{"value":" "}');
+    assert public.key_is_complete('text', '{"accepted":["ja"]}');
+    assert not public.key_is_complete('text', '{"accepted":[" "]}');
+    assert not public.key_is_complete('text', '{"accepted":[]}');
 end $$;
 
 -- ---------------------------------------------------------------------------
@@ -67,7 +81,7 @@ with p as (
     select q.id, v.pos, v.prompt, v.kind, v.choices::jsonb, v.key::jsonb, v.sol, v.pts
     from q, (values
         (1, 'As a fraction', 'number', '[]', '{"value":"7/8"}', 'Common denominator 8.', 1),
-        (2, 'Which is larger?', 'single', '[{"id":"c1","text":"2/3"},{"id":"c2","text":"3/5"}]',
+        (2, 'Which is larger?', 'choice', '[{"id":"c1","text":"2/3"},{"id":"c2","text":"3/5"}]',
             '{"correct":["c1"]}', null, 2)
     ) as v(pos, prompt, kind, choices, key, sol, pts)
     returning question_id
@@ -128,6 +142,7 @@ begin
     -- save_set: create, then update one part and drop another
     own := public.save_set(jsonb_build_object(
         'tenant_id', tenant, 'title', 'My set', 'folder', 'Linear equations',
+        'tags', '[" Klasse  7 ", "klasse 7", "", "Wiederholung"]'::jsonb,
         'questions', jsonb_build_array(
             jsonb_build_object('text', 'A phone plan costs 5 € a month and 0.10 € a minute.',
                                'topic', 'Linear equations',
@@ -140,6 +155,11 @@ begin
                 jsonb_build_object('prompt', 'x = ?', 'answer_type', 'number', 'key', '{"value":""}'::jsonb))))));
     assert (select count(*) from public.question_set_item where set_id = own) = 2;
     insert into ids values ('own', own::text);
+    -- tags: trimmed, the same tag once (case aside), empty ones dropped
+    assert (select tags from public.question_set where id = own) = array['Klasse 7', 'Wiederholung'],
+        (select tags::text from public.question_set where id = own);
+    assert cardinality(public.clean_tags((select jsonb_agg('t' || i) from generate_series(1, 30) i))) = 20;
+    assert public.clean_tags(null) = '{}';
 
     -- a part without a key blocks assigning
     g := public.create_group(tenant, 'Test 8a', 'class', 'Maths');
@@ -168,6 +188,19 @@ begin
     basket := public.set_from_questions(tenant, 'Picked',
         array[(select v::bigint from ids where k = 'template_q')]);
     assert (select count(*) from public.question_set_item where set_id = basket) = 1;
+    -- and into a list I already have: at the end, as a copy (0025)
+    assert public.add_to_set(basket, array[(select v::bigint from ids where k = 'template_q')]) = 1;
+    assert (select count(*) from public.question_set_item where set_id = basket) = 2, 'not added';
+    assert (select max(position) from public.question_set_item where set_id = basket) = 2, 'not at the end';
+    assert (select question_id from public.question_set_item where set_id = basket and position = 2)
+           <> (select v::bigint from ids where k = 'template_q'), 'the template question itself was added';
+    begin
+        perform public.add_to_set((select v::bigint from ids where k = 'template'),
+                                  array[(select v::bigint from ids where k = 'template_q')]);
+        assert false, 'added to a template';
+    exception when others then
+        assert sqlerrm like '%not your list%', sqlerrm;
+    end;
 
     -- students: a new login, and one in another group
     creds := public.add_student(g, 'Amélie Test');
@@ -358,7 +391,7 @@ begin
         assert sqlerrm like '%students have answered%', sqlerrm;
     end;
     begin
-        perform public.edit_task(t, jsonb_set(payload, '{questions,0,parts,0,answer_type}', '"single"'));
+        perform public.edit_task(t, jsonb_set(payload, '{questions,0,parts,0,answer_type}', '"choice"'));
         assert false, 'changed an answered part''s type';
     exception when others then
         null;  -- refused (by the lock or the type check)
@@ -367,12 +400,23 @@ begin
     -- not answered yet: anything goes, new parts get new ids
     perform public.edit_task(later, '{"title":"Rebuilt","questions":[
         {"text":"Q1","parts":[{"prompt":"","answer_type":"number","key":{"value":"3"},"points":2},
-                              {"prompt":"pick","answer_type":"single","choices":[{"id":"c1","text":"x"},{"id":"c2","text":"y"}],
-                               "key":{"correct":["c2"]},"points":1}]}]}');
-    assert (select total_points from public.task where id = later) = 3;
-    assert (select string_agg(label, ',' order by label) from public.task_key where task_id = later) = '1a,1b';
+                              {"prompt":"pick","answer_type":"choice","choices":[{"id":"c1","text":"x"},{"id":"c2","text":"y"}],
+                               "key":{"correct":["c2"]},"points":1},
+                              {"prompt":"name it","answer_type":"text","choices":[{"id":"c1","text":"x"}],
+                               "key":{"accepted":["Pythagoras"]},"points":1}]}]}');
+    assert (select total_points from public.task where id = later) = 4;
+    assert (select string_agg(label, ',' order by label) from public.task_key where task_id = later) = '1a,1b,1c';
     assert (select count(distinct (p ->> 'id')) from public.task,
-            jsonb_array_elements(content #> '{questions,0,parts}') p where id = later) = 2;
+            jsonb_array_elements(content #> '{questions,0,parts}') p where id = later) = 3;
+    assert (select content #> '{questions,0,parts,2,choices}' from public.task where id = later) = '[]'::jsonb,
+        'a text part shows no choices';
+    begin
+        perform public.edit_task(later, '{"questions":[{"text":"Q","parts":[
+            {"answer_type":"text","key":{"accepted":[" "]},"points":1}]}]}');
+        assert false, 'a text part without an answer';
+    exception when others then
+        assert sqlerrm like '%no answer yet%', sqlerrm;
+    end;
 
     -- remove a question: its keys and answers go, the rest is renumbered
     perform public.remove_task_question(t, 1);
@@ -530,6 +574,106 @@ set starts_at = (select v::timestamptz from ids where k = 'starts'),
     due_at = (select v::timestamptz from ids where k = 'due')
 where id = (select v::bigint from ids where k = 'task');
 
+-- New school year (0024): a new group continues the old one, with the chosen
+-- students and copies of the chosen lists, not handed out.
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+do $$
+declare
+    g bigint := (select v::bigint from ids where k = 'group');
+    t bigint := (select v::bigint from ids where k = 'task');
+    s uuid := (select v::uuid from ids where k = 'student');
+    n bigint;
+    c public.task;
+begin
+    perform public.rename_group(g, '7a', '2026/27');
+    assert (select period from public.learning_group where id = g) = '2026/27';
+    begin
+        perform public.new_school_year(g, '  ', null, '{}', '{}', true);
+        assert false, 'a new year without a name';
+    exception when others then
+        assert sqlerrm like '%needs a name%', sqlerrm;
+    end;
+
+    n := public.new_school_year(g, '8a', '2027/28', array[s], array[t], true);
+    insert into ids values ('next', n::text);
+    assert (select previous_id from public.learning_group where id = n) = g, 'not linked to last year';
+    assert (select period from public.learning_group where id = n) = '2027/28';
+    assert (select archived_at from public.learning_group where id = g) is not null, 'old group not archived';
+    assert public.teaches_group(n), 'the teacher did not come along';
+    assert (select count(*) from public.group_member where group_id = n and role = 'student') = 1, 'students';
+    select * into c from public.task where group_id = n;
+    assert c.starts_at is null and c.due_at is null, 'the copy is handed out';
+    assert c.content = (select content from public.task where id = t), 'the copy differs';
+    assert (select count(*) from public.task_key where task_id = c.id)
+         = (select count(*) from public.task_key where task_id = t), 'keys not copied';
+    assert (select count(*) from public.task_answer where task_id = c.id) = 0, 'answers copied';
+    insert into ids values ('copy', c.id::text);
+    -- readable: the old list is closed, not archived (it started at now(), the
+    -- transaction's time, so its due date is one second later)
+    assert (select archived_at is null and due_at <= now() + interval '1 second' from public.task where id = t),
+           'old list not closed';
+    begin
+        perform public.new_school_year(g, '9a', null, '{}', '{}', true);
+        assert false, 'a second new year from an archived group';
+    exception when others then
+        assert sqlerrm like '%archived%', sqlerrm;
+    end;
+end $$;
+
+reset role;
+select set_config('request.jwt.claims',
+    json_build_object('sub', (select v from ids where k = 'student'), 'role', 'authenticated')::text,
+    true) \g /dev/null
+set local role authenticated;
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+    c bigint := (select v::bigint from ids where k = 'copy');
+begin
+    assert (select count(*) from public.task where id = c) = 0, 'student sees a list not handed out';
+    assert (select count(*) from public.task where id = t) = 1, 'student lost last year''s list';
+    begin
+        perform public.submit_answers(c, '[]');
+        assert false, 'answered a list not handed out';
+    exception when others then
+        assert sqlerrm like '%task not found%', sqlerrm;
+    end;
+    begin
+        perform public.submit_answers(t, '[]');
+        assert false, 'answered in an archived group';
+    exception when others then
+        assert sqlerrm like '%closed%', sqlerrm;
+    end;
+end $$;
+
+-- Hand out the copy; then the student sees it. Restore the old group.
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+update public.task set starts_at = now() - interval '1 minute', due_at = now() + interval '1 day'
+where id = (select v::bigint from ids where k = 'copy');
+do $$
+begin
+    perform public.restore_group((select v::bigint from ids where k = 'group'));
+    assert (select archived_at from public.learning_group where id = (select v::bigint from ids where k = 'group')) is null;
+end $$;
+
+reset role;
+select set_config('request.jwt.claims',
+    json_build_object('sub', (select v from ids where k = 'student'), 'role', 'authenticated')::text,
+    true) \g /dev/null
+set local role authenticated;
+do $$
+begin
+    assert (select count(*) from public.task where id = (select v::bigint from ids where k = 'copy')) = 1,
+           'student does not see the handed-out copy';
+    perform public.submit_answers((select v::bigint from ids where k = 'copy'), '[]');
+end $$;
+
 -- Another teacher (other school) sees none of it.
 reset role;
 select set_config('request.jwt.claims',
@@ -565,6 +709,18 @@ begin
     end;
     assert (select count(*) from public.group_people((select v::bigint from ids where k = 'group'))) = 0,
            'other teacher reads the roster';
+    begin
+        perform public.new_school_year((select v::bigint from ids where k = 'next'), 'x', null, '{}', '{}', true);
+        assert false, 'moved another school''s group on';
+    exception when others then
+        assert sqlerrm like '%not your group%', sqlerrm;
+    end;
+    begin
+        perform public.archive_group((select v::bigint from ids where k = 'next'), false);
+        assert false, 'archived another school''s group';
+    exception when others then
+        assert sqlerrm like '%not your group%', sqlerrm;
+    end;
 end $$;
 
 \echo classroom_test: OK

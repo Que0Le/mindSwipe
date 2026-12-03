@@ -38,8 +38,17 @@ features.
 
 - Each part has its own answer field and points. Students calculate on paper;
   getting the parts right is the evidence.
-- Answer types at first: number, fraction or decimal (`0,5` = `1/2`), single and
-  multiple choice. Free algebra (`2(x+1)`) later.
+- Answer types (2026-12-03, `0026_answer_types.sql`):
+  - *Number*: the same value, however it is written (`0,5` = `1/2`); optional
+    tolerance.
+  - *Text*: one of the accepted answers (one per line), exact apart from outer
+    and doubled spaces, umlaut encoding and case (*Case matters* to count it).
+    Up to 200 characters. The teacher states the format in the question.
+  - *Choice*: exactly the correct choices. Students always get checkboxes, so
+    how many are right shows only if the question says so. (Was "single" and
+    "multiple".)
+  Free algebra (`2(x+1)`) later. Later too: "accept this answer" on the
+  follow-up, for spellings the teacher did not foresee.
 - The result is what counts; no automatic credit for working steps. The teacher
   can override a score or fix a key and regrade.
 - Maths is written as `$...$`, `$$...$$`, `\$` and rendered with KaTeX
@@ -172,6 +181,23 @@ device cannot be prevented by the app.
   `/lists` and `/lists/8--fractions` for the library. Only the number before
   `--` is read; the title is for people and is corrected in place after a
   rename. Old `/class/...` links still work.
+- New school year (2026-12-02, `0024_school_year.sql`): each year of a class
+  is its own group. A group has an optional period, a free label ("2026/27",
+  "WS 26", "Spring"), set with *Name and period …* in the class ⋮. *New school
+  year …* there creates the next group (new id, linked both ways: "continues
+  7A · 2026/27", "Continues as 8A · 2027/28 →") with the teachers, the ticked
+  students and copies of the ticked lists. Copies keep the class's edits but
+  have no dates or answers: they wait under *Not handed out* (students don't
+  see them) until *Hand out …*. The old group is archived: under *Past* on the
+  home screen, no new answers, its lists closed but still readable for
+  students (or archived, if unticked). *Archive …* / *Restore* do the same
+  without a new year. No automatic naming: the teacher types the new name.
+  Home filters by period: `/classes?period=2026-27`.
+- List head (2026-12-03, `0027_set_tags.sql`): the title on its own line;
+  folder, tags (chips; Enter or comma adds one, at most 20) and *Import
+  LaTeX* / *Edit tips* below; the note under them, any length, resizable.
+  Tags show in *Exercise lists*. *Edit tips* and the import box copy an
+  example worksheet (`exampleTex.ts`); copying also works over plain http.
 - In the app, "exercise list" replaces "set" and "task" (the code keeps the old
   names).
 - Not yet: drawings as images, the

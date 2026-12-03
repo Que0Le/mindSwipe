@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { PartKey, Question, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
+import type { PartKey, Question, Task, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
 import { PART_LABELS } from "../../answers";
 
 export const KIND_LABEL: Record<TaskKind, string> = {
@@ -27,6 +27,17 @@ export function whenLabel(dueAt: string): string {
 
 /** Past its due date: students can no longer answer (the database refuses
  *  2 minutes after it). */
+/** A list students have been given (a copied one may not be yet). */
+export type HandedOut = Task & { startsAt: string };
+export const isHandedOut = (t: Task): t is HandedOut => t.startsAt != null;
+
+/** A copy of the set with `v` added, or removed if it was there. */
+export function toggled<T>(s: Set<T>, v: T): Set<T> {
+  const n = new Set(s);
+  if (!n.delete(v)) n.add(v);
+  return n;
+}
+
 export function isClosed(dueAt: string | null): boolean {
   return dueAt != null && Date.parse(dueAt) <= Date.now();
 }
@@ -69,7 +80,7 @@ export function asTaskQuestion(q: Question, no: number): TaskQuestion {
       prompt: p.prompt,
       type: p.answerType,
       points: p.points,
-      choices: p.answerType === "number" ? [] : p.choices,
+      choices: p.answerType === "choice" ? p.choices : [],
     })),
   };
 }
@@ -79,10 +90,28 @@ export function partKeyText(p: TaskPart, keys: Map<number, { key: PartKey }>): s
   return keyLabel({ answerType: p.type, choices: p.choices }, keys.get(p.id)?.key ?? {});
 }
 
-/** The key as a teacher reads it: "7/8", or the correct choices' text. */
+/** The key as a teacher reads it: "7/8", "ja / yes", or the correct choices' text. */
 export function keyLabel(p: Pick<QPart, "answerType" | "choices">, key: PartKey): string {
   if (p.answerType === "number") return key.value ?? "";
+  if (p.answerType === "text") return (key.accepted ?? []).filter((a) => a.trim()).join(" / ");
   return (key.correct ?? []).map((id) => p.choices.find((c) => c.id === id)?.text ?? id).join(", ");
+}
+
+/** Put text on the clipboard. Over plain http (the app opened by its
+ *  network address, as on a phone) browsers have no clipboard API, so this
+ *  falls back to copying from a hidden text field. */
+export async function copyText(text: string): Promise<void> {
+  if (window.isSecureContext && navigator.clipboard) return navigator.clipboard.writeText(text);
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand("copy");
+  ta.remove();
+  if (!ok) throw new Error("Copying is blocked here; select the text and press Ctrl+C.");
 }
 
 /** Local datetime-input value ("2026-12-03T08:00") <-> ISO. */

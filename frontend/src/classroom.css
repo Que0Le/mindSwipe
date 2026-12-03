@@ -142,26 +142,6 @@
   gap: 6px;
   flex-wrap: wrap;
 }
-.cls-tag {
-  font-size: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-ctl);
-  padding: 1px 8px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.cls-tag.good {
-  color: var(--good);
-  border-color: var(--good);
-}
-.cls-tag.bad {
-  color: var(--bad);
-  border-color: var(--bad);
-}
-.cls-tag.warn {
-  color: #e5b567;
-  border-color: #e5b567;
-}
 .cls-notice {
   background: var(--accent-soft);
   border-radius: var(--r-box);
@@ -272,16 +252,19 @@
 }
 .cls-pick {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 14px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
-.cls-pick.on {
-  background: var(--accent-soft);
+.cls-q.cls-picked {
   border-color: var(--accent);
-  color: var(--text);
 }
 .cls-q .qv-text {
-  padding-right: 90px;
+  padding-right: 32px;
 }
 .cls-tray {
   position: absolute;
@@ -317,6 +300,113 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.cls-dialog.cls-dialog-wide {
+  max-width: 680px;
+  width: 100%;
+}
+/* New school year: students and lists side by side, each scrolling */
+.cls-year-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .cls-year-cols {
+    grid-template-columns: 1fr;
+  }
+}
+.cls-checklist {
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  padding: 6px 10px 10px;
+  margin: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  min-width: 0;
+}
+.cls-checklist legend {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 4px;
+}
+.cls-check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cls-check input {
+  accent-color: var(--accent);
+}
+.cls-period {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+}
+.cls-past {
+  margin-top: 22px;
+}
+.cls-past > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.cls-past > summary::before {
+  content: "▸ ";
+}
+.cls-past[open] > summary::before {
+  content: "▾ ";
+}
+.cls-past .cls-card {
+  opacity: 0.8;
+}
+/* Exercise lists: which classes have a list */
+.cls-used {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
+.cls-used-in {
+  margin-top: 2px;
+}
+/* Hand out: the classes to send to */
+.cls-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cls-to-chip {
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 5px 10px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.cls-to-chip.on {
+  border-color: var(--accent);
+}
+/* a link inside running text: last / next year, the classes a list went to */
+.cls-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.cls-link:hover {
+  text-decoration: underline;
 }
 .cls-dialog input[type="datetime-local"] {
   background: var(--surface-2);
@@ -384,6 +474,11 @@
   color: var(--text);
   font-size: 17px;
   font-family: inherit;
+}
+/* a word or a phrase needs more room than a number */
+.qv-input-text {
+  width: 100%;
+  max-width: 420px;
 }
 .qv-input:focus {
   outline: none;
@@ -538,7 +633,8 @@
   flex-wrap: wrap;
 }
 .cls-pedit input,
-.cls-pedit select {
+.cls-pedit select,
+.cls-pedit textarea {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--r-ctl);
@@ -556,6 +652,105 @@
 }
 .cls-key {
   width: 150px;
+}
+.cls-choice-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+.cls-choice-foot .cls-warn {
+  margin-right: auto;
+}
+/* Edit tips: what to type, and how it looks */
+.cls-tips-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cls-tips-list code,
+.cls-tip-tex {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+.cls-tips-h {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+.cls-tips-h + .cls-muted {
+  margin: 0;
+}
+.cls-tips {
+  display: flex;
+  flex-direction: column;
+}
+.cls-tip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 8px 4px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.cls-tip:hover {
+  background: var(--surface-2);
+}
+.cls-tip-what {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cls-tip-tex {
+  word-break: break-word;
+}
+.cls-tip-block .cls-tip-tex {
+  white-space: pre;
+  font-size: 12px;
+}
+.cls-tip-block .cls-tip-out .katex-display {
+  margin: 0;
+}
+.cls-tip-copied {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0;
+}
+.cls-tip:hover .cls-tip-copied,
+.cls-tip-copied.on {
+  opacity: 1;
+}
+.cls-tip-copied.on {
+  color: var(--good);
+}
+.cls-tip.cls-tip-sample {
+  grid-template-columns: 1fr;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 10px 12px;
+}
+@media (max-width: 560px) {
+  .cls-tip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cls-tip-what {
+    grid-column: 1 / -1;
+  }
+}
+textarea.cls-key {
+  resize: vertical;
+  line-height: 1.4;
 }
 .cls-key.bad {
   border-color: var(--bad) !important;
@@ -602,11 +797,153 @@
   font-size: 12px;
 }
 
+/* Editor head: the title on one line, folder and note on a slim second. */
+.cls-edhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+/* the title: a full-width field of its own, always visible as one */
+.cls-title-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 8px 12px;
+}
+.cls-title-input::placeholder {
+  color: var(--muted);
+  font-weight: 600;
+}
+.cls-title-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.cls-edmeta {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 12px;
+}
+.cls-edmeta {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cls-edtools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.cls-edmeta input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 9px;
+}
+.cls-edmeta .cls-edfolder {
+  flex: 0 1 220px;
+}
+/* the note: any length, drag the corner for more room */
+.cls-ednote {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 52px;
+  resize: vertical;
+  margin: -4px 0 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 6px 9px;
+}
+.cls-ednote:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+/* tags: chips, then a field for the next one */
+.cls-tags {
+  flex: 1 1 260px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 2px 4px;
+}
+.cls-tags:focus-within {
+  border-color: var(--accent);
+}
+.cls-edmeta .cls-tags input {
+  flex: 1 1 100px;
+  border: 0;
+  padding: 3px 5px;
+}
+.cls-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 1px 4px 1px 9px;
+  white-space: nowrap;
+}
+.cls-tag-chip button {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 4px;
+}
+.cls-tag-chip button:hover {
+  color: var(--text);
+}
+.cls-set-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.cls-set-tags .cls-tag-chip {
+  padding: 0 8px;
+  font-size: 11px;
+}
+.cls-edmeta input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.cls-edmeta-text {
+  flex: 1 1 300px;
+  font-size: 13px;
+}
+
 /* Editor left, the question as students get it right. */
 .cls-page.cls-editor {
   max-width: 1240px;
 }
-.cls-split {
+.cls-qsplit {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 420px;
   gap: 18px;
@@ -641,14 +978,14 @@
   border: 1px solid var(--border);
   border-radius: var(--r-box);
 }
-.cls-split > .cls-split-tabs {
+.cls-qsplit > .cls-split-tabs {
   display: none;
 }
 @media (max-width: 900px) {
-  .cls-split {
+  .cls-qsplit {
     grid-template-columns: minmax(0, 1fr);
   }
-  .cls-split > .cls-split-tabs {
+  .cls-qsplit > .cls-split-tabs {
     display: flex;
   }
   .cls-show-edit .cls-split-preview,
@@ -956,6 +1293,7 @@
   border: 1px solid var(--border);
   border-radius: 3px;
   color: var(--muted);
+  white-space: nowrap;
 }
 .cls-tag.cls-k-homework {
   color: #6aa6f8;

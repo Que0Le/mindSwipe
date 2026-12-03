@@ -16,6 +16,7 @@ test("titles become URL-safe", () => {
 
 test("each page has a URL with id--title", () => {
   assert.equal(pathOf({ page: "home" }), "/classes");
+  assert.equal(pathOf({ page: "home", period: "2026/27" }), "/classes?period=2026-27");
   assert.equal(pathOf({ page: "group", groupId: 12 }, nameOf), "/classes/12--7a-mathe-2026-27");
   assert.equal(pathOf({ page: "group", groupId: 12, tab: "members" }, nameOf), "/classes/12--7a-mathe-2026-27/members");
   assert.equal(pathOf({ page: "group", groupId: 12, tab: "followup" }, nameOf), "/classes/12--7a-mathe-2026-27/follow-up");
@@ -40,6 +41,7 @@ test("only the id is read; the title may be stale or missing", () => {
   assert.deepEqual(routeFromPath("/lists/new"), { page: "set", setId: null, groupId: null });
   assert.deepEqual(routeFromPath("/lists"), { page: "library", groupId: null });
   assert.deepEqual(routeFromPath("/classes"), { page: "home" });
+  assert.deepEqual(routeFromPath("/classes", "?period=2026-27"), { page: "home", period: "2026-27" });
   assert.deepEqual(routeFromPath("/classes/7a"), { page: "home" }); // a name alone is not an address
 });
 

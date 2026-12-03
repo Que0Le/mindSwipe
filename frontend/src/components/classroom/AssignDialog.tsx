@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import type { QSet, TaskKind } from "../../types";
-import { createTask, getLibrary, getListUse } from "../../api";
+import { createTask, getLibrary, getListUse, groupLabel } from "../../api";
 import type { ClassCtx } from "./Classroom";
-import { KIND_LABEL, toLocalInput } from "./format";
+import Dialog from "./Dialog";
+import { KIND_LABEL, toggled, toLocalInput } from "./format";
 
 interface Props {
   ctx: ClassCtx;
   sets?: QSet[];
   setId?: number | null;
+  /** Hand out to this class only (from its page); no choice of classes. */
   groupId: number | null;
+  /** Classes ticked at first, when there is a choice. */
+  initial?: number[];
   onClose: () => void;
-  onDone: (groupId: number) => void;
+  /** The classes it went to. */
+  onDone: (groupIds: number[]) => void;
 }
 
 const KIND_NOTE: Record<TaskKind, string> = {
@@ -26,12 +31,16 @@ function tomorrowAt(hour: number): Date {
   return d;
 }
 
-/** Assign → what (recently used lists first) → type → now or later. */
-export default function AssignDialog({ ctx, sets: given, setId, groupId, onClose, onDone }: Props) {
+/** Hand out → what (recently used lists first) → to which classes (one or
+ *  several) → type → now or later. Each class gets its own copy. */
+export default function AssignDialog({ ctx, sets: given, setId, groupId, initial, onClose, onDone }: Props) {
   const { groups } = ctx;
   const [sets, setSets] = useState<QSet[]>(given ?? []);
   const [recent, setRecent] = useState<Map<number, string>>(new Map());
-  const [group, setGroup] = useState<number | null>(groupId ?? groups[0]?.id ?? null);
+  const [use, setUse] = useState<{ groupId: number; setId: number | null }[]>([]);
+  const [to, setTo] = useState<Set<number>>(
+    new Set(groupId != null ? [groupId] : initial ?? (groups.length === 1 ? [groups[0].id] : []))
+  );
   const [pick, setPick] = useState<number | null>(setId ?? null);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<TaskKind>("homework");
@@ -52,6 +61,7 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, onClose
         const m = new Map<number, string>();
         for (const t of tasks) if (t.setId && (!m.has(t.setId) || m.get(t.setId)! < t.createdAt)) m.set(t.setId, t.createdAt);
         setRecent(m);
+        setUse(tasks);
       })
       .catch(() => {});
   }, [groups]);
@@ -75,10 +85,11 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, onClose
   }, [pick, ordered]);
 
   const chosen = sets.find((s) => s.id === pick) ?? null;
-  const g = groups.find((x) => x.id === group) ?? null;
+  const targets = groups.filter((g) => to.has(g.id));
+  const has = (gid: number) => use.some((u) => u.groupId === gid && u.setId === pick);
 
   async function send() {
-    if (!chosen || !g) return;
+    if (!chosen || targets.length === 0) return;
     setBusy(true);
     setError(null);
     try {
@@ -86,15 +97,16 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, onClose
       const due = kind === "homework" ? new Date(dueAt) : null;
       if (kind === "homework" && (!due || isNaN(due.getTime()))) throw new Error("Homework needs a due date.");
       if (due && due.getTime() <= (starts ?? new Date()).getTime()) throw new Error("The due date must be after the start.");
-      await createTask({
-        setId: chosen.id,
-        groupId: g.id,
-        kind,
-        title: title.trim() || chosen.title,
-        startsAt: starts ? starts.toISOString() : null,
-        dueAt: kind === "homework" && due ? due.toISOString() : null,
-      });
-      onDone(g.id);
+      for (const g of targets)
+        await createTask({
+          setId: chosen.id,
+          groupId: g.id,
+          kind,
+          title: title.trim() || chosen.title,
+          startsAt: starts ? starts.toISOString() : null,
+          dueAt: kind === "homework" && due ? due.toISOString() : null,
+        });
+      onDone(targets.map((g) => g.id));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not assign.");
       setBusy(false);
@@ -102,85 +114,89 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, onClose
   }
 
   return (
-    <div className="tool-scrim" onClick={onClose}>
-      <div className="tool-modal cls-dialog" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Assign">
-        <h2>Assign{g ? ` to ${g.name}` : ""}</h2>
+    <Dialog title={`Hand out${groupId != null && targets.length === 1 ? ` to ${groupLabel(targets[0])}` : ""}`} onClose={onClose}>
 
-        {groupId == null && groups.length > 1 && (
-          <label className="fld">
-            <span>Group</span>
-            <select value={group ?? ""} onChange={(e) => setGroup(Number(e.target.value))}>
-              {groups.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        <label className="fld">
-          <span>What</span>
-          <select value={pick ?? ""} onChange={(e) => setPick(Number(e.target.value))}>
-            {ordered.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-                {s.packId ? ` (template, ${s.packTitle})` : ""}
-                {recent.has(s.id) ? " · used recently" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="fld">
-          <span>Title for students</span>
-          <input value={title} placeholder={chosen?.title ?? ""} onChange={(e) => setTitle(e.target.value)} />
-        </label>
-
+      <label className="fld">
+        <span>What</span>
+        <select value={pick ?? ""} onChange={(e) => setPick(Number(e.target.value))}>
+          {ordered.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.title}
+              {s.packId ? ` (template, ${s.packTitle})` : ""}
+              {recent.has(s.id) ? " · used recently" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      {groupId == null && (
         <div className="fld">
-          <span>Type</span>
-          <div className="cls-chips">
-            {(Object.keys(KIND_LABEL) as TaskKind[]).map((k) => (
-              <button key={k} className={`seg-chip ${kind === k ? "on" : ""}`} onClick={() => setKind(k)}>
-                {KIND_LABEL[k]}
-              </button>
+          <span>To</span>
+          {groups.length === 0 && <p className="cls-muted">No classes yet.</p>}
+          <div className="cls-to">
+            {groups.map((g) => (
+              <label key={g.id} className={`cls-check cls-to-chip ${to.has(g.id) ? "on" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={to.has(g.id)}
+                  onChange={() => setTo((s) => toggled(s, g.id))}
+                />
+                {groupLabel(g)}
+                {has(g.id) && <small className="cls-muted">has it</small>}
+              </label>
             ))}
           </div>
-          <p className="cls-muted">{KIND_NOTE[kind]}</p>
         </div>
+      )}
 
-        <div className="fld">
-          <span>When</span>
-          <div className="cls-chips">
-            <button className={`seg-chip ${!later ? "on" : ""}`} onClick={() => setLater(false)}>
-              Now
+      <label className="fld">
+        <span>Title for students</span>
+        <input value={title} placeholder={chosen?.title ?? ""} onChange={(e) => setTitle(e.target.value)} />
+      </label>
+
+      <div className="fld">
+        <span>Type</span>
+        <div className="cls-chips">
+          {(Object.keys(KIND_LABEL) as TaskKind[]).map((k) => (
+            <button key={k} className={`seg-chip ${kind === k ? "on" : ""}`} onClick={() => setKind(k)}>
+              {KIND_LABEL[k]}
             </button>
-            <button className={`seg-chip ${later ? "on" : ""}`} onClick={() => setLater(true)}>
-              Later
-            </button>
-          </div>
-          {later && (
-            <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} aria-label="Starts at" />
-          )}
-          {later && <p className="cls-muted">Students see it from then on.</p>}
+          ))}
         </div>
-
-        {kind === "homework" && (
-          <label className="fld">
-            <span>Due</span>
-            <input type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
-          </label>
-        )}
-
-        {error && <p className="form-error">{error}</p>}
-        <div className="author-actions">
-          <button className="btn-primary" disabled={busy || !chosen || !g} onClick={send}>
-            {busy ? "Assigning…" : "Assign"}
-          </button>
-          <button className="btn-ghost" onClick={onClose}>
-            Cancel
-          </button>
-        </div>
+        <p className="cls-muted">{KIND_NOTE[kind]}</p>
       </div>
-    </div>
+
+      <div className="fld">
+        <span>When</span>
+        <div className="cls-chips">
+          <button className={`seg-chip ${!later ? "on" : ""}`} onClick={() => setLater(false)}>
+            Now
+          </button>
+          <button className={`seg-chip ${later ? "on" : ""}`} onClick={() => setLater(true)}>
+            Later
+          </button>
+        </div>
+        {later && (
+          <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} aria-label="Starts at" />
+        )}
+        {later && <p className="cls-muted">Students see it from then on.</p>}
+      </div>
+
+      {kind === "homework" && (
+        <label className="fld">
+          <span>Due</span>
+          <input type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+        </label>
+      )}
+
+      {error && <p className="form-error">{error}</p>}
+      <div className="author-actions">
+        <button className="btn-primary" disabled={busy || !chosen || targets.length === 0} onClick={send}>
+          {busy ? "Handing out…" : targets.length > 1 ? `Hand out to ${targets.length} classes` : "Hand out"}
+        </button>
+        <button className="btn-ghost" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </Dialog>
   );
 }

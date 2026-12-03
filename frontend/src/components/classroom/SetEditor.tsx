@@ -4,8 +4,11 @@ import { getLibrary, getSetQuestions, saveSet } from "../../api";
 import { importTex, type ImportResult } from "../../texImport";
 import type { ClassCtx } from "./Classroom";
 import AssignDialog from "./AssignDialog";
+import EditTips from "./EditTips";
+import TagsInput from "./TagsInput";
+import { EXAMPLE_TEX } from "./exampleTex";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
-import { errText, useUnsavedWarning } from "./format";
+import { copyText, errText, useUnsavedWarning } from "./format";
 
 interface Props {
   ctx: ClassCtx;
@@ -16,12 +19,12 @@ interface Props {
 /** The library editor: a list's questions with parts, live preview, LaTeX import. */
 export default function SetEditor({ ctx, setId, groupId }: Props) {
   const { go, tenantId } = ctx;
-  const [draft, setDraft] = useState<SetDraft | null>(setId == null ? { title: "", folder: "", description: "", questions: [] } : null);
+  const [draft, setDraft] = useState<SetDraft | null>(setId == null ? { title: "", folder: "", description: "", tags: [], questions: [] } : null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [assignId, setAssignId] = useState<number | null>(null);
-  const [showImport, setShowImport] = useState(setId == null);
+  const [showImport, setShowImport] = useState(false);
 
   useEffect(() => {
     if (setId == null) return;
@@ -31,7 +34,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         if (!alive) return;
         const s = sets.find((x) => x.id === setId);
         if (!s || !s.mine) return setError("Only your own lists can be edited. Copy a template to your library first.");
-        setDraft({ id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", questions });
+        setDraft({ id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", tags: s.tags, questions });
         go({ page: "set", setId, groupId, title: s.title }, true); // the saved title in the URL
       })
       .catch((e) => alive && setError(errText(e, "Could not load the list.")));
@@ -72,12 +75,40 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
 
   return (
     <div className="cls-page cls-editor">
-      <div className="cls-row">
-        <h1 className="cls-h1">{draft.id ? "Edit exercise list" : "New exercise list"}</h1>
-        <button className="btn-ghost btn-sm" onClick={() => setShowImport((v) => !v)}>
-          {showImport ? "Hide import" : "Import LaTeX"}
-        </button>
+      <div className="cls-edhead">
+        <input
+          className="cls-title-input"
+          value={draft.title}
+          placeholder={draft.id ? "Title" : "New exercise list: title"}
+          aria-label="Title"
+          autoFocus={draft.id == null}
+          onChange={(e) => update((d) => ({ ...d, title: e.target.value }))}
+        />
       </div>
+      <div className="cls-edmeta">
+        <input
+          className="cls-edfolder"
+          value={draft.folder}
+          placeholder="Folder (topic)"
+          aria-label="Folder (topic)"
+          onChange={(e) => update((d) => ({ ...d, folder: e.target.value }))}
+        />
+        <TagsInput tags={draft.tags} onChange={(tags) => update((d) => ({ ...d, tags }))} />
+        <span className="cls-edtools">
+          <button className="btn-ghost btn-sm" onClick={() => setShowImport((v) => !v)}>
+            {showImport ? "Hide import" : "Import LaTeX"}
+          </button>
+          <EditTips />
+        </span>
+      </div>
+      <textarea
+        className="cls-ednote"
+        rows={Math.min(8, Math.max(2, draft.description.split("\n").length))}
+        value={draft.description}
+        placeholder="Note, only you see it: where it comes from, what to watch for, ideas for next time …"
+        aria-label="Note (only you see this)"
+        onChange={(e) => update((d) => ({ ...d, description: e.target.value }))}
+      />
 
       {showImport && (
         <ImportPanel
@@ -94,7 +125,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
                     prompt: p.prompt,
                     answerType: p.answerType,
                     choices: p.choices,
-                    key: p.answerType === "number" ? { value: p.key.value ?? "" } : { correct: p.key.correct ?? [] },
+                    key: p.key,
                     solution: p.solution,
                     points: p.points,
                   })),
@@ -105,21 +136,6 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
           }}
         />
       )}
-
-      <div className="cls-box cls-form">
-        <label className="fld">
-          <span>Title</span>
-          <input value={draft.title} placeholder="Linear equations: basics" onChange={(e) => update((d) => ({ ...d, title: e.target.value }))} />
-        </label>
-        <label className="fld">
-          <span>Folder (topic)</span>
-          <input value={draft.folder} placeholder="Linear equations" onChange={(e) => update((d) => ({ ...d, folder: e.target.value }))} />
-        </label>
-        <label className="fld">
-          <span>Note (only you see this)</span>
-          <input value={draft.description} onChange={(e) => update((d) => ({ ...d, description: e.target.value }))} />
-        </label>
-      </div>
 
       <QuestionsForm
         questions={draft.questions}
@@ -139,7 +155,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         </button>
         {ctx.groups.length > 0 && (
           <button className="btn-ghost" disabled={saving || missing.length > 0} onClick={() => save(true)}>
-            Save and assign
+            Save and hand out
           </button>
         )}
         <button
@@ -156,9 +172,10 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         <AssignDialog
           ctx={ctx}
           setId={assignId}
-          groupId={groupId}
+          groupId={null}
+          initial={groupId != null ? [groupId] : undefined}
           onClose={() => setAssignId(null)}
-          onDone={(gid) => go({ page: "group", groupId: gid })}
+          onDone={(ids) => go(ids.length === 1 ? { page: "group", groupId: ids[0] } : { page: "library", groupId: null })}
         />
       )}
     </div>
@@ -170,6 +187,7 @@ function ImportPanel({ onImport }: { onImport: (r: ImportResult) => void }) {
   const [text, setText] = useState("");
   const [result, setResult] = useState<ImportResult | null>(null);
   const [over, setOver] = useState(false);
+  const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const read = (src: string) => {
@@ -211,6 +229,17 @@ function ImportPanel({ onImport }: { onImport: (r: ImportResult) => void }) {
           <a href="/latex/beispiel.tex" download>
             example
           </a>{" "}
+          ·{" "}
+          <button
+            className="link"
+            onClick={() => copyText(EXAMPLE_TEX).then(() => setCopied(true), (e: Error) => window.alert(e.message))}
+          >
+            {copied ? "example copied ✓" : "copy an example"}
+          </button>{" "}
+          ·{" "}
+          <button className="link" onClick={() => read(EXAMPLE_TEX)}>
+            try it here
+          </button>{" "}
           · the <code>exam</code> class works too
         </span>
       </div>

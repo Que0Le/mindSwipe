@@ -1,7 +1,7 @@
 // Group the answers to one part: equal answers together (0,5 = 1/2), in the
 // order they first came in. Never sorted by count or "right first": the order
 // must not give the answer away while the teacher keeps it hidden.
-import { parseNumber, type AnswerType, type Response } from "./answers.ts";
+import { normText, parseNumber, type AnswerType, type Response } from "./answers.ts";
 
 export interface GivenAnswer {
   userId: string;
@@ -17,12 +17,16 @@ export interface AnswerGroup {
 }
 
 /** One key per distinct answer; `text` is how this response reads. For
- *  choices it is the chosen choices' text, for numbers what the student typed. */
+ *  choices it is the chosen choices' text, otherwise what the student typed. */
 function normal(type: AnswerType, choices: { id: string; text: string }[], r: Response): { key: string; text: string } {
   if (type === "number") {
     const raw = (r.value ?? "").trim();
     const n = parseNumber(raw);
     return { key: n == null ? `t:${raw.toLowerCase()}` : `n:${+n.toPrecision(12)}`, text: raw };
+  }
+  if (type === "text") {
+    const raw = normText(r.value, true);
+    return { key: `s:${raw.toLowerCase()}`, text: raw };
   }
   const ids = [...(r.choices ?? [])].sort();
   return { key: `c:${ids.join(",")}`, text: ids.map((id) => choices.find((c) => c.id === id)?.text ?? id).join(" + ") };
@@ -36,7 +40,10 @@ export function groupAnswers(
   // per distinct answer: how often each way of writing it occurs (0,5 / 1/2)
   const groups = new Map<string, { forms: Map<string, number>; correct: boolean; userIds: string[] }>();
   for (const a of answers) {
-    const { key, text } = normal(type, choices, a.response);
+    const n = normal(type, choices, a.response);
+    // where case matters, "Ja" (right) and "ja" (wrong) stay apart
+    const key = type === "text" ? `${n.key}:${a.correct}` : n.key;
+    const text = n.text;
     const g = groups.get(key) ?? { forms: new Map<string, number>(), correct: false, userIds: [] as string[] };
     g.forms.set(text, (g.forms.get(text) ?? 0) + 1);
     g.correct ||= a.correct;

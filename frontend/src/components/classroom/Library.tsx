@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { QSet, Question } from "../../types";
 import {
+  addToSet,
   cloneSet,
   deleteSet,
   getGroupTasks,
   getLibrary,
   getSetQuestions,
+  groupLabel,
   refreshClone,
   setFromQuestions,
 } from "../../api";
@@ -13,6 +15,7 @@ import type { ClassCtx } from "./Classroom";
 import QuestionView from "./QuestionView";
 import AssignDialog from "./AssignDialog";
 import { asTaskQuestion, keyLabel, relDay } from "./format";
+import Dialog from "./Dialog";
 
 type Shelf = "all" | "templates" | "mine";
 
@@ -21,8 +24,15 @@ interface Props {
   groupId: number | null;
 }
 
-/** Browse our templates and my lists, preview exactly what students see,
- *  pick questions into a new list, copy, assign. */
+/** Where a list went: one class, when (null: copied, not handed out yet). */
+interface Use {
+  groupId: number;
+  startsAt: string | null;
+}
+
+/** Exercise lists: our templates and my lists, for all my classes at once.
+ *  Each list shows which classes have it; preview exactly what students see,
+ *  pick questions into a new list, copy, edit, hand out to several classes. */
 export default function Library({ ctx, groupId }: Props) {
   const { groups, go, tenantId } = ctx;
   const [sets, setSets] = useState<QSet[] | null>(null);
@@ -31,9 +41,9 @@ export default function Library({ ctx, groupId }: Props) {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [showKeys, setShowKeys] = useState(false);
   const [basket, setBasket] = useState<{ id: number; label: string }[]>([]);
-  const [forGroup, setForGroup] = useState<number | null>(groupId ?? groups[0]?.id ?? null);
-  const [used, setUsed] = useState<Map<number, string>>(new Map());
+  const [used, setUsed] = useState<Map<number, Use[]>>(new Map());
   const [assign, setAssign] = useState<number | null>(null);
+  const [addingTo, setAddingTo] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,32 +64,33 @@ export default function Library({ ctx, groupId }: Props) {
     void reload();
   }, [reload]);
 
-  // "Already used with this group": the list itself, or a copy of a template.
-  useEffect(() => {
-    if (!forGroup) {
-      setUsed(new Map());
-      return;
+  // Which of my (active) classes have each list.
+  const groupIds = groups.map((g) => g.id).join(",");
+  const loadUse = useCallback(async () => {
+    const ids = groupIds ? groupIds.split(",").map(Number) : [];
+    const m = new Map<number, Use[]>();
+    for (const t of ids.length ? await getGroupTasks(ids) : []) {
+      if (!t.setId || t.archivedAt) continue;
+      const list = m.get(t.setId) ?? [];
+      if (!list.some((u) => u.groupId === t.groupId)) list.push({ groupId: t.groupId, startsAt: t.startsAt });
+      m.set(t.setId, list);
     }
-    getGroupTasks([forGroup])
-      .then((tasks) => {
-        const m = new Map<number, string>();
-        for (const t of tasks) if (t.setId && !m.has(t.setId)) m.set(t.setId, t.startsAt);
-        setUsed(m);
-      })
-      .catch(() => setUsed(new Map()));
-  }, [forGroup]);
+    setUsed(m);
+  }, [groupIds]);
+  useEffect(() => {
+    loadUse().catch(() => setUsed(new Map()));
+  }, [loadUse]);
 
-  const usedOn = useCallback(
-    (s: QSet): string | null => {
-      const own = used.get(s.id);
-      if (own) return own;
-      if (s.packId && sets) {
-        for (const c of sets) if (c.clonedFrom === s.id && used.get(c.id)) return used.get(c.id)!;
-      }
-      return null;
+  // A template counts as used through my copies of it.
+  const usesOf = useCallback(
+    (s: QSet): Use[] => {
+      const out = [...(used.get(s.id) ?? [])];
+      if (s.packId && sets) for (const c of sets) if (c.clonedFrom === s.id) out.push(...(used.get(c.id) ?? []));
+      return out;
     },
     [used, sets]
   );
+  const nameOf = (gid: number) => groups.find((g) => g.id === gid)?.name ?? "";
 
   const shown = useMemo(
     () =>
@@ -168,6 +179,18 @@ export default function Library({ ctx, groupId }: Props) {
       flash("List saved in your library.");
     });
 
+  const addBasket = (setId: number) =>
+    run(async () => {
+      const target = sets?.find((s) => s.id === setId);
+      const n = await addToSet(setId, basket.map((b) => b.id));
+      setBasket([]);
+      setAddingTo(false);
+      await reload();
+      setSelected(setId);
+      setQuestions(await getSetQuestions(setId));
+      flash(`${n} question${n === 1 ? "" : "s"} added to “${target?.title ?? "the list"}”.`);
+    });
+
   const togglePick = (q: Question, no: number) => {
     if (!q.id || !cur) return;
     setBasket((b) =>
@@ -181,23 +204,11 @@ export default function Library({ ctx, groupId }: Props) {
     <div className="cls-page cls-wide">
       <div className="cls-row">
         <div>
-          <h1 className="cls-h1">Library</h1>
-          {groups.length > 0 && (
-            <label className="cls-muted cls-inline">
-              Previewing for{" "}
-              <select value={forGroup ?? ""} onChange={(e) => setForGroup(Number(e.target.value) || null)}>
-                <option value="">no group</option>
-                {groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <h1 className="cls-h1">Exercise lists</h1>
+          <p className="cls-muted">Your lists and our templates, for all your classes.</p>
         </div>
-        <button className="btn-primary btn-sm" onClick={() => go({ page: "set", setId: null, groupId: forGroup })}>
-          + New list or import
+        <button className="btn-primary btn-sm" onClick={() => go({ page: "set", setId: null, groupId })}>
+          + New list
         </button>
       </div>
 
@@ -223,7 +234,7 @@ export default function Library({ ctx, groupId }: Props) {
             <div key={head}>
               <div className="cls-list-head">{head}</div>
               {list.map((s) => {
-                const u = usedOn(s);
+                const u = usesOf(s);
                 return (
                   <button
                     key={s.id}
@@ -232,9 +243,16 @@ export default function Library({ ctx, groupId }: Props) {
                   >
                     <span>
                       {s.title}
-                      <small>{s.questionCount} question{s.questionCount === 1 ? "" : "s"}</small>
+                      <small>
+                        {s.questionCount} question{s.questionCount === 1 ? "" : "s"}
+                        {s.tags.length > 0 && ` · ${s.tags.join(", ")}`}
+                      </small>
                     </span>
-                    {u && <span className="cls-tag warn">used</span>}
+                    {u.length > 0 && (
+                      <span className="cls-used" title={`Handed out to ${u.map((x) => nameOf(x.groupId)).join(", ")}`}>
+                        {u.map((x) => nameOf(x.groupId)).join(" · ")}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -248,13 +266,20 @@ export default function Library({ ctx, groupId }: Props) {
               <div className="cls-row">
                 <div>
                   <strong className="cls-set-title">{cur.title}</strong>
+                  {cur.tags.length > 0 && (
+                    <span className="cls-set-tags">
+                      {cur.tags.map((t) => (
+                        <span className="cls-tag-chip" key={t}>
+                          {t}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   <div className="cls-muted">
                     {cur.packId ? `Template · ${cur.packTitle}` : source ? `Copy of a template` : "My library"}
                     {cur.folder ? ` · ${cur.folder}` : ""} · {questions.length} questions
-                    {usedOn(cur) && forGroup
-                      ? ` · used with ${groups.find((g) => g.id === forGroup)?.name} ${relDay(usedOn(cur)!)}`
-                      : ""}
                   </div>
+                  <UsedIn uses={usesOf(cur)} ctx={ctx} />
                 </div>
                 <div className="cls-actions">
                   {cur.packId ? (
@@ -263,7 +288,7 @@ export default function Library({ ctx, groupId }: Props) {
                     </button>
                   ) : (
                     <>
-                      <button className="btn-ghost btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId: forGroup })}>
+                      <button className="btn-ghost btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId })}>
                         Edit
                       </button>
                       <button className="btn-ghost btn-sm" onClick={() => remove(cur)}>
@@ -273,7 +298,7 @@ export default function Library({ ctx, groupId }: Props) {
                   )}
                   {groups.length > 0 && (
                     <button className="btn-primary btn-sm" onClick={() => setAssign(cur.id)}>
-                      Assign
+                      Hand out
                     </button>
                   )}
                 </div>
@@ -293,17 +318,22 @@ export default function Library({ ctx, groupId }: Props) {
               </label>
             </div>
 
-            <p className="cls-muted">This is what students see.</p>
+            <p className="cls-muted">This is what students see. Tick questions to put them into a new list.</p>
             {questions.map((q, i) => {
               const tq = asTaskQuestion(q, i + 1);
               const keys: Record<number, string> = {};
               if (showKeys) q.parts.forEach((p, j) => (keys[tq.parts[j].id] = keyLabel(p, p.key) || "— missing"));
               const picked = basket.some((b) => b.id === q.id);
               return (
-                <div className="cls-box cls-q" key={q.id ?? i}>
-                  <button className={`btn-ghost btn-sm cls-pick ${picked ? "on" : ""}`} onClick={() => togglePick(q, i + 1)}>
-                    {picked ? "✓ Picked" : "+ Pick"}
-                  </button>
+                <div className={`cls-box cls-q ${picked ? "cls-picked" : ""}`} key={q.id ?? i}>
+                  <input
+                    type="checkbox"
+                    className="cls-pick"
+                    checked={picked}
+                    onChange={() => togglePick(q, i + 1)}
+                    aria-label={`Pick question ${i + 1} for a new list`}
+                    title="Pick for a new list"
+                  />
                   <QuestionView question={tq} responses={{}} feedback={{}} keys={showKeys ? keys : undefined} />
                 </div>
               );
@@ -321,6 +351,9 @@ export default function Library({ ctx, groupId }: Props) {
             <button className="btn-ghost btn-sm" onClick={() => setBasket([])}>
               Clear
             </button>
+            <button className="btn-ghost btn-sm" onClick={() => setAddingTo(true)} disabled={!sets?.some((s) => s.mine)}>
+              Add to list …
+            </button>
             <button className="btn-primary btn-sm" onClick={saveBasket}>
               Save as new list
             </button>
@@ -333,15 +366,86 @@ export default function Library({ ctx, groupId }: Props) {
           ctx={ctx}
           sets={sets}
           setId={assign}
-          groupId={forGroup}
+          groupId={null}
+          initial={groupId != null ? [groupId] : undefined}
           onClose={() => setAssign(null)}
-          onDone={(gid) => {
+          onDone={(ids) => {
             setAssign(null);
-            go({ page: "group", groupId: gid });
+            flash(`Handed out to ${ids.map(nameOf).join(", ")}.`);
+            void loadUse();
           }}
+        />
+      )}
+      {addingTo && (
+        <AddToDialog
+          lists={(sets ?? []).filter((s) => s.mine)}
+          initial={cur?.mine ? cur.id : null}
+          count={basket.length}
+          onAdd={addBasket}
+          onClose={() => setAddingTo(false)}
         />
       )}
       {toast && <div className="cls-toast">{toast}</div>}
     </div>
+  );
+}
+
+/** "Handed out to 7A · 2026/27 2 days ago, 7B not yet", each a link to the class. */
+function UsedIn({ uses, ctx }: { uses: Use[]; ctx: ClassCtx }) {
+  if (uses.length === 0) return <div className="cls-muted cls-used-in">Not handed out yet.</div>;
+  return (
+    <div className="cls-muted cls-used-in">
+      Handed out to{" "}
+      {uses.map((u, i) => {
+        const g = ctx.groups.find((x) => x.id === u.groupId);
+        return (
+          <span key={u.groupId}>
+            {i > 0 && ", "}
+            <button className="cls-link" onClick={() => ctx.go({ page: "group", groupId: u.groupId })}>
+              {g ? groupLabel(g) : "a class"}
+            </button>{" "}
+            {u.startsAt ? relDay(u.startsAt) : "(not yet)"}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Which of my lists the picked questions go to (at the end). */
+function AddToDialog(props: {
+  lists: QSet[];
+  initial: number | null;
+  count: number;
+  onAdd: (setId: number) => void;
+  onClose: () => void;
+}) {
+  const ordered = [...props.lists].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const [to, setTo] = useState<number | null>(props.initial ?? ordered[0]?.id ?? null);
+  return (
+    <Dialog title="Add to list" onClose={props.onClose}>
+      <p className="cls-muted">
+        {props.count} question{props.count === 1 ? "" : "s"} go to the end of the list, as copies you can edit.
+      </p>
+      <label className="fld">
+        <span>List</span>
+        <select value={to ?? ""} onChange={(e) => setTo(Number(e.target.value))} autoFocus>
+          {ordered.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.title}
+              {s.folder ? ` · ${s.folder}` : ""} ({s.questionCount})
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="author-actions">
+        <button className="btn-primary" disabled={to == null} onClick={() => to != null && props.onAdd(to)}>
+          Add
+        </button>
+        <button className="btn-ghost" onClick={props.onClose}>
+          Cancel
+        </button>
+      </div>
+    </Dialog>
   );
 }

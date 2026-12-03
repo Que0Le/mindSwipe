@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClassGroup, Identity } from "../../types";
-import { getMyGroups } from "../../api";
+import { getMyGroups, groupLabel } from "../../api";
 import ClassHome from "./ClassHome";
 import Library from "./Library";
 import SetEditor from "./SetEditor";
@@ -13,7 +13,10 @@ export type { GroupTab, Route };
 export interface ClassCtx {
   identity: Identity;
   tenantId: number;
+  /** My active groups: the ones to hand lists out to. */
   groups: ClassGroup[];
+  /** Archived ones too. */
+  allGroups: ClassGroup[];
   reloadGroups: () => Promise<void>;
   go: (r: Route, replace?: boolean) => void;
   /** A class's name, for links built outside `go`. */
@@ -54,7 +57,10 @@ export default function Classroom({ identity, onClose }: Props) {
   // class names for the links; a ref so `go` stays stable
   const groupsRef = useRef<ClassGroup[]>([]);
   groupsRef.current = groups ?? [];
-  const nameOf = useCallback((id: number) => groupsRef.current.find((g) => g.id === id)?.name, []);
+  const nameOf = useCallback((id: number) => {
+    const g = groupsRef.current.find((x) => x.id === id);
+    return g && groupLabel(g);
+  }, []);
 
   const go = useCallback((r: Route, replace = false) => {
     const url = pathOf(r, nameOf);
@@ -85,7 +91,8 @@ export default function Classroom({ identity, onClose }: Props) {
     );
   }
 
-  const ctx: ClassCtx = { identity, tenantId, groups: groups ?? [], reloadGroups, go, nameOf };
+  const all = groups ?? [];
+  const ctx: ClassCtx = { identity, tenantId, groups: all.filter((g) => !g.archivedAt), allGroups: all, reloadGroups, go, nameOf };
   const current = route.page === "group" ? groups?.find((g) => g.id === route.groupId) ?? null : null;
 
   return (
@@ -103,17 +110,17 @@ export default function Classroom({ identity, onClose }: Props) {
           ←
         </button>
         <button className={`cls-tab ${route.page === "home" ? "on" : ""}`} onClick={() => go({ page: "home" })}>
-          Home
+          Classes
         </button>
         <button
           className={`cls-tab ${route.page === "library" || route.page === "set" ? "on" : ""}`}
           onClick={() => go({ page: "library", groupId: null })}
         >
-          Library
+          Exercise lists
         </button>
         {current && (
           <button className="cls-tab on" onClick={() => go({ page: "group", groupId: current.id })}>
-            {current.name}
+            {groupLabel(current)}
           </button>
         )}
       </header>
@@ -123,7 +130,7 @@ export default function Classroom({ identity, onClose }: Props) {
         {groups === null ? (
           <p className="sec-empty">Loading…</p>
         ) : route.page === "home" ? (
-          <ClassHome ctx={ctx} />
+          <ClassHome ctx={ctx} period={route.period ?? null} />
         ) : route.page === "library" ? (
           <Library ctx={ctx} groupId={route.groupId} />
         ) : route.page === "set" ? (

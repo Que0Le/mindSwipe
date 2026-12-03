@@ -31,7 +31,8 @@ interface Props {
   onSwitchPersona: (p: Persona) => void;
   onOpenTeach: () => void;
   onOpenAuthor: () => void;
-  onOpenClass: () => void;
+  /** The classroom at a page: "/classes" or "/lists". */
+  onOpenClass: (path: string) => void;
   onOpenTask: (id: number) => void;
   onClassLogin: () => void;
 }
@@ -196,10 +197,16 @@ export default function Dashboard({
             <h2 className="sec-title">Teaching tools</h2>
             <div className="tools">
               {isStaff && flags.classroom && (
-                <button className="tool-card" onClick={onOpenClass}>
-                  <span className="tool-ico">🏫</span>
-                  <span>Classroom</span>
-                </button>
+                <>
+                  <button className="tool-card" onClick={() => onOpenClass("/classes")}>
+                    <span className="tool-ico">🏫</span>
+                    <span>Classes</span>
+                  </button>
+                  <button className="tool-card" onClick={() => onOpenClass("/lists")}>
+                    <span className="tool-ico">📚</span>
+                    <span>Exercise lists</span>
+                  </button>
+                </>
               )}
               {isStaff && flags.monitoring_dashboard && (
                 <button className="tool-card" onClick={onOpenTeach}>

@@ -13,6 +13,7 @@ interface Props {
 function keyText(p: TaskPart, key: string | string[] | null): string {
   if (key == null) return "";
   if (p.type === "number") return String(key);
+  if (p.type === "text") return (Array.isArray(key) ? key : [key]).join(" / ");
   const ids = Array.isArray(key) ? key : [key];
   return ids.map((id) => p.choices.find((c) => c.id === id)?.text ?? id).join(", ");
 }
@@ -44,11 +45,15 @@ export default function QuestionView({ question, responses, feedback, onChange, 
               </span>
             </div>
 
-            {p.type === "number" ? (
+            {p.type !== "choice" ? (
               <input
-                className="qv-input"
-                inputMode="decimal"
+                className={`qv-input ${p.type === "text" ? "qv-input-text" : ""}`}
+                inputMode={p.type === "number" ? "decimal" : "text"}
                 autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                maxLength={p.type === "text" ? 200 : 60}
                 placeholder="Answer"
                 aria-label={`Answer ${question.no}${p.label}`}
                 value={r.value ?? ""}
@@ -56,32 +61,31 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                 onChange={(e) => set({ value: e.target.value })}
               />
             ) : (
-              <div className="qv-choices" role={p.type === "single" ? "radiogroup" : "group"}>
+              <div className="qv-choices" role="group">
                 {p.choices.map((c) => {
                   const picked = (r.choices ?? []).includes(c.id);
                   const right = fb && Array.isArray(fb.key) && fb.key.includes(c.id);
+                  // always checkboxes: how many are right shows only if the question says so
                   return (
                     <button
                       key={c.id}
                       type="button"
-                      role={p.type === "single" ? "radio" : "checkbox"}
+                      role="checkbox"
                       aria-checked={picked}
                       disabled={locked}
                       className={`qv-choice ${picked ? "picked" : ""} ${right ? "right" : ""} ${fb && picked && !right ? "wrong" : ""}`}
                       onClick={() => {
                         const cur = r.choices ?? [];
-                        if (p.type === "single") set({ choices: [c.id] });
-                        else set({ choices: picked ? cur.filter((x) => x !== c.id) : [...cur, c.id] });
+                        set({ choices: picked ? cur.filter((x) => x !== c.id) : [...cur, c.id] });
                       }}
                     >
                       <span className="qv-box" aria-hidden="true">
-                        {p.type === "single" ? (picked ? "●" : "○") : picked ? "☑" : "☐"}
+                        {picked ? "☑" : "☐"}
                       </span>
                       <MathText text={c.text} />
                     </button>
                   );
                 })}
-                {p.type === "multiple" && !fb && <span className="qv-hint">Choose all that apply</span>}
               </div>
             )}
 

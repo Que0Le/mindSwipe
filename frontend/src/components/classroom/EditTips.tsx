@@ -1,0 +1,167 @@
+import { useState } from "react";
+import MathText from "../MathText";
+import Dialog from "./Dialog";
+import { copyText } from "./format";
+import { EXAMPLE_TEX } from "./exampleTex";
+
+/** What to type for the maths a worksheet needs, and how it looks. */
+const MATH: { what: string; tex: string }[] = [
+  { what: "Fraction", tex: String.raw`\frac{3}{4}` },
+  { what: "Mixed number", tex: String.raw`2\tfrac{1}{2}` },
+  { what: "Decimal comma", tex: String.raw`0{,}875` },
+  { what: "Power", tex: String.raw`x^{2}` },
+  { what: "Negative power", tex: String.raw`10^{-3}` },
+  { what: "Index", tex: String.raw`a_{n+1}` },
+  { what: "Square root", tex: String.raw`\sqrt{2}` },
+  { what: "Other roots", tex: String.raw`\sqrt[3]{8}` },
+  { what: "Times", tex: String.raw`3 \cdot 4` },
+  { what: "Times (cross)", tex: String.raw`3 \times 4` },
+  { what: "Divided by", tex: String.raw`12 : 3` },
+  { what: "Divided by (÷)", tex: String.raw`12 \div 3` },
+  { what: "Plus or minus", tex: String.raw`x = \pm 3` },
+  { what: "Less or equal", tex: String.raw`a \le b` },
+  { what: "Greater or equal", tex: String.raw`a \ge b` },
+  { what: "Not equal", tex: String.raw`a \ne b` },
+  { what: "About", tex: String.raw`\pi \approx 3{,}14` },
+  { what: "Unit", tex: String.raw`5\,\text{cm}` },
+  { what: "Square unit", tex: String.raw`2\,\text{m}^2` },
+  { what: "Degrees", tex: String.raw`90^\circ` },
+  { what: "Percent", tex: String.raw`25\,\%` },
+  { what: "Text inside maths", tex: String.raw`x = 4 \text{ or } x = -4` },
+  { what: "Brackets that grow", tex: String.raw`\left( \frac{1}{2} \right)^2` },
+  { what: "Greek letters", tex: String.raw`\alpha, \beta, \gamma, \pi` },
+  { what: "Angle", tex: String.raw`\angle ABC` },
+  { what: "Line segment", tex: String.raw`\overline{AB}` },
+  { what: "Vector", tex: String.raw`\vec{v}` },
+  { what: "Function", tex: String.raw`f(x) = 2x + 1` },
+];
+
+/** Maths on lines of its own, as typed: copied whole, with the $$ lines.
+ *  Several lines need an environment; a bare \\ is not a reliable break. */
+const BLOCKS: { what: string; tex: string }[] = [
+  {
+    what: "One formula, centred",
+    tex: String.raw`$$
+A = \frac{a \cdot h}{2}
+$$`,
+  },
+  {
+    what: "Steps lined up at = (& marks where)",
+    tex: String.raw`$$
+\begin{aligned}
+2x + 3 &= 7 \\
+2x &= 4 \\
+x &= 2
+\end{aligned}
+$$`,
+  },
+  {
+    what: "Several lines, centred",
+    tex: String.raw`$$
+\begin{gathered}
+a^2 + b^2 = c^2 \\
+3^2 + 4^2 = 5^2
+\end{gathered}
+$$`,
+  },
+  {
+    what: "System of equations",
+    tex: String.raw`$$
+\begin{cases}
+x + y = 5 \\
+x - y = 1
+\end{cases}
+$$`,
+  },
+  {
+    what: "Table of values",
+    tex: String.raw`$$
+\begin{array}{c|c|c|c}
+x & 0 & 1 & 2 \\ \hline
+y & 1 & 3 & 5
+\end{array}
+$$`,
+  },
+];
+
+/** One tip: what it is, what to type (click copies it), and how it looks. */
+function Tip(props: { what: string; tex: string; shown: string; block?: boolean; copied: boolean; onCopy: () => void }) {
+  return (
+    <button className={`cls-tip ${props.block ? "cls-tip-block" : ""}`} onClick={props.onCopy} title="Copy">
+      <span className="cls-tip-what">{props.what}</span>
+      <code className="cls-tip-tex">{props.tex}</code>
+      <span className="cls-tip-out">
+        <MathText text={props.shown} />
+      </span>
+      <span className={`cls-tip-copied ${props.copied ? "on" : ""}`}>{props.copied ? "copied ✓" : "copy"}</span>
+    </button>
+  );
+}
+
+/** "Edit tips" button and its popup, next to "Import LaTeX". */
+export default function EditTips() {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = (tex: string) => {
+    copyText(tex).then(
+      () => setCopied(tex),
+      (e: Error) => window.alert(e.message)
+    );
+  };
+  return (
+    <>
+      <button className="btn-ghost btn-sm" onClick={() => setOpen(true)}>
+        Edit tips
+      </button>
+      {open && (
+        <Dialog title="Edit tips" onClose={() => setOpen(false)} wide>
+          <ul className="cls-tips-list">
+            <li>
+              Maths goes between dollar signs: <code>$\frac34$</code> in a line, <code>$$…$$</code> or{" "}
+              <code>\[…\]</code> on a line of its own.
+            </li>
+            <li>
+              Select some text and press <kbd>Ctrl</kbd>+<kbd>M</kbd> to put it between dollar signs.
+            </li>
+            <li>The preview on the right shows the question as students see it.</li>
+          </ul>
+          <h3 className="cls-tips-h">Maths</h3>
+          <p className="cls-muted">Click a line to copy what to type.</p>
+          <div className="cls-tips">
+            {MATH.map((m) => (
+              <Tip key={m.what} {...m} shown={`$${m.tex}$`} copied={copied === m.tex} onCopy={() => copy(m.tex)} />
+            ))}
+          </div>
+          <h3 className="cls-tips-h">Blocks over several lines</h3>
+          <p className="cls-muted">
+            Between <code>$$</code> lines. Each <code>\\</code> starts a new line inside <code>aligned</code>,{" "}
+            <code>gathered</code>, <code>cases</code> or <code>array</code>. Click to copy the whole block.
+          </p>
+          <div className="cls-tips">
+            {BLOCKS.map((m) => (
+              <Tip key={m.what} {...m} shown={m.tex} block copied={copied === m.tex} onCopy={() => copy(m.tex)} />
+            ))}
+          </div>
+          <h3 className="cls-tips-h">A worksheet for Import LaTeX</h3>
+          <p className="cls-muted">
+            Questions, sub-questions, answers and choices as <em>Import LaTeX</em> reads them. Click to copy, change it,
+            paste it into the import box.
+          </p>
+          <div className="cls-tips">
+            <button className="cls-tip cls-tip-block cls-tip-sample" onClick={() => copy(EXAMPLE_TEX)} title="Copy">
+              <code className="cls-tip-tex">{EXAMPLE_TEX}</code>
+              <span className={`cls-tip-copied ${copied === EXAMPLE_TEX ? "on" : ""}`}>
+                {copied === EXAMPLE_TEX ? "copied ✓" : "copy"}
+              </span>
+            </button>
+          </div>
+          <div className="author-actions">
+            <button className="btn-ghost" onClick={() => setOpen(false)}>
+              Close
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { ClassGroup, GroupPerson, Task } from "../../types";
+import type { ClassGroup, GroupPerson } from "../../types";
 import { getGroupPeople, getGroupTasks, getStudentResults, partCount } from "../../api";
-import { DAY, errText, KIND_LABEL, pct, relDay, whenLabel } from "./format";
+import { DAY, errText, isHandedOut, KIND_LABEL, pct, relDay, whenLabel, type HandedOut } from "./format";
 
 /** Lists whose due date (or, without one, start) lies in this window. */
 const OPEN_BEFORE = 7 * DAY;
@@ -21,7 +21,7 @@ const pctOf = (rs: Result[]) =>
   );
 
 interface Open {
-  task: Task;
+  task: HandedOut;
   parts: number;
   notDone: GroupPerson[];
   started: GroupPerson[]; // started, not finished
@@ -44,7 +44,7 @@ export default function FollowUp({ group }: { group: ClassGroup }) {
       const [people, tasks] = await Promise.all([getGroupPeople(group.id), getGroupTasks([group.id])]);
       const students = people.filter((p) => p.role === "student");
       const now = Date.now();
-      const started = tasks.filter((t) => !t.archivedAt && new Date(t.startsAt).getTime() <= now);
+      const started = tasks.filter(isHandedOut).filter((t) => !t.archivedAt && Date.parse(t.startsAt) <= now);
       const recent = [...started].sort((a, b) => b.startsAt.localeCompare(a.startsAt)).slice(0, RECENT_LISTS);
       const openTasks = started.filter((t) => {
         const at = new Date(t.dueAt ?? t.startsAt).getTime();

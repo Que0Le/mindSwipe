@@ -8,6 +8,7 @@
 //       \teil{Cost of 30 minutes in €?}        \loesung{8}
 //       \teil{How many minutes for 12\,€?}[2]  \loesung{70}  \erklaerung{...}
 //       \teil{Which is larger?}  \wahl{$\frac35$}  \richtig{$\frac23$}
+//       \teil{Is 7 a prime?}  \loesung{ja}     (not a number: checked as text)
 //     English names work too: \task \subtask \answer \explanation \option \correct.
 //   * the `exam` class: \question, parts / \part, choices / \choice /
 //     \CorrectChoice, checkboxes, solution. Read as-is, nothing to add.
@@ -181,18 +182,21 @@ function finish(questions: ImportedQuestion[], issues: ImportIssue[]): void {
       const label = `${qi + 1}${PART_LABELS[pi] ?? pi + 1}`;
       if (p.choices.length > 0) {
         const correct = p.key.correct ?? [];
-        if (p.answerType === "number") p.answerType = correct.length > 1 ? "multiple" : "single";
+        p.answerType = "choice";
         if (p.key.value) {
           issues.push({ line: p.line, level: "warning", message: `${label}: a choice question has an answer value; it was dropped.` });
           delete p.key.value;
         }
         if (correct.length === 0)
           issues.push({ line: p.line, level: "warning", message: `${label}: no choice is marked correct. Mark one in the form.` });
-      } else if (p.key.value != null && p.key.value !== "" && parseNumber(p.key.value) == null) {
+      } else if (p.key.value != null && p.key.value.trim() !== "" && parseNumber(p.key.value) == null) {
+        // a word or phrase: the student must type exactly this (case aside)
+        p.answerType = "text";
+        p.key = { accepted: [p.key.value.trim()] };
         issues.push({
           line: p.line,
           level: "warning",
-          message: `${label}: "${p.key.value}" is not a number the app can check. Fix it in the form.`,
+          message: `${label}: "${p.key.accepted![0]}" is not a number, so it is checked as text. Check it in the form.`,
         });
       } else if (!keyIsComplete(p.answerType, p.key)) {
         issues.push({ line: p.line, level: "warning", message: `${label} has no answer yet. Type it in the form.` });
@@ -377,7 +381,6 @@ function parseExam(src: Source, issues: ImportIssue[]): { title: string | null; 
   let buf = "";
   let bufLine = 0;
   let inChoices = false;
-  let checkboxes = false;
   let inQuestions = false;
   let warnedSubpart = false;
 
@@ -453,9 +456,7 @@ function parseExam(src: Source, issues: ImportIssue[]): { title: string | null; 
         if (!opening && env === "parts") part = null;
       } else if (EXAM_CHOICE_ENVS.has(env)) {
         inChoices = opening;
-        checkboxes = opening && env.includes("checkboxes");
         if (opening && !part && q) implicitPart(line);
-        if (opening && part && checkboxes) part.answerType = "multiple";
         target = { kind: "none" };
       } else if (EXAM_SOLUTION_ENVS.has(env)) {
         if (opening) {

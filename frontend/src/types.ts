@@ -269,6 +269,7 @@ export interface QSet {
   title: string;
   folder: string | null;
   description: string | null;
+  tags: string[];
   packId: number | null;
   packTitle: string | null;
   mine: boolean;
@@ -284,6 +285,7 @@ export interface SetDraft {
   title: string;
   folder: string;
   description: string;
+  tags: string[];
   questions: Question[];
 }
 
@@ -294,6 +296,18 @@ export interface ClassGroup {
   kind: string;
   subject: string | null;
   students: number;
+  /** A free label such as "2026/27" or "WS 26". */
+  period: string | null;
+  /** Archived: no longer under My groups, takes no answers. */
+  archivedAt: string | null;
+  /** The group this one continues, and the one that continues it. */
+  previous: GroupLink | null;
+  next: GroupLink | null;
+}
+
+export interface GroupLink {
+  id: number;
+  label: string;
 }
 
 /** A member of a group as its teachers see it. */
@@ -338,7 +352,7 @@ export interface Task {
   setId: number | null;
   title: string;
   kind: TaskKind;
-  startsAt: string;
+  startsAt: string | null; // null: not handed out yet, students don't see it
   dueAt: string | null;
   topics: string[];
   totalPoints: number;

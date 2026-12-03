@@ -7,8 +7,8 @@ import { asTaskQuestion } from "./format";
 
 const TYPE_LABEL: Record<AnswerType, string> = {
   number: "Number",
-  single: "One choice",
-  multiple: "Several choices",
+  text: "Text",
+  choice: "Choice",
 };
 
 function blankPart(): QPart {
@@ -36,7 +36,7 @@ export function draftProblem(d: SetDraft): string | null {
   for (const [qi, q] of d.questions.entries()) {
     if (q.parts.length === 0) return `Question ${qi + 1} needs at least one part.`;
     for (const [pi, p] of q.parts.entries())
-      if (p.answerType !== "number" && p.choices.length < 2)
+      if (p.answerType === "choice" && p.choices.length < 2)
         return `${qi + 1}${PART_LABELS[pi]}: a choice question needs at least two choices.`;
   }
   return null;
@@ -78,214 +78,236 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
   );
 
   return (
-    <div className={`cls-split cls-show-${narrowView}`}>
+    <div className={`cls-qsplit cls-show-${narrowView}`}>
       <div className="cls-tabs cls-split-tabs" role="tablist">
         {tab("edit", "Edit")}
         {tab("preview", "Preview")}
       </div>
       <div className="cls-split-edit">
-      {questions.map((q, qi) => (
-        <div
-          className={`cls-box cls-qedit ${qi === current ? "cls-focused" : ""}`}
-          key={q.id ?? `n${qi}`}
-          onFocusCapture={() => setFocused(qi)}
-        >
-          <div className="cls-row">
-            <strong>Question {qi + 1}</strong>
-            {!locked && (
-              <span className="cls-actions">
-              <button className="btn-ghost btn-sm" disabled={qi === 0} onClick={() => moveQ(qi, -1)} aria-label="Move up">
-                ↑
-              </button>
-              <button className="btn-ghost btn-sm" disabled={qi === questions.length - 1} onClick={() => moveQ(qi, 1)} aria-label="Move down">
-                ↓
-              </button>
-              <button className="btn-ghost btn-sm" onClick={() => onChange((qs) => qs.filter((_, i) => i !== qi))}>
-                Remove
-              </button>
-              </span>
-            )}
-          </div>
-          <label className="fld">
-            <span>Text, shared by all parts</span>
+        {questions.map((q, qi) => (
+          <div
+            className={`cls-box cls-qedit ${qi === current ? "cls-focused" : ""}`}
+            key={q.id ?? `n${qi}`}
+            onFocusCapture={() => setFocused(qi)}
+          >
+            <div className="cls-row">
+              <strong>Question {qi + 1}</strong>
+              {!locked && (
+                <span className="cls-actions">
+                  <button className="btn-ghost btn-sm" disabled={qi === 0} onClick={() => moveQ(qi, -1)} aria-label="Move up">
+                    ↑
+                  </button>
+                  <button className="btn-ghost btn-sm" disabled={qi === questions.length - 1} onClick={() => moveQ(qi, 1)} aria-label="Move down">
+                    ↓
+                  </button>
+                  <button className="btn-ghost btn-sm" onClick={() => onChange((qs) => qs.filter((_, i) => i !== qi))}>
+                    Remove
+                  </button>
+                </span>
+              )}
+            </div>
             <MathField
               rows={2}
               value={q.text}
-              placeholder="A phone plan costs 5 € a month and 0.10 € a minute.   Maths: $3x + 4 = 19$"
+              placeholder="Question text, shared by all parts. Maths: $3x + 4 = 19$"
+              aria-label={`Question ${qi + 1} text`}
               onChange={(v) => setQ(qi, (x) => ({ ...x, text: v }))}
             />
-          </label>
 
-          {q.parts.map((p, pi) => {
-            const label = `${qi + 1}${PART_LABELS[pi]}`;
-            const numberBad = p.answerType === "number" && (p.key.value ?? "").trim() !== "" && parseNumber(p.key.value) == null;
-            return (
-              <div className="cls-pedit" key={p.id ?? `n${pi}`}>
-                <div className="cls-pedit-row">
-                  <span className="qv-label">{PART_LABELS[pi]})</span>
-                  <MathField
-                    className="cls-grow"
-                    value={p.prompt}
-                    placeholder={q.parts.length === 1 ? "Part text (optional)" : "Cost of 30 minutes in €?"}
-                    aria-label={`Part ${label}`}
-                    onChange={(v) => setP(qi, pi, (x) => ({ ...x, prompt: v }))}
-                  />
-                  <select
-                    value={p.answerType}
-                    disabled={locked}
-                    aria-label={`Answer type ${label}`}
-                    onChange={(e) => {
-                      const t = e.target.value as AnswerType;
-                      setP(qi, pi, (x) => ({
-                        ...x,
-                        answerType: t,
-                        key: t === "number" ? { value: x.key.value ?? "" } : { correct: t === "single" ? (x.key.correct ?? []).slice(0, 1) : x.key.correct ?? [] },
-                        choices:
-                          t !== "number" && x.choices.length === 0
-                            ? [
-                                { id: "c1", text: "" },
-                                { id: "c2", text: "" },
-                              ]
-                            : x.choices,
-                      }));
-                    }}
-                  >
-                    {(Object.keys(TYPE_LABEL) as AnswerType[]).map((t) => (
-                      <option key={t} value={t}>
-                        {TYPE_LABEL[t]}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    className="cls-points"
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={p.points}
-                    aria-label={`Points ${label}`}
-                    onChange={(e) => setP(qi, pi, (x) => ({ ...x, points: Math.max(0, Math.min(100, Number(e.target.value) || 0)) }))}
-                  />
-                  <span className="cls-muted">pt</span>
-                  <button
-                    className="choice-x"
-                    disabled={locked || q.parts.length === 1}
-                    aria-label={`Remove part ${label}`}
-                    onClick={() => setQ(qi, (x) => ({ ...x, parts: x.parts.filter((_, i) => i !== pi) }))}
-                  >
-                    ×
-                  </button>
-                </div>
-
-                {p.answerType === "number" ? (
+            {q.parts.map((p, pi) => {
+              const label = `${qi + 1}${PART_LABELS[pi]}`;
+              const numberBad = p.answerType === "number" && (p.key.value ?? "").trim() !== "" && parseNumber(p.key.value) == null;
+              return (
+                <div className="cls-pedit" key={p.id ?? `n${pi}`}>
                   <div className="cls-pedit-row">
-                    <span className="cls-muted cls-key-label">Answer</span>
-                    <input
-                      className={`cls-key ${numberBad ? "bad" : ""}`}
-                      value={p.key.value ?? ""}
-                      placeholder="8   or 7/8   or 0,875"
-                      aria-label={`Answer ${label}`}
-                      onChange={(e) => setP(qi, pi, (x) => ({ ...x, key: { ...x.key, value: e.target.value } }))}
+                    <span className="qv-label">{PART_LABELS[pi]})</span>
+                    <MathField
+                      className="cls-grow"
+                      value={p.prompt}
+                      placeholder={q.parts.length === 1 ? "Part text (optional)" : "Cost of 30 minutes in €?"}
+                      aria-label={`Part ${label}`}
+                      onChange={(v) => setP(qi, pi, (x) => ({ ...x, prompt: v }))}
                     />
-                    <span className="cls-muted">±</span>
+                    <select
+                      value={p.answerType}
+                      disabled={locked}
+                      aria-label={`Answer type ${label}`}
+                      onChange={(e) => {
+                        const t = e.target.value as AnswerType;
+                        setP(qi, pi, (x) => ({
+                          ...x,
+                          answerType: t,
+                          // the other types' fields stay, so switching back loses nothing; saving keeps only this type's
+                          key: x.key,
+                          choices:
+                            t === "choice" && x.choices.length === 0
+                              ? [
+                                  { id: "c1", text: "" },
+                                  { id: "c2", text: "" },
+                                ]
+                              : x.choices,
+                        }));
+                      }}
+                    >
+                      {(Object.keys(TYPE_LABEL) as AnswerType[]).map((t) => (
+                        <option key={t} value={t}>
+                          {TYPE_LABEL[t]}
+                        </option>
+                      ))}
+                    </select>
                     <input
                       className="cls-points"
-                      value={p.key.tolerance ?? ""}
-                      placeholder="0"
-                      aria-label={`Tolerance ${label}`}
-                      onChange={(e) => setP(qi, pi, (x) => ({ ...x, key: { ...x.key, tolerance: e.target.value } }))}
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={p.points}
+                      aria-label={`Points ${label}`}
+                      onChange={(e) => setP(qi, pi, (x) => ({ ...x, points: Math.max(0, Math.min(100, Number(e.target.value) || 0)) }))}
                     />
-                    {numberBad && <span className="cls-warn">not a number the app can check</span>}
-                    {!numberBad && !(p.key.value ?? "").trim() && <span className="cls-warn">missing</span>}
+                    <span className="cls-muted">pt</span>
+                    <button
+                      className="choice-x"
+                      disabled={locked || q.parts.length === 1}
+                      aria-label={`Remove part ${label}`}
+                      onClick={() => setQ(qi, (x) => ({ ...x, parts: x.parts.filter((_, i) => i !== pi) }))}
+                    >
+                      ×
+                    </button>
                   </div>
-                ) : (
-                  <div className="choices-edit">
-                    {p.choices.map((c) => {
-                      const on = (p.key.correct ?? []).includes(c.id);
-                      return (
-                        <div className="choice-edit" key={c.id}>
-                          <input
-                            type={p.answerType === "single" ? "radio" : "checkbox"}
-                            checked={on}
-                            aria-label="Correct"
-                            onChange={() =>
-                              setP(qi, pi, (x) => {
-                                const cur = x.key.correct ?? [];
-                                const next =
-                                  x.answerType === "single" ? [c.id] : on ? cur.filter((id) => id !== c.id) : [...cur, c.id];
-                                return { ...x, key: { correct: next } };
-                              })
-                            }
-                          />
-                          <MathField
-                            className="cls-grow"
-                            value={c.text}
-                            placeholder="Choice"
-                            aria-label={`Choice ${label}`}
-                            onChange={(v) =>
-                              setP(qi, pi, (x) => ({
-                                ...x,
-                                choices: x.choices.map((y) => (y.id === c.id ? { ...y, text: v } : y)),
-                              }))
-                            }
-                          />
+
+                  {p.answerType === "number" ? (
+                    <div className="cls-pedit-row">
+                      <span className="cls-muted cls-key-label">Answer</span>
+                      <input
+                        className={`cls-key ${numberBad ? "bad" : ""}`}
+                        value={p.key.value ?? ""}
+                        placeholder="8   or 7/8   or 0,875"
+                        aria-label={`Answer ${label}`}
+                        onChange={(e) => setP(qi, pi, (x) => ({ ...x, key: { ...x.key, value: e.target.value } }))}
+                      />
+                      <span className="cls-muted">±</span>
+                      <input
+                        className="cls-points"
+                        value={p.key.tolerance ?? ""}
+                        placeholder="0"
+                        aria-label={`Tolerance ${label}`}
+                        onChange={(e) => setP(qi, pi, (x) => ({ ...x, key: { ...x.key, tolerance: e.target.value } }))}
+                      />
+                      {numberBad && <span className="cls-warn">not a number the app can check</span>}
+                      {!numberBad && !(p.key.value ?? "").trim() && <span className="cls-warn">missing</span>}
+                    </div>
+                  ) : p.answerType === "text" ? (
+                    <div className="cls-pedit-row cls-text-key">
+                      <span className="cls-muted cls-key-label">Answer</span>
+                      <textarea
+                        className="cls-key cls-grow"
+                        rows={Math.max(1, Math.min(4, (p.key.accepted ?? []).length))}
+                        value={(p.key.accepted ?? []).join("\n")}
+                        placeholder={"ja\nyes   (one accepted answer per line)"}
+                        aria-label={`Accepted answers ${label}`}
+                        onChange={(e) => setP(qi, pi, (x) => ({ ...x, key: { ...x.key, accepted: e.target.value.split("\n") } }))}
+                      />
+                      <label className="cls-check">
+                        <input
+                          type="checkbox"
+                          checked={p.key.match_case === true}
+                          onChange={(e) => setP(qi, pi, (x) => ({ ...x, key: { ...x.key, match_case: e.target.checked } }))}
+                        />
+                        Case matters
+                      </label>
+                      {!keyIsComplete("text", p.key) && <span className="cls-warn">missing</span>}
+                    </div>
+                  ) : (
+                    <div className="choices-edit">
+                      {p.choices.map((c) => {
+                        const on = (p.key.correct ?? []).includes(c.id);
+                        return (
+                          <div className="choice-edit" key={c.id}>
+                            <input
+                              type="checkbox"
+                              checked={on}
+                              aria-label="Correct"
+                              onChange={() =>
+                                setP(qi, pi, (x) => {
+                                  const cur = x.key.correct ?? [];
+                                  const next = on ? cur.filter((id) => id !== c.id) : [...cur, c.id];
+                                  return { ...x, key: { ...x.key, correct: next } };
+                                })
+                              }
+                            />
+                            <MathField
+                              className="cls-grow"
+                              value={c.text}
+                              placeholder="Choice"
+                              aria-label={`Choice ${label}`}
+                              onChange={(v) =>
+                                setP(qi, pi, (x) => ({
+                                  ...x,
+                                  choices: x.choices.map((y) => (y.id === c.id ? { ...y, text: v } : y)),
+                                }))
+                              }
+                            />
+                            <button
+                              className="choice-x"
+                              disabled={locked || p.choices.length <= 2}
+                              aria-label="Remove choice"
+                              onClick={() =>
+                                setP(qi, pi, (x) => ({
+                                  ...x,
+                                  choices: x.choices.filter((y) => y.id !== c.id),
+                                  key: { ...x.key, correct: (x.key.correct ?? []).filter((id) => id !== c.id) },
+                                }))
+                              }
+                            >
+                              ×
+                            </button>
+                          </div>
+                        );
+                      })}
+                      {/* right-aligned, under the choices, so it is not taken for "+ Sub-question" */}
+                      <div className="cls-choice-foot">
+                        {(p.key.correct ?? []).length === 0 && <span className="cls-warn">tick the correct choice(s)</span>}
+                        {!locked && (
                           <button
-                            className="choice-x"
-                            disabled={locked || p.choices.length <= 2}
-                            aria-label="Remove choice"
-                            onClick={() =>
-                              setP(qi, pi, (x) => ({
-                                ...x,
-                                choices: x.choices.filter((y) => y.id !== c.id),
-                                key: { correct: (x.key.correct ?? []).filter((id) => id !== c.id) },
-                              }))
-                            }
+                            className="link"
+                            onClick={() => setP(qi, pi, (x) => ({ ...x, choices: [...x.choices, { id: nextChoiceId(x), text: "" }] }))}
                           >
-                            ×
+                            + Choice
                           </button>
-                        </div>
-                      );
-                    })}
-                    {!locked && (
-                      <button
-                        className="link"
-                        onClick={() => setP(qi, pi, (x) => ({ ...x, choices: [...x.choices, { id: nextChoiceId(x), text: "" }] }))}
-                      >
-                        + choice
-                      </button>
-                    )}
-                    {(p.key.correct ?? []).length === 0 && <span className="cls-warn"> mark the correct choice</span>}
-                  </div>
-                )}
+                        )}
+                      </div>
+                    </div>
+                  )}
 
-                <MathField
-                  value={p.solution}
-                  placeholder="Worked solution, shown after answering (optional)"
-                  aria-label={`Solution ${label}`}
-                  onChange={(v) => setP(qi, pi, (x) => ({ ...x, solution: v }))}
-                />
-              </div>
-            );
-          })}
-          {!locked && (
-            <button className="link" onClick={() => setQ(qi, (x) => ({ ...x, parts: [...x.parts, blankPart()] }))}>
-              + part
-            </button>
-          )}
+                  <MathField
+                    value={p.solution}
+                    placeholder="Worked solution, shown after answering (optional)"
+                    aria-label={`Solution ${label}`}
+                    onChange={(v) => setP(qi, pi, (x) => ({ ...x, solution: v }))}
+                  />
+                </div>
+              );
+            })}
+            {!locked && (
+              <button className="link" onClick={() => setQ(qi, (x) => ({ ...x, parts: [...x.parts, blankPart()] }))}>
+                + Sub-question {PART_LABELS[q.parts.length] ?? ""})
+              </button>
+            )}
 
-        </div>
-      ))}
+          </div>
+        ))}
 
-      {!locked && (
-        <button
-          className="btn-ghost"
-          onClick={() => {
-            onChange((qs) => [...qs, blankQuestion(topic)]);
-            setFocused(questions.length);
-          }}
-        >
-          + Question
-        </button>
-      )}
+        {!locked && (
+          <button
+            className="btn-ghost"
+            onClick={() => {
+              onChange((qs) => [...qs, blankQuestion(topic)]);
+              setFocused(questions.length);
+            }}
+          >
+            + Question
+          </button>
+        )}
       </div>
 
       <aside className="cls-split-preview" aria-label="Preview">
@@ -325,14 +347,24 @@ function Preview({ question, no, answered }: { question: Question; no: number; a
   if (answered)
     tq.parts.forEach((tp, i) => {
       const p = question.parts[i];
-      const number = p.answerType === "number";
+      const first = (p.key.accepted ?? []).find((a) => a.trim()) ?? "";
       feedback[tp.id] = {
         partId: tp.id,
-        response: number ? { value: p.key.value ?? "" } : { choices: p.key.correct ?? [] },
+        response:
+          p.answerType === "number"
+            ? { value: p.key.value ?? "" }
+            : p.answerType === "text"
+              ? { value: first }
+              : { choices: p.key.correct ?? [] },
         correct: true,
         earned: p.points,
         points: p.points,
-        key: number ? (p.key.value ?? null) : (p.key.correct ?? []),
+        key:
+          p.answerType === "number"
+            ? (p.key.value ?? null)
+            : p.answerType === "text"
+              ? (p.key.accepted ?? []).filter((a) => a.trim())
+              : (p.key.correct ?? []),
         solution: p.solution || null,
       };
     });

@@ -4,6 +4,7 @@ import { editTask, getTaskDraft } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
 import { errText, LIST_CHANNEL, useUnsavedWarning } from "./format";
+import EditTips from "./EditTips";
 
 interface Props {
   ctx: ClassCtx;
@@ -70,22 +71,29 @@ export default function TaskEditor({ ctx, taskId, groupId }: Props) {
     }
   }
 
-  const className = ctx.groups.find((g) => g.id === classId)?.name ?? "the class";
+  const className = (classId != null && ctx.nameOf(classId)) || "the class";
 
   return (
     <div className="cls-page cls-editor">
-      <h1 className="cls-h1">Edit list for {className}</h1>
-      <p className="cls-notice">
-        {locked
-          ? "Students have answered this list. You can change wording, answers, solutions and points; everyone is regraded at once. Questions, parts and choices can't be added or removed."
-          : "Changes apply to this class only. Your library list stays as it is."}
-      </p>
-
-      <div className="cls-box cls-form">
-        <label className="fld">
-          <span>Title for students</span>
-          <input value={draft.title} onChange={(e) => update((d) => ({ ...d, title: e.target.value }))} />
-        </label>
+      <div className="cls-edhead">
+        <input
+          className="cls-title-input"
+          value={draft.title}
+          placeholder="Title for students"
+          aria-label="Title for students"
+          onChange={(e) => update((d) => ({ ...d, title: e.target.value }))}
+        />
+      </div>
+      <div className="cls-edmeta">
+        <span className="cls-muted cls-edmeta-text">
+          For <strong>{className}</strong>.{" "}
+          {locked
+            ? "Students have answered this list: wording, answers, solutions and points can change (everyone is regraded at once); questions, parts and choices can't be added or removed."
+            : "Changes apply to this class only. Your own list stays as it is."}
+        </span>
+        <span className="cls-edtools">
+          <EditTips />
+        </span>
       </div>
 
       <QuestionsForm

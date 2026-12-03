@@ -19,7 +19,7 @@ import Kebab, { type KebabItem } from "./Kebab";
 import QuestionResults from "./QuestionResults";
 import SearchPick from "./SearchPick";
 import { pathOf } from "./routes";
-import { DAY, dayLabel, errText, KIND_LABEL, LIST_CHANNEL, pct, relDay, whenLabel } from "./format";
+import { DAY, dayLabel, errText, KIND_LABEL, LIST_CHANNEL, pct, relDay, toggled, whenLabel } from "./format";
 
 /** The Exercise lists tab: no names, safe to project. Lists by section, each
  *  expanding to its questions with the class's answers. */
@@ -30,8 +30,9 @@ const POLL_MS = 15_000;
 const CURRENT_AFTER_DUE = 2 * DAY;
 const CURRENT_AFTER_START = 7 * DAY;
 
-type Section = "current" | "upcoming" | "past" | "archived";
+type Section = "notyet" | "current" | "upcoming" | "past" | "archived";
 const SECTIONS: { id: Section; title: string; open: boolean }[] = [
+  { id: "notyet", title: "Not handed out", open: true },
   { id: "current", title: "Current", open: true },
   { id: "upcoming", title: "Upcoming", open: true },
   { id: "past", title: "Past", open: false },
@@ -40,6 +41,7 @@ const SECTIONS: { id: Section; title: string; open: boolean }[] = [
 
 function sectionOf(t: Task, now: number): Section {
   if (t.archivedAt) return "archived";
+  if (!t.startsAt) return "notyet";
   const start = Date.parse(t.startsAt);
   if (start > now) return "upcoming";
   if (t.dueAt) return Date.parse(t.dueAt) > now - CURRENT_AFTER_DUE ? "current" : "past";
@@ -152,7 +154,7 @@ export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCt
       const hay = `${t.title} ${KIND_LABEL[t.kind]}`.toLowerCase();
       if (words.every((w) => hay.includes(w))) m.get(sectionOf(t, now))!.push(t);
     }
-    m.get("upcoming")!.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    m.get("upcoming")!.sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""));
     return m;
   }, [tasks, filter]);
 
@@ -184,7 +186,7 @@ export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCt
     });
 
   function remove(t: Task) {
-    if (!window.confirm(`Delete “${t.title}” for good? All answers to it are deleted too.`)) return;
+    if (!window.confirm(`Delete “${t.title}” for good?${t.startsAt ? " All answers to it are deleted too." : ""}`)) return;
     void run("delete the list", async () => {
       await deleteTask(t.id);
       await reload();
@@ -201,6 +203,12 @@ export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCt
 
   const menuOf = (t: Task): KebabItem[] => {
     const progress = { label: "View progress", onClick: () => show({ kind: "progress", task: t }) };
+    const edit = {
+      label: "Edit in new tab",
+      onClick: () => window.open(pathOf({ page: "task", taskId: t.id, groupId: t.groupId, title: t.title }, ctx.nameOf), "_blank"),
+    };
+    if (!t.startsAt && !t.archivedAt)
+      return [{ label: "Hand out …", onClick: () => setDueOf(t) }, edit, { label: "Delete …", onClick: () => remove(t), danger: true }];
     return t.archivedAt
       ? [
           { label: "Restore", onClick: () => archive(t, false) },
@@ -208,9 +216,9 @@ export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCt
           { label: "Delete for good …", onClick: () => remove(t), danger: true },
         ]
       : [
-          { label: "Edit in new tab", onClick: () => window.open(pathOf({ page: "task", taskId: t.id, groupId: t.groupId, title: t.title }, ctx.nameOf), "_blank") },
+          edit,
           progress,
-          ...(t.dueAt
+          ...(t.dueAt && !group.archivedAt
             ? [{ label: Date.parse(t.dueAt) <= Date.now() ? "Reopen: new due date …" : "Change due date …", onClick: () => setDueOf(t) }]
             : []),
           { label: "Archive", onClick: () => archive(t, true) },
@@ -221,7 +229,7 @@ export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCt
 
   return (
     <>
-      <div className="cls-search">
+      {!group.archivedAt && <div className="cls-search">
         <SearchPick
           items={searchable}
           label="Hand out a list: search the library …"
@@ -234,7 +242,7 @@ export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCt
           empty="No list matches."
           onAdd={(s) => setAssign(s.id)}
         />
-      </div>
+      </div>}
       <div className="cls-bar">
         <input
           className="cls-filter"
@@ -320,14 +328,6 @@ export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCt
   );
 }
 
-/** A copy of the set with `v` added, or removed if it was there. */
-function toggled<T>(s: Set<T>, v: T): Set<T> {
-  const n = new Set(s);
-  if (n.has(v)) n.delete(v);
-  else n.add(v);
-  return n;
-}
-
 /** Where a handed-out list came from, in a few words. */
 function originOf(t: Task, sets: Map<number, QSet>): string {
   const s = t.setId != null ? sets.get(t.setId) : undefined;
@@ -341,6 +341,7 @@ function originOf(t: Task, sets: Map<number, QSet>): string {
 function statusOf(t: Task): { text: string; tone: string; sub: string } {
   const now = Date.now();
   if (t.archivedAt) return { text: "archived", tone: "cls-st-muted", sub: dayLabel(t.archivedAt) };
+  if (!t.startsAt) return { text: "not handed out", tone: "cls-st-muted", sub: "students don't see it" };
   if (Date.parse(t.startsAt) > now)
     return { text: `starts ${dayLabel(t.startsAt)}`, tone: "cls-st-muted", sub: t.dueAt ? `due ${dayLabel(t.dueAt)}` : "" };
   if (t.dueAt && Date.parse(t.dueAt) <= now) return { text: "closed", tone: "cls-st-muted", sub: `was due ${dayLabel(t.dueAt)}` };
@@ -393,14 +394,18 @@ function ListRow(props: {
             {[props.origin, `${n} question${n === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}
           </span>
         </button>
-        <div className="cls-xlist-col" title={`${done} of ${students} students answered every question`}>
-          <span>
-            {done} / {students} done
-          </span>
-          <span className="cls-done-bar">
-            <b style={{ width: `${students ? Math.round((done / students) * 100) : 0}%` }} />
-          </span>
-        </div>
+        {t.startsAt ? (
+          <div className="cls-xlist-col" title={`${done} of ${students} students answered every question`}>
+            <span>
+              {done} / {students} done
+            </span>
+            <span className="cls-done-bar">
+              <b style={{ width: `${students ? Math.round((done / students) * 100) : 0}%` }} />
+            </span>
+          </div>
+        ) : (
+          <div className="cls-xlist-col" />
+        )}
         <div className="cls-xlist-col">
           <span className={status.tone}>{status.text}</span>
           <small>{status.sub}</small>

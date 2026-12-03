@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import type { PartKey, TaskAnswer, TaskPart, TaskQuestion } from "../../types";
+import type { AnswerType, PartKey, TaskAnswer, TaskPart, TaskQuestion } from "../../types";
 import { countChoices, groupAnswers } from "../../answerStats";
 import MathText from "../MathText";
 import { partKeyText } from "./format";
@@ -57,8 +57,8 @@ export default function QuestionResults({ question: q, answers, keys, students, 
                 {button(p)}
               </div>
             )}
-            {p.type === "number" ? (
-              <NumberRows answers={answers.get(p.id) ?? []} />
+            {p.type !== "choice" ? (
+              <TypedRows type={p.type} answers={answers.get(p.id) ?? []} />
             ) : (
               <ChoiceRows part={p} answers={answers.get(p.id) ?? []} correct={keys.get(p.id)?.key.correct ?? []} />
             )}
@@ -116,10 +116,10 @@ function Row({ correct, children, count }: { correct: boolean; children: ReactNo
   );
 }
 
-/** The numbers given, equal values together, in the order they came in. */
-function NumberRows({ answers }: { answers: TaskAnswer[] }) {
+/** The numbers or words given, equal ones together, in the order they came in. */
+function TypedRows({ type, answers }: { type: AnswerType; answers: TaskAnswer[] }) {
   const [all, setAll] = useState(false);
-  const groups = groupAnswers("number", [], answers);
+  const groups = groupAnswers(type, [], answers);
   if (groups.length === 0) return null;
   const visible = all ? groups : groups.slice(0, SHOW_ROWS);
   return (
@@ -151,7 +151,7 @@ function ChoiceRows({ part, answers, correct }: { part: TaskPart; answers: TaskA
           <MathText text={c.text} />
         </Row>
       ))}
-      {part.type === "multiple" && !none && (
+      {!none && (
         <div className="cls-res-row cls-res-all">
           <span>
             All correct<span className="cls-reveal"> ({letters.join(" + ")}, nothing else)</span>

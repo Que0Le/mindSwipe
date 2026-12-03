@@ -232,9 +232,9 @@ export default function App() {
     window.history.pushState({ ms: "author" }, "", "/author");
   }, []);
 
-  const openClass = useCallback(() => {
+  const openClass = useCallback((path = "/classes") => {
+    window.history.pushState({ ms: "class" }, "", path);
     setView("class");
-    window.history.pushState({ ms: "class" }, "", "/classes");
   }, []);
 
   const openTask = useCallback((id: number) => {

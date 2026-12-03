@@ -28,8 +28,9 @@ Switch persona with the menu at the top right.
    - *Students*: filter by class 7A / 7B and open a student.
 4. **Moderation**, still Ms. Schmidt: dashboard → playlist **Fortgeschritten** →
    first card → *Details*. Two comments are waiting: approve one, reject the spam.
-5. **Classroom** (Phase 3), still Ms. Schmidt → **Classroom**
-   - *Home*: groups 7A and 7B, nothing about students (it may be projected).
+5. **Classroom** (Phase 3), still Ms. Schmidt. Her home has **Classes** and
+   **Exercise lists**.
+   - *Classes*: groups 7A and 7B, nothing about students (it may be projected).
    - *7A* → *Exercise lists*: no names, safe to project. Expand a list: each
      question as students see it, with how many gave each answer (per choice,
      or the numbers in the order they came in). Right answers stay hidden:
@@ -40,15 +41,21 @@ Switch persona with the menu at the top right.
      per student, change the due date (*Reopen* on a closed list), archive
      (restore or delete for good under *Archived*). After the due date
      students can only look at a list, no longer answer it.
-     Search the library to hand a list out.
+     Search the exercise lists to hand one out.
    - *Presenting* (top right): projector colours, larger text, no Follow-up
      tab, answers hidden again. Switch it off at the desk.
-   - *Library*: templates Math 7 / Math 8 and her copies; one copy offers the
-     template's newer version. Pick questions into a new set, assign a set.
+   - *Exercise lists*: her lists and the templates Math 7 / Math 8, each
+     with the classes that have it. One copy offers the template's newer
+     version. Tick questions to save them as a new list or *Add to list …*
+     (one of hers); *Hand out* to one or several classes at once.
      *New list*: the form on the left, the question being edited on the
      right as students get it (*Before* / *After answering*). Every text
      field takes maths: `$x$` or `\(x\)` in a line, `$$x$$` or `\[x\]` as a
      block; Ctrl+M wraps the selection in `$…$`.
+   - Class ⋮ (next to *Presenting*): *Name and period …*, *New school year
+     …* (new group for next year with the chosen students and copies of
+     the chosen lists, waiting under *Not handed out*; the old class goes
+     to *Past* on Home), *Archive …*. Run `npm run demo:reset` afterwards.
    - *Follow-up* opens hidden: *Show*, or double-click the tab; switching
      tabs hides it again.
    - *Follow-up* tab (private): who hasn't finished an open list, who is
