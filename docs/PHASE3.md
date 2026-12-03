@@ -231,7 +231,9 @@ device cannot be prevented by the app.
   subjects of their lists, A to Z), and each list shows its subject. *Sort
   by* (top right): newest, due date, to do first, or subject; kept on the
   device. The class page has its own *Sort by* (newest, due date, title,
-  average lowest first) within each section.
+  average lowest first) within each section. *Exercise lists* sorts by title
+  in its sections, or across all lists by recently changed, most handed out
+  or most questions (each row then says where it belongs).
 - A student's archive (2026-12-03, `0030_student_archive.sql`): two weeks after
   its due date a list leaves the student's home by itself, into *Archived*
   (collapsed, at the bottom). ⋮ on a list: *Archive* once the due date has

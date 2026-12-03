@@ -17,6 +17,8 @@ import AssignDialog from "./AssignDialog";
 import { asTaskQuestion, keyLabel, relDay, toggled } from "./format";
 import Dialog from "./Dialog";
 import SubjectSwitch, { useSubject } from "./SubjectSwitch";
+import SortSelect from "./SortSelect";
+import { useStoredChoice } from "./useStored";
 
 type Shelf = "all" | "templates" | "mine";
 
@@ -34,6 +36,16 @@ interface Use {
 /** Exercise lists: our templates and my lists, for all my classes at once.
  *  Each list shows which classes have it; preview exactly what students see,
  *  pick questions into a new list, copy, edit, hand out to several classes. */
+// How the lists are ordered inside each section; kept on the device.
+type LibSort = "title" | "changed" | "used" | "size";
+const SORTS: readonly LibSort[] = ["title", "changed", "used", "size"];
+const SORT_LABEL: Record<LibSort, string> = {
+  title: "title",
+  changed: "recently changed",
+  used: "most handed out",
+  size: "most questions",
+};
+
 export default function Library({ ctx, groupId }: Props) {
   const { groups, go, tenantId } = ctx;
   const [sets, setSets] = useState<QSet[] | null>(null);
@@ -133,20 +145,38 @@ export default function Library({ ctx, groupId }: Props) {
   // Group the list: templates by pack and folder, mine by subject (if I have
   // several) and folder.
   const bySubject = subjects.length > 1;
+  /** Where a list belongs: its template pack, or my subject (if I have several) and topic. */
+  const placeOf = useCallback(
+    (s: QSet) =>
+      s.packId
+        ? `${s.packTitle ?? "Template"}${s.folder ? ` · ${s.folder}` : ""}`
+        : [bySubject ? (s.subject ?? "No subject") : null, s.folder].filter(Boolean).join(" · ") || "No topic",
+    [bySubject]
+  );
+  const [sort, setSort] = useStoredChoice<LibSort>("ms_lists_sort", SORTS, "title");
   const sections = useMemo(() => {
+    const byTitle = (a: QSet, b: QSet) => a.title.localeCompare(b.title);
+    const cmp = {
+      title: byTitle,
+      changed: (a: QSet, b: QSet) => b.updatedAt.localeCompare(a.updatedAt) || byTitle(a, b),
+      used: (a: QSet, b: QSet) => usesOf(b).length - usesOf(a).length || byTitle(a, b),
+      size: (a: QSet, b: QSet) => b.questionCount - a.questionCount || byTitle(a, b),
+    }[sort];
+    // By title: in sections. Any other order only means something across all
+    // lists, so then one list, each saying where it belongs.
+    if (sort !== "title") return [[`${SORT_LABEL[sort]} first`, [...shown].sort(cmp)]] as [string, QSet[]][];
     const m = new Map<string, QSet[]>();
     for (const s of shown) {
-      const head = s.packId
-        ? `${s.packTitle ?? "Template"} · ${s.folder ?? "Other"}`
-        : ["My library", bySubject ? (s.subject ?? "No subject") : null, s.folder].filter(Boolean).join(" · ");
+      const head = s.packId ? `${s.packTitle ?? "Template"} · ${s.folder ?? "Other"}` : `My library · ${placeOf(s)}`;
       m.set(head, [...(m.get(head) ?? []), s]);
     }
+    for (const list of m.values()) list.sort(cmp);
     return [...m.entries()].sort(([a], [b]) => {
       const am = a.startsWith("My library") ? 0 : 1;
       const bm = b.startsWith("My library") ? 0 : 1;
       return am - bm || a.localeCompare(b);
     });
-  }, [shown, bySubject]);
+  }, [shown, sort, usesOf, placeOf]);
 
   const cur = sets?.find((s) => s.id === selected) ?? null;
   useEffect(() => {
@@ -261,6 +291,8 @@ export default function Library({ ctx, groupId }: Props) {
             {l}
           </button>
         ))}
+        <span className="cls-grow" />
+        <SortSelect value={sort} options={SORTS} labels={SORT_LABEL} onChange={setSort} />
       </div>
       <SubjectSwitch subjects={subjects} value={subject} onChange={setSubject} />
       {allTags.length > 0 && (
@@ -305,6 +337,7 @@ export default function Library({ ctx, groupId }: Props) {
                       {s.title}
                       <small>
                         {s.questionCount} question{s.questionCount === 1 ? "" : "s"}
+                        {sort !== "title" && ` · ${placeOf(s)}`}
                         {s.tags.length > 0 && ` · ${s.tags.join(", ")}`}
                       </small>
                     </span>

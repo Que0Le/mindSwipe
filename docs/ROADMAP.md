@@ -590,7 +590,7 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [x] Subjects: each teacher's own per class, one per list; a teacher sees only
       their subjects' lists, with a switch when they have several (`0028`, `0029`);
       students filter their lists by subject
-- [x] Sort by on the class page and on the student's home
+- [x] Sort by on the class page, on *Exercise lists* and on the student's home
 - [x] Students archive lists after the due date; automatically after two weeks (`0030`)
 - [x] New school year: period, archive / restore, next year's group with
       chosen students and copies of lists (`0024`)
