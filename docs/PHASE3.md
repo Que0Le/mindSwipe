@@ -47,8 +47,8 @@ features.
   - *Choice*: exactly the correct choices. Students always get checkboxes, so
     how many are right shows only if the question says so. (Was "single" and
     "multiple".)
-  Free algebra (`2(x+1)`) later. Later too: "accept this answer" on the
-  follow-up, for spellings the teacher did not foresee.
+  - Later: free algebra (`2(x+1)`), and "accept this answer" on the results,
+    for spellings the teacher did not foresee.
 - The result is what counts; no automatic credit for working steps. The teacher
   can override a score or fix a key and regrade.
 - Maths is written as `$...$`, `$$...$$`, `\$` and rendered with KaTeX
@@ -77,13 +77,15 @@ The command set is **not fixed yet**; it depends on real worksheets. Draft:
 
 **Prepare → Hand out → Check → Follow up**
 
-- **Home:** my groups. What needs attention is in each class's private *Follow-up* tab.
-- **Library:** browse templates and my sets, preview exactly what students see,
-  collect questions, see "already used with this group".
+- **Home:** *Classes* and *Exercise lists*. Nothing about students (it may be
+  projected); what needs attention is in each class's private *Follow-up* tab.
+- **Exercise lists** (was "Library"): templates and my lists for all my classes,
+  preview exactly what students see, tick questions into a new or existing
+  list, see which classes have each list, filter by tags.
 - **Group page:** current and upcoming tasks, topics covered, private notes,
   class results. No student names here, because teachers project their screen.
 - **Students view:** behind a small icon, list left and details right.
-- **Assign to the group:** *Assign* → recent sets first → type → now or later.
+- **Hand out:** to one or several classes at once → type → now or later.
 - **Individual follow-up:** suggest "needs support" and "ready for more"; the
   teacher edits and sends. Students never see who got what.
 - Show trends with reasons, not predictions.
@@ -121,11 +123,12 @@ device cannot be prevented by the app.
 4. **Individual follow-up.**
 5. **Graded tests.**
 
-### Built so far (steps 0–3)
+### Built so far (steps 0–3, and the start of 4)
 
 - Database: `supabase/migrations/0019_classroom.sql`, tested by
-  `supabase/tests/classroom_test.sql` (`npm run test:db`). Demo data:
-  `supabase/seed/0020_classroom_demo.sql` (packs Math 7 and Math 8, tasks in 7A/7B).
+  `supabase/tests/classroom_test.sql` (`npm run test:db`). Demo data: School 1
+  (`supabase/seed/school1.mjs`, `npm run demo:school1`; [DEMO.md](DEMO.md)):
+  9A/9B/9C, four teachers, weekly homework and in-class checks, week 3.
 - A handed-out task is a frozen copy. Students read `task.content` (no keys) and
   answer through `submit_answers()`, which grades in the database and returns
   the verdict and solution for answered parts only. The first answer counts.
@@ -136,13 +139,13 @@ device cannot be prevented by the app.
 - The import format is the draft above plus English aliases, and the `exam`
   class is read as-is. Both wait for real worksheets (open question 1).
 - The class page (from the teacher's sketch, 2026-11-30): tabs *Exercise lists*
-  and *Members*. A list expands to its questions as students see them, with the
-  answers given: per choice (plus "all correct" for several right choices), or
-  the numbers in the order they came in (equal numbers grouped, so `0,5` =
-  `1/2`); counts only, no percentages, and never sorted, so the order gives
-  nothing away. Which answer is right stays hidden until "12 of 27" is clicked
-  (one question) or *Show all answers* (every one); collapsing the list hides
-  them again. Names only in the overlays and the Members tab. A handed-out
+  and *Members*. A list expands to its questions as students see them. The
+  answers given stay hidden until "12 of 27" is clicked (one question) or *Show
+  all answers* (every one), since they give the solution away as much as a
+  green mark (2026-12-03); collapsing the list hides them again. Shown: per
+  choice (plus "all correct"), or the numbers and words in the order they came
+  in (equal ones grouped, so `0,5` = `1/2` and "Pythagoras" = "pythagoras"),
+  the right ones marked; counts only, no percentages, never sorted. Names only in the overlays and the Members tab. A handed-out
   list can be edited for its class (`0020_task_edit.sql`): everything until the
   first answer, then only wording, keys, solutions and points.
 - *Members* tab (`0021_class_members.sql`): teachers and students of the class;
@@ -197,12 +200,26 @@ device cannot be prevented by the app.
   folder, tags (chips; Enter or comma adds one, at most 20) and *Import
   LaTeX* / *Edit tips* below; the note under them, any length, resizable.
   Tags show in *Exercise lists*, where picking tags (one or several: lists
-  with all of them) narrows the lists; a tag on the open list picks it too. *Edit tips* and the import box copy an
-  example worksheet (`exampleTex.ts`); copying also works over plain http.
+  with all of them) narrows the lists; a tag on the open list picks it too.
+- *Edit tips* (next to *Import LaTeX*, also in a class's copy): maths forms
+  and multi-line blocks (`aligned`, `gathered`, `cases`, `array`), each copied
+  with a click, and an example worksheet for the import (`exampleTex.ts`; the
+  import box copies or loads it too). Copying also works over plain http.
+- Exercise lists home (2026-12-03): *Hand out* to several classes at once;
+  each list shows the classes that have it; ticked questions become a new list
+  or go to the end of one of mine (*Add to list …*, `0025_add_to_set.sql`, as
+  copies). In the editor: *+ Sub-question c)* and *+ Choice*.
+- One subject per teacher (2026-12-03, `0028_task_subject.sql`): a handed-out
+  list records its teacher's subject in the class. A teacher sees, changes and
+  follows up only their own lists and those of their subject (a co-teacher has
+  the same subject); a class's other subjects stay out of sight, homeroom
+  teachers included. Students see every list of their class. *New school
+  year* copies only the caller's lists.
 - In the app, "exercise list" replaces "set" and "task" (the code keeps the old
   names).
-- Not yet: drawings as images, the
-  teacher's score override (the table exists, no screen; step 5).
+- Not yet: drawings as images; the teacher's score override (the table
+  exists, no screen; step 5); "accept this answer"; handing out to single
+  students (step 4).
 
 ## Before real pupils
 

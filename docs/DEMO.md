@@ -1,89 +1,92 @@
-# Demo
+# Demo: School 1
 
-Runs on the dev box: **http://192.168.178.38:8080** (home network only).
-Persona password: `demo1234`.
+Runs on the dev box: **http://192.168.178.38:8080** (home network only), or the
+dev server (`npm run dev`, port 5180). Every password is `demo1234`.
 
-## Reset between runs
+## Load or reset
 
 ```powershell
-npm run demo:reset      # from the repo root, then reload the browser
+npm run demo:school1    # from the repo root, then reload the browser
 ```
 
-It puts all app data back to the saved starting point and moves dates forward, so
-"due today" and the deadlines look the same on any day. Everything added or
-changed since the snapshot is **deleted**.
+**This deletes all app data and all accounts on the dev box** and builds School 1
+from [`supabase/seed/school1.mjs`](../supabase/seed/school1.mjs). Run it again to
+start over. Dates are counted from the day it runs, so it is always the third
+week of the school year: weeks 1 and 2 are over, week 3 is under way. The same
+answers come out every time (a fixed random seed).
+
+Signed-in browsers lose their account when it runs: pick a persona again in the
+menu (top right).
+
+## The school
+
+| Class | Students | Homeroom teacher |
+| --- | --- | --- |
+| 9A | 10 | Frau Weber |
+| 9B | 13 | Herr Schulz |
+| 9C | 15 | Frau Yilmaz |
+
+| Teacher | Teaches (all three classes) | Sign in |
+| --- | --- | --- |
+| Frau Weber | Mathe, Chemie | `weber@school1.demo` |
+| Mr. Clarke | Englisch | `clarke@school1.demo` |
+| Herr Schulz | Deutsch | `schulz@school1.demo` |
+| Frau Yilmaz | Physik | `yilmaz@school1.demo` |
+
+Each subject has its lesson on one weekday (Englisch Monday, Mathe Tuesday,
+Chemie Wednesday, Deutsch Thursday, Physik Friday), 9A first, then 9B and 9C.
+Per subject and week:
+
+- a **Lernkontrolle** (in class): a few questions during the lesson, closed 30
+  minutes later. This week's are *Upcoming* until their day;
+- a **Hausaufgabe** (homework), given after the lesson and due before the
+  lesson a week later. Last week's is closing this week; this week's is open,
+  and most students haven't done it yet.
+
+Each teacher also has one list not handed out yet (tag *Entwurf*). Lists carry
+the tags *Woche 1–3*, *Hausaufgabe* or *Lernkontrolle*. Questions use all three
+answer types (number, text, choice).
+
+The students are made up. Their answers follow how good and how diligent each
+one is: in every class one student rarely does homework and one struggles, so
+*Follow-up* has something to show. Wrong answers are the typical ones (`5,2`
+instead of `4,8`, "Elecktron", "have seen" for "saw").
+
+Students in the persona menu: **Mia Becker** (9A, strong), **Jonas Wolf** (9B,
+average), **Emre Kaya** (9C, weak). Any other student: *Class login…* with the
+user name from the class's *Members* tab and `demo1234`. User names are the
+first name, then 9, the class (1 = 9A, 2 = 9B, 3 = 9C) and the seat: `mia9101`,
+`jonas9201`, `emre9301`.
 
 ## Walkthrough (about 10 minutes)
 
-Switch persona with the menu at the top right.
-
-1. **Public visitor** (open network): swipe a few cards, answer one, open
-   *Details*. Point out the ad: this is the free tier.
-2. **Alex** (student, paid school): no ad. Show assignments and playlists. Tap
-   **Due today: 9**, get one wrong on purpose, then go home: the count drops.
-3. **Ms. Schmidt** (teacher, same school) → **Class dashboard**
-   - *Overview*: plain-language conclusions, such as who is at risk. Switch
-     "Viewing as" to the Mathematik teacher.
-   - *Content*: which playlists are too easy or too hard; 📊 shows each card.
-   - *Students*: filter by class 7A / 7B and open a student.
-4. **Moderation**, still Ms. Schmidt: dashboard → playlist **Fortgeschritten** →
-   first card → *Details*. Two comments are waiting: approve one, reject the spam.
-5. **Classroom** (Phase 3), still Ms. Schmidt. Her home has **Classes** and
-   **Exercise lists**.
-   - *Classes*: groups 7A and 7B, nothing about students (it may be projected).
-   - *7A* → *Exercise lists*: no names, safe to project. Expand a list: each
-     question as students see it, with how many gave each answer (per choice,
-     or the numbers in the order they came in). Right answers stay hidden:
-     click "12 of 27" on a question, or *Show all answers*. Lists are grouped
-     into Current / Upcoming / Past / Archived, with a filter; new answers
-     appear by themselves. ⋮ on a question: who answered what. ⋮ on a list:
-     edit in a new tab (locked to wording and keys once answered), progress
-     per student, change the due date (*Reopen* on a closed list), archive
-     (restore or delete for good under *Archived*). After the due date
-     students can only look at a list, no longer answer it.
-     Search the exercise lists to hand one out.
-   - *Presenting* (top right): projector colours, larger text, no Follow-up
-     tab, answers hidden again. Switch it off at the desk.
-   - *Exercise lists*: her lists and the templates Math 7 / Math 8, each
-     with the classes that have it. One copy offers the template's newer
-     version. Tick questions to save them as a new list or *Add to list …*
-     (one of hers); *Hand out* to one or several classes at once.
-     *New list*: the form on the left, the question being edited on the
-     right as students get it (*Before* / *After answering*). Every text
-     field takes maths: `$x$` or `\(x\)` in a line, `$$x$$` or `\[x\]` as a
-     block; Ctrl+M wraps the selection in `$…$`.
-   - Class ⋮ (next to *Presenting*): *Name and period …*, *New school year
-     …* (new group for next year with the chosen students and copies of
-     the chosen lists, waiting under *Not handed out*; the old class goes
-     to *Past* on Home), *Archive …*. Run `npm run demo:reset` afterwards.
-   - *Follow-up* opens hidden: *Show*, or double-click the tab; switching
-     tabs hides it again.
-   - *Follow-up* tab (private): who hasn't finished an open list, who is
-     well below the class on the last five lists.
-   - *Members* tab: teachers and students. Search the school and *Add*; *New
-     student* creates a login, shown once; ⋮ → new password or remove. In a private window, use
-     *Class login…* in the menu with it, open the task, answer.
-6. **Prof. Rivera** (private school) → **Author a card**: the studio with
-   playlists and topics. Create and publish a card.
-
-Then `npm run demo:reset`.
-
-## Changing the starting point
-
-Set the app up the way every demo should begin (through the app), then:
-
-```powershell
-npm run demo:snapshot   # replaces the saved starting point
-```
-
-Take it from a clean state: reset first, make your changes, then snapshot.
+1. **Frau Weber** → *Classes*: 9A, 9B, 9C (nothing about students: it may be
+   projected).
+2. *9A* → *Exercise lists*: her Mathe and Chemie lists only (each teacher
+   sees their own subject), *Current* first. Expand a Lernkontrolle: each
+   question as students see it. The answers given, and which is right, stay
+   hidden until "8 of 10" or *Show all answers*.
+   *Presenting* (top right) for the projector.
+3. *Follow-up* (*Show*): overdue homework with who hasn't started or finished,
+   and who is well below the class.
+4. *Members*: teachers and students, logins, new password.
+5. *Exercise lists* (top): her 14 lists, tags to filter (*Woche 3*,
+   *Entwurf*), which classes have each list. Tick questions into a new list or
+   *Add to list …*; *Hand out* to several classes at once.
+6. Open a list → *Edit*: the editor with the student's view on the right,
+   *Edit tips* for maths, *Import LaTeX*.
+7. Class ⋮: *Name and period …*, *New school year …*, *Archive …*.
+8. **Emre Kaya** (phone width): this week's homework to do, closed
+   Lernkontrollen to look back at. Answer a homework question.
+9. Back as **Frau Weber**: the answer appears in 9C within 15 seconds.
 
 ## Limits
 
-- Accounts and passwords are not part of the snapshot.
-- Bookmarks ("save") live only in the browser and are not reset.
-- The public visitor starts empty in a new private window.
-- The dev box serves a built copy of the app: code changes need a rebuild and copy
-  to `~/mindswipe/web/site`.
-- Another host needs its own snapshot, and the two `demo:` scripts in
-  `package.json` point at `dev1-u26`. **Never run them against real user data.**
+- Only the dev box (`dev1-u26` in `package.json`). **Never run it against real
+  user data.**
+- The feed (swiping cards) and the Phase 2 screens have no content in School 1.
+- Bookmarks ("save") live in the browser and are not reset.
+- The dev box serves a built copy of the app: code changes need a rebuild and
+  copy to `~/mindswipe/web/site`.
+- The old demo (Lincoln High) was deleted on 2026-12-03; backups from before
+  are in `~/mindswipe/backups/` on the dev box.

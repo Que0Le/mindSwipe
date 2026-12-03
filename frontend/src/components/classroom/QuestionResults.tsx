@@ -15,16 +15,18 @@ interface Props {
   keys: Map<number, { key: PartKey }>;
   /** Students in the class, for "12 of 27". */
   students: number;
-  /** The correct answers are marked (green). */
+  /** The answers given are shown, the correct ones marked (green). Until
+   *  then only the question: typed answers and choice counts give the
+   *  solution away as much as a green mark. */
   shown: boolean;
   onToggle: () => void;
   /** The question's ⋮ menu. */
   menu: ReactNode;
 }
 
-/** A question as students see it, with the class's answers under each part:
- *  per choice, or the numbers given in the order they came in. Which answer
- *  is right stays hidden until "12 of 27" is clicked. No names. */
+/** A question as students see it. After "12 of 27" (or *Show all answers*):
+ *  the class's answers under each part, per choice or the numbers and words
+ *  given in the order they came in, the right ones marked. No names. */
 export default function QuestionResults({ question: q, answers, keys, students, shown, onToggle, menu }: Props) {
   const single = q.parts.length === 1;
   const button = (p: TaskPart) => (
@@ -58,9 +60,9 @@ export default function QuestionResults({ question: q, answers, keys, students, 
               </div>
             )}
             {p.type !== "choice" ? (
-              <TypedRows type={p.type} answers={answers.get(p.id) ?? []} />
+              shown && <TypedRows type={p.type} answers={answers.get(p.id) ?? []} />
             ) : (
-              <ChoiceRows part={p} answers={answers.get(p.id) ?? []} correct={keys.get(p.id)?.key.correct ?? []} />
+              <ChoiceRows part={p} answers={answers.get(p.id) ?? []} correct={keys.get(p.id)?.key.correct ?? []} shown={shown} />
             )}
           </div>
         ))}
@@ -138,10 +140,11 @@ function TypedRows({ type, answers }: { type: AnswerType; answers: TaskAnswer[] 
   );
 }
 
-/** Every choice in the students' order, with how many ticked it. */
-function ChoiceRows({ part, answers, correct }: { part: TaskPart; answers: TaskAnswer[]; correct: string[] }) {
+/** Every choice in the students' order; once shown, with how many ticked it. */
+function ChoiceRows(props: { part: TaskPart; answers: TaskAnswer[]; correct: string[]; shown: boolean }) {
+  const { part, answers, correct } = props;
   const counts = countChoices(part.choices, answers);
-  const none = answers.length === 0;
+  const none = answers.length === 0 || !props.shown;
   const letters = part.choices.flatMap((c, i) => (correct.includes(c.id) ? [LETTERS[i]] : []));
   return (
     <div className="cls-res-rows">

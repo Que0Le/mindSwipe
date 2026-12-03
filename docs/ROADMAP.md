@@ -558,31 +558,41 @@ years 7–10. Kept generic: nothing specific to one school system.
 
 ### 1. Foundations (migration `0019_classroom.sql`)
 - [x] Groups and student logins: user name + password, no email address
-- [x] Questions with parts, points; number / fraction / choice answers
+- [x] Questions with parts, points; number / text / choice answers (`0026`)
 - [x] Answer keys unreadable by students; grading in the database
 - [ ] Import format, agreed from real worksheets. A draft is built
       (`\aufgabe`, `\teil`, `\loesung`, …) and the `exam` class is read;
       both wait for the two real worksheets (open question 1)
 
 ### 2. Library and templates
-- [x] Browse, preview, basket, "already used with this group"
+- [x] Browse, preview, tick questions into a new list or *Add to list*
+      (`0025`), which classes have each list, tags and tag filter (`0027`)
 - [x] Course-pack templates with topic folders that a teacher clones;
       template fixes are offered, never forced
-- [x] Form editor; LaTeX paste / import with preview; printable style file
-      (`frontend/public/latex/mindswipe.sty`)
+- [x] Form editor with split preview and *Edit tips*; LaTeX paste / import
+      with preview; printable style file (`frontend/public/latex/mindswipe.sty`)
 - [x] Create and delete sets
 - [ ] Drawings attached as images (needs Supabase Storage)
 
 ### 3. Classroom
-- [x] Assign to a group by type (in class, homework, extra), now or later
-- [x] Group page: tasks, topics covered, notes, results; fix a key and regrade
-- [x] Students answer tasks: one question at a time, solution after each
-- [ ] Change a task's due date after handing it out (the database allows it,
-      no screen yet)
+- [x] Hand out by type (in class, homework, extra), now or later, to one or
+      several classes
+- [x] Group page: lists grouped Current / Upcoming / Past / Archived, results
+      per question (right answers hidden until asked), *Presenting* mode
+- [x] Edit a handed-out list for its class (`0020`); archive (`0022`)
+- [x] Students answer: one question at a time, solution after each; closed
+      after the due date (`0023`); change the due date or reopen
+- [x] *Members* tab: add and remove students and co-teachers, logins (`0021`)
+- [x] Readable URLs (`/classes/12--7a`, `/lists/8--fractions`)
+- [x] New school year: period, archive / restore, next year's group with
+      chosen students and copies of lists (`0024`)
 
 ### 4. Individual follow-up
-- [ ] Student list with details; daily and per-task progress
-- [ ] Assign to individuals, with support / stretch suggestions
+- [x] *Follow-up* tab (private): who hasn't finished an open list, who is
+      well below the class; progress per student for each list
+- [ ] Student details: daily progress, trends with reasons
+- [ ] Hand out to individuals, with support / stretch suggestions
+- [ ] "Accept this answer" on the results (a spelling the key missed)
 
 ### 5. Graded tests
 - [ ] Hidden until open, one attempt, time window, autosave and recovery

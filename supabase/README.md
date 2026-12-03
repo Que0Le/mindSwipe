@@ -21,15 +21,19 @@ Studio is at the same URL (basic auth, user `supabase`, password in the box
 
 ## Folders
 
-- `migrations/` — `0001`–`0023`, applied in order. Run only the new files on an
+- `migrations/` — `0001`–`0028`, applied in order. Run only the new files on an
   existing database. `0019` is the Phase 3 classroom, `0020` edits a handed-out
   exercise list, `0021` adds and removes class members, `0022` archives a
-  handed-out list, `0023` refuses answers after the due date.
-- `seed/` — demo personas, classes and content. `0020_classroom_demo.sql` adds
-  our course packs and Ms. Schmidt's classroom (needs `0019`). `gen-seed.mjs` turns
-  `../questions_gymnasium.json` into SQL for the question bank.
-- `tests/` — SQL tests that end in `rollback` (`npm run test:db`).
-- `demo/` — snapshot and reset of the demo data ([DEMO.md](../docs/DEMO.md)).
+  handed-out list, `0023` refuses answers after the due date, `0024` school
+  years (period, archive, next year's group), `0025` adds questions to a list,
+  `0026` answer types number / text / choice, `0027` tags on lists, `0028`
+  each teacher sees only their subject's lists in a class.
+- `seed/` — `school1.mjs` generates the demo school ([DEMO.md](../docs/DEMO.md)):
+  `npm run demo:school1` deletes all app data and accounts and loads it.
+  `gen-seed.mjs` turns `../questions_gymnasium.json` into SQL for the feed's
+  question bank (not loaded in School 1).
+- `tests/` — SQL tests that end in `rollback` (`npm run test:db`). They bring
+  their own schools and people, so they run on any dataset.
 
 ```sh
 ssh dev1-u26 "docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres" < supabase/migrations/<file>.sql

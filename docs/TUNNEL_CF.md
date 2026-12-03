@@ -112,7 +112,7 @@ If a container restarts: `docker compose logs --tail 40 <service>`.
 ```bash
 node supabase/seed/gen-seed.mjs content.sql
 ssh vps4c8gb 'mkdir -p ~/ms-sql'
-scp supabase/migrations/*.sql supabase/seed/*.sql content.sql vps4c8gb:~/ms-sql/
+scp supabase/migrations/*.sql content.sql vps4c8gb:~/ms-sql/
 rm content.sql
 ```
 
@@ -128,24 +128,29 @@ for f in 00??_*.sql; do case $f in *_demo.sql) ;; *) run "$f" || break ;; esac; 
 run content.sql                                # the ~1000 cards; run once
 ```
 
-**Demo data (optional, read the warning first):**
+**Demo data (optional, read the warning first):** School 1 ([DEMO.md](DEMO.md)).
+It deletes all app data and accounts, so only on a fresh database. On the laptop:
 
 ```bash
-for f in 0004_*demo.sql 0005_*demo.sql 0006_*demo.sql 0008_*demo.sql 0010_*demo.sql 0012_*demo.sql multi_demo.sql; do
-  run "$f" || break
-done
+node supabase/seed/school1.mjs > school1.sql && scp school1.sql vps4c8gb:~/ms-sql/ && rm school1.sql
 ```
 
-> **Warning:** the demo seeds create accounts with the password `demo1234`, which
-> is in the repo. **Replace the passwords right away, before step 4 makes the API
+VPS (as `supabase_admin`, like `npm run demo:school1`):
+
+```bash
+docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U supabase_admin -d postgres < school1.sql
+```
+
+> **Warning:** School 1's accounts have the password `demo1234`, which is in the
+> repo. **Replace the passwords right away, before step 4 makes the API
 > reachable** (below). The app does not contain them; the persona switcher asks.
 
 ```bash
 (umask 077; : > ~/mindswipe-passwords.txt)
-for u in student student2 teacher author; do
+for u in $(docker exec -i supabase-db psql -At -U postgres -d postgres -c "select email from auth.users where email is not null"); do
   p=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | cut -c1-24)
-  echo "$u@demo.mindswipe  $p" >> ~/mindswipe-passwords.txt
-  echo "update auth.users set encrypted_password = extensions.crypt('$p', extensions.gen_salt('bf', 10)) where email = '$u@demo.mindswipe';" |
+  echo "$u  $p" >> ~/mindswipe-passwords.txt
+  echo "update auth.users set encrypted_password = extensions.crypt('$p', extensions.gen_salt('bf', 10)) where email = '$u';" |
     docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres
 done
 ```

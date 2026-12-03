@@ -2,15 +2,34 @@
 --
 --   ssh dev1-u26 "docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres" < supabase/tests/review_test.sql
 --
--- Needs at least 8 approved public cards and a teacher persona.
+-- Brings its own cards, school, student and teacher, so it runs on any dataset.
 begin;
 
-insert into auth.users (id) values ('eeeeeeee-0000-0000-0000-000000000001');
+insert into auth.users (id) values
+    ('eeeeeeee-0000-0000-0000-000000000001'),   -- the student
+    ('eeeeeeee-0000-0000-0000-000000000002');   -- their teacher
+insert into public.tenant (kind, name, slug) values ('paid', 'Review test school', 'review-test');
+insert into public.membership (tenant_id, user_id, role)
+select id, u, r::public.app_role from public.tenant,
+    (values ('eeeeeeee-0000-0000-0000-000000000001'::uuid, 'student'),
+            ('eeeeeeee-0000-0000-0000-000000000002'::uuid, 'teacher')) as m(u, r)
+where slug = 'review-test';
+
+-- eight approved public cards, answer "a"
+with c as (
+    insert into public.post (tenant_id, prompt, choices, answer, visibility, status)
+    select 1, 'Review test card ' || i,
+           '[{"id":"a","text":"right"},{"id":"b","text":"wrong"}]'::jsonb, '{"correct":["a"]}'::jsonb,
+           'public', 'approved'
+    from generate_series(1, 8) i
+    returning id, answer
+)
+select 1 \g /dev/null
 
 create temp table card as
 select row_number() over (order by id) as n, id, answer -> 'correct' as right_pick
 from public.post
-where status = 'approved' and visibility = 'public'
+where status = 'approved' and visibility = 'public' and prompt like 'Review test card %'
 order by id limit 8;
 
 -- (card, days ago, correct?)
@@ -59,8 +78,7 @@ end $$;
 -- A teacher can read the class's attempts; the schedule must still be their own.
 reset role;
 select set_config('request.jwt.claims',
-    json_build_object('sub', user_id, 'role', 'authenticated')::text, true)
-from public.membership where role = 'teacher' order by user_id limit 1 \g /dev/null
+    '{"sub":"eeeeeeee-0000-0000-0000-000000000002","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 
 do $$

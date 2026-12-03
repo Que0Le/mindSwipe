@@ -973,17 +973,11 @@ body {
   background: var(--muted);
   flex-shrink: 0;
 }
-.persona-dot[data-role="student"] {
+.persona-dot[data-role^="student"] {
   background: var(--accent);
 }
-.persona-dot[data-role="student2"] {
-  background: #7ab8ff;
-}
-.persona-dot[data-role="teacher"] {
+.persona-dot[data-role^="teacher"] {
   background: #ffb871;
-}
-.persona-dot[data-role="author"] {
-  background: var(--good);
 }
 .persona-pop {
   position: absolute;

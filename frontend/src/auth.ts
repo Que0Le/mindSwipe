@@ -21,36 +21,16 @@ export interface Persona {
   email?: string;
 }
 
+// The School 1 demo (supabase/seed/school1.mjs). Password for all: demo1234.
 export const PERSONAS: Persona[] = [
   { key: "public", label: "Public visitor", sublabel: "Open network · anonymous", kind: "anon" },
-  {
-    key: "student",
-    label: "Alex",
-    sublabel: "Student · Lincoln High (Paid)",
-    kind: "password",
-    email: "student@demo.mindswipe",
-  },
-  {
-    key: "student2",
-    label: "Sam",
-    sublabel: "Student · Lincoln High (Paid)",
-    kind: "password",
-    email: "student2@demo.mindswipe",
-  },
-  {
-    key: "teacher",
-    label: "Ms. Schmidt",
-    sublabel: "Teacher · Lincoln High (Paid)",
-    kind: "password",
-    email: "teacher@demo.mindswipe",
-  },
-  {
-    key: "author",
-    label: "Prof. Rivera",
-    sublabel: "Teacher · Riverdale (Private)",
-    kind: "password",
-    email: "author@demo.mindswipe",
-  },
+  { key: "teacher-weber", label: "Frau Weber", sublabel: "Mathe, Chemie · Klassenleitung 9A", kind: "password", email: "weber@school1.demo" },
+  { key: "teacher-clarke", label: "Mr. Clarke", sublabel: "Englisch", kind: "password", email: "clarke@school1.demo" },
+  { key: "teacher-schulz", label: "Herr Schulz", sublabel: "Deutsch · Klassenleitung 9B", kind: "password", email: "schulz@school1.demo" },
+  { key: "teacher-yilmaz", label: "Frau Yilmaz", sublabel: "Physik · Klassenleitung 9C", kind: "password", email: "yilmaz@school1.demo" },
+  { key: "student-mia", label: "Mia Becker", sublabel: "Student · 9A", kind: "password", email: "mia9101@students.mindswipe" },
+  { key: "student-jonas", label: "Jonas Wolf", sublabel: "Student · 9B", kind: "password", email: "jonas9201@students.mindswipe" },
+  { key: "student-emre", label: "Emre Kaya", sublabel: "Student · 9C", kind: "password", email: "emre9301@students.mindswipe" },
 ];
 
 /** Switch personas. Returns false if the password prompt was cancelled. A wrong

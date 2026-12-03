@@ -12,7 +12,6 @@
     "preview": "npm -w frontend run preview",
     "test": "node --test \"frontend/test/*.test.mjs\" && python deploy/watch/test_watch.py",
     "test:db": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/review_test.sql && ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/classroom_test.sql",
-    "demo:reset": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -U supabase_admin -d postgres\" < supabase/demo/reset.sql",
-    "demo:snapshot": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -U supabase_admin -d postgres\" < supabase/demo/snapshot.sql"
+    "demo:school1": "node supabase/seed/school1.mjs | ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U supabase_admin -d postgres\""
   }
 }

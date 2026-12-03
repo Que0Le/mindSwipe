@@ -1,10 +1,28 @@
--- Tests the classroom (migrations 0019-0023). Writes nothing: it ends in rollback.
+-- Tests the classroom (migrations 0019-0028). Writes nothing: it ends in rollback.
 --
 --   npm run test:db
 --
--- Needs the Lincoln teacher persona (a1a1a1a1-…-0001) and Alex (…-0002, who
--- signs in with an email address).
+-- Brings its own schools and people (below), so it runs on any dataset.
 begin;
+
+-- ---------------------------------------------------------------------------
+-- Test schools and people
+--   a provider with templates, a school, and another school;
+--   a teacher and Alex (a student who signs in with his own email address)
+--   at the school, a teacher at the other school.
+-- ---------------------------------------------------------------------------
+insert into public.tenant (kind, name, slug) values
+    ('provider', 'Test provider', 'test-provider'),
+    ('paid', 'Test school', 'test-school'),
+    ('private', 'Other test school', 'test-other');
+insert into auth.users (instance_id, id, aud, role, email, created_at, updated_at) values
+    ('00000000-0000-0000-0000-000000000000', 'ee000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'teacher@test.invalid', now(), now()),
+    ('00000000-0000-0000-0000-000000000000', 'ee000000-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'alex@test.invalid', now(), now()),
+    ('00000000-0000-0000-0000-000000000000', 'ee000000-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'other@test.invalid', now(), now());
+insert into public.membership (tenant_id, user_id, role, display_name) values
+    ((select id from public.tenant where slug = 'test-school'), 'ee000000-0000-0000-0000-000000000001', 'teacher', 'Ms. Test'),
+    ((select id from public.tenant where slug = 'test-school'), 'ee000000-0000-0000-0000-000000000002', 'student', 'Alex Test'),
+    ((select id from public.tenant where slug = 'test-other'), 'ee000000-0000-0000-0000-000000000003', 'teacher', 'Mr. Other');
 
 -- ---------------------------------------------------------------------------
 -- Checking answers
@@ -66,7 +84,7 @@ grant select, insert, update on ids to authenticated;
 
 with p as (
     insert into public.pack (tenant_id, title, published)
-    select id, 'Test pack', true from public.tenant where slug = 'mindswipe'
+    select id, 'Test pack', true from public.tenant where slug = 'test-provider'
     returning id, tenant_id
 ), s as (
     insert into public.question_set (tenant_id, owner_id, pack_id, folder, title)
@@ -93,7 +111,7 @@ union all select 'template_q', (select distinct question_id::text from parts);
 insert into public.question_set_item (set_id, question_id, position)
 select (select v::bigint from ids where k = 'template'), (select v::bigint from ids where k = 'template_q'), 1;
 
-insert into ids values ('tenant', (select id::text from public.tenant where slug = 'lincoln'));
+insert into ids values ('tenant', (select id::text from public.tenant where slug = 'test-school'));
 
 -- A colleague at the same school, to test co-teaching.
 insert into auth.users (instance_id, id, aud, role, email, created_at, updated_at)
@@ -106,7 +124,7 @@ values ((select v::bigint from ids where k = 'tenant'), 'c0c0c0c0-0000-0000-0000
 -- Teacher: library, groups, students, tasks
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims',
-    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 
 do $$
@@ -210,7 +228,7 @@ begin
     g2 := public.create_group(tenant, 'Test 8b', 'class', 'Maths');
     insert into ids values ('outsider', public.add_student(g2, 'Otto') ->> 'user_id');
     begin
-        perform public.issue_login('a1a1a1a1-0000-0000-0000-000000000002');
+        perform public.issue_login('ee000000-0000-0000-0000-000000000002');
         assert false, 'replaced the password of an email account';
     exception when others then
         assert sqlerrm like '%own account%', sqlerrm;
@@ -326,7 +344,7 @@ end $$;
 -- ---------------------------------------------------------------------------
 reset role;
 select set_config('request.jwt.claims',
-    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 
 do $$
@@ -510,7 +528,7 @@ end $$;
 
 reset role;
 select set_config('request.jwt.claims',
-    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 do $$
 begin
@@ -550,7 +568,7 @@ end $$;
 
 reset role;
 select set_config('request.jwt.claims',
-    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 update public.task set due_at = now() - interval '1 minute'
 where id = (select v::bigint from ids where k = 'task');
@@ -567,7 +585,7 @@ end $$;
 
 reset role;
 select set_config('request.jwt.claims',
-    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 update public.task
 set starts_at = (select v::timestamptz from ids where k = 'starts'),
@@ -578,7 +596,7 @@ where id = (select v::bigint from ids where k = 'task');
 -- students and copies of the chosen lists, not handed out.
 reset role;
 select set_config('request.jwt.claims',
-    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 do $$
 declare
@@ -652,7 +670,7 @@ end $$;
 -- Hand out the copy; then the student sees it. Restore the old group.
 reset role;
 select set_config('request.jwt.claims',
-    '{"sub":"a1a1a1a1-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 update public.task set starts_at = now() - interval '1 minute', due_at = now() + interval '1 day'
 where id = (select v::bigint from ids where k = 'copy');
@@ -674,13 +692,53 @@ begin
     perform public.submit_answers((select v::bigint from ids where k = 'copy'), '[]');
 end $$;
 
+-- A teacher of another subject in the same class sees none of its lists (0028).
+reset role;
+insert into auth.users (instance_id, id, aud, role, email, created_at, updated_at)
+values ('00000000-0000-0000-0000-000000000000', 'ee000000-0000-0000-0000-000000000004',
+        'authenticated', 'authenticated', 'english@test.invalid', now(), now());
+insert into public.membership (tenant_id, user_id, role, display_name)
+values ((select v::bigint from ids where k = 'tenant'), 'ee000000-0000-0000-0000-000000000004', 'teacher', 'Mr. English');
+insert into public.group_member (group_id, user_id, role, subject)
+values ((select v::bigint from ids where k = 'group'), 'ee000000-0000-0000-0000-000000000004', 'teacher', 'English');
+select set_config('request.jwt.claims',
+    '{"sub":"ee000000-0000-0000-0000-000000000004","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+
+do $$
+declare
+    g bigint := (select v::bigint from ids where k = 'group');
+begin
+    assert public.teaches_group(g), 'should teach the class';
+    assert (select count(*) from public.task where group_id = g) = 0, 'sees another subject''s lists';
+    assert (select count(*) from public.task_key) = 0, 'sees another subject''s keys';
+    assert (select count(*) from public.task_answer) = 0, 'sees another subject''s answers';
+    begin
+        perform public.edit_task((select v::bigint from ids where k = 'task'), '{"questions":[]}');
+        assert false, 'edited another subject''s list';
+    exception when others then
+        assert sqlerrm like '%task not found%', sqlerrm;
+    end;
+    update public.task set due_at = now() + interval '9 days' where group_id = g;
+    assert not found, 'moved another subject''s due date';
+end $$;
+
+-- The teacher of the subject still sees them, each with its subject.
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+do $$
+begin
+    assert (select count(*) from public.task where group_id = (select v::bigint from ids where k = 'group')) > 0;
+    assert (select bool_and(subject = 'Maths') from public.task where group_id = (select v::bigint from ids where k = 'group')),
+        'a list records its teacher''s subject';
+end $$;
+
 -- Another teacher (other school) sees none of it.
 reset role;
 select set_config('request.jwt.claims',
-    json_build_object('sub', user_id, 'role', 'authenticated')::text, true)
-from public.membership
-where role = 'teacher' and tenant_id <> (select v::bigint from ids where k = 'tenant')
-order by user_id limit 1 \g /dev/null
+    '{"sub":"ee000000-0000-0000-0000-000000000003","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
 
 do $$
