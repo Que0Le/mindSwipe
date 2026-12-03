@@ -111,7 +111,11 @@ export default function Dashboard({
   );
   const [subject, setSubject] = useSubject("student", subjects);
   const [sort, setSort] = useState<ListSort>(savedSort);
-  const myTasks = sortLists(subject ? tasks.filter(({ task }) => task.subject === subject) : tasks, sort);
+  // with one subject picked, sorting by subject does nothing: offered on All only
+  // (a saved "subject" comes back there, meanwhile it is "newest")
+  const sorts = (Object.keys(SORT_LABEL) as ListSort[]).filter((k) => !(subject && k === "subject"));
+  const sortNow: ListSort = sorts.includes(sort) ? sort : "new";
+  const myTasks = sortLists(subject ? tasks.filter(({ task }) => task.subject === subject) : tasks, sortNow);
 
   const [review, setReview] = useState<ReviewSummary | null>(null);
   const [query, setQuery] = useState("");
@@ -279,7 +283,7 @@ export default function Dashboard({
               <select
                 className="sec-sort"
                 aria-label="Sort by"
-                value={sort}
+                value={sortNow}
                 onChange={(e) => {
                   const v = e.target.value as ListSort;
                   setSort(v);
@@ -290,7 +294,7 @@ export default function Dashboard({
                   }
                 }}
               >
-                {(Object.keys(SORT_LABEL) as ListSort[]).map((k) => (
+                {sorts.map((k) => (
                   <option key={k} value={k}>
                     {SORT_LABEL[k]}
                   </option>

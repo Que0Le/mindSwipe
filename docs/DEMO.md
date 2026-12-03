@@ -39,12 +39,14 @@ Per subject and week:
 
 - a **Lernkontrolle** (in class): a few questions during the lesson, closed 30
   minutes later. This week's are *Upcoming* until their day;
-- a **Hausaufgabe** (homework), given after the lesson and due before the
-  lesson a week later. Last week's is closing this week; this week's is open,
-  and most students haven't done it yet.
+- a **Hausaufgabe** (homework), given after the lesson, mostly due before the
+  next lesson a week later; some sooner (Mathe in weeks 2–3, Englisch in week
+  3) or later (Deutsch week 2: two weeks, still open; Physik week 3: ten
+  days). Most students haven't done this week's yet.
 
-Each teacher also has one list not handed out yet (tag *Entwurf*). Lists carry
-the tags *Woche 1–3*, *Hausaufgabe* or *Lernkontrolle*. Questions use all three
+Per subject also an **Extra** list without a due date (handed out in week 2,
+done by only some), and one list not handed out yet (tag *Entwurf*). Lists
+carry the tags *Woche 1–3*, *Hausaufgabe*, *Lernkontrolle* or *Extra*. Questions use all three
 answer types (number, text, choice).
 
 The students are made up. Their answers follow how good and how diligent each
@@ -71,7 +73,7 @@ first name, then 9, the class (1 = 9A, 2 = 9B, 3 = 9C) and the seat: `mia9101`,
 3. *Follow-up* (*Show*): overdue homework with who hasn't started or finished,
    and who is well below the class.
 4. *Members*: teachers and students, logins, new password.
-5. *Exercise lists* (top): her 14 lists, tags to filter (*Woche 3*,
+5. *Exercise lists* (top): her 16 lists, tags to filter (*Woche 3*,
    *Entwurf*), which classes have each list. Tick questions into a new list or
    *Add to list …*; *Hand out* to several classes at once.
 6. Open a list → *Edit*: the editor with the student's view on the right,

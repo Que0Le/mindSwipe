@@ -57,12 +57,14 @@ const TEACHERS = [
 const T = Object.fromEntries(TEACHERS.map((t) => [t.key, t]));
 
 // Every class has every subject once a week, on the subject's day.
+// homework: due this many days after the lesson, in weeks 1, 2, 3 (mostly the
+// next lesson, sometimes sooner or later, as teachers do)
 const SUBJECTS = {
-  Englisch: { teacher: "clarke", day: 0 },
-  Mathe: { teacher: "weber", day: 1 },
-  Chemie: { teacher: "weber", day: 2 },
-  Deutsch: { teacher: "schulz", day: 3 },
-  Physik: { teacher: "yilmaz", day: 4 },
+  Englisch: { teacher: "clarke", day: 0, homeworkDays: [7, 7, 3] },
+  Mathe: { teacher: "weber", day: 1, homeworkDays: [7, 3, 2] },
+  Chemie: { teacher: "weber", day: 2, homeworkDays: [7, 7, 7] },
+  Deutsch: { teacher: "schulz", day: 3, homeworkDays: [7, 14, 7] },
+  Physik: { teacher: "yilmaz", day: 4, homeworkDays: [7, 7, 10] },
 };
 const CLASSES = [
   { name: "9A", size: 10, lesson: "08:00", homeroom: "weber" },
@@ -164,6 +166,10 @@ const CONTENT = {
         ],
       },
     ],
+    extra: {
+      title: "Kopfrechnen – Extra",
+      questions: [q("Berechne $15 \\cdot 12$.", num("", "180", { wrong: ["170", "190"] })), q("Berechne $2^{10}$.", num("", "1024", { wrong: ["20", "1000"] }))],
+    },
     draft: {
       title: "Wurzeln – Wiederholung",
       note: "Für die Stunde nach den Ferien, noch nicht fertig.",
@@ -218,6 +224,13 @@ const CONTENT = {
         ],
       },
     ],
+    extra: {
+      title: "Elementsymbole – Extra",
+      questions: [
+        q("Symbol für Gold? Achte auf Groß- und Kleinschreibung.", txt("", ["Au"], { matchCase: true, wrong: ["Go", "AU", "Ag"] })),
+        q("Symbol für Silber? Achte auf Groß- und Kleinschreibung.", txt("", ["Ag"], { matchCase: true, wrong: ["Si", "S", "Au"] })),
+      ],
+    },
     draft: {
       title: "Laborsicherheit",
       note: "Vor dem ersten Versuch durchgehen.",
@@ -274,6 +287,13 @@ const CONTENT = {
         ],
       },
     ],
+    extra: {
+      title: "Words of the week – Extra",
+      questions: [
+        q("Translate: Nachhaltigkeit", txt("", ["sustainability"], { wrong: ["sustainibility", "durability"] })),
+        q("Translate: Müll", txt("", ["rubbish", "waste", "garbage", "trash"], { wrong: ["mull", "dirt"] })),
+      ],
+    },
     draft: {
       title: "Irregular verbs",
       note: "Warm-up for any lesson.",
@@ -325,6 +345,13 @@ const CONTENT = {
         ],
       },
     ],
+    extra: {
+      title: "Rechtschreibung – Extra",
+      questions: [
+        q("Welche Schreibung ist richtig?", ch("", ["der Standpunkt", "der Stand Punkt", "der standpunkt"], [0])),
+        q("„Ich glaube, ___ es regnet.“", txt("das oder dass?", ["dass"], { wrong: ["das", "daß"] })),
+      ],
+    },
     draft: {
       title: "Erörterung – Aufbau",
       note: "Für die Einheit nach der Indirekten Rede.",
@@ -379,6 +406,10 @@ const CONTENT = {
         ],
       },
     ],
+    extra: {
+      title: "Einheiten – Extra",
+      questions: [q("Wie viele Meter sind 1 km?", num("", "1000", { wrong: ["100", "10000"] })), q("Wie viele Sekunden hat eine Stunde?", num("", "3600", { wrong: ["60", "360"] }))],
+    },
     draft: {
       title: "Energie – Einstieg",
       note: "Nach dem Ohmschen Gesetz.",
@@ -550,7 +581,49 @@ function saveSet(key, teacher, subject, title, topic, tags, note, questions, mad
 }
 
 const counts = { sets: 0, tasks: 0, answers: 0 };
-for (const [subject, { teacher, day }] of Object.entries(SUBJECTS)) {
+
+/** Hand a list to a class and write the answers given by now. kind: homework,
+ *  check (in class) or extra (no due date). */
+function handOut(setKey, tkey, teacher, cls, kind, starts, due, questions) {
+  asUser(T[teacher].uid);
+  const dbKind = { homework: "homework", check: "in_class", extra: "extra" }[kind];
+  sql(`select pg_temp.keep('task:${tkey}', public.create_task(pg_temp.id('set:${setKey}'), pg_temp.id('group:${cls.name}'), '${dbKind}', null, ${ts(starts)}, ${due ? ts(due) : "null"}));`);
+  sql(`update public.task set created_at = ${ts(fromMin(toMin(starts) - 5))} where id = pg_temp.id('task:${tkey}');`);
+  counts.tasks++;
+  if (!isPast(starts)) return; // later this week: upcoming, no answers yet
+
+  const closed = due != null && isPast(due);
+  const end = closed ? due : nowL;
+  // homework: how much of the time to the deadline has gone by
+  const share = kind === "homework" ? clamp((toMin(end) - toMin(starts)) / (toMin(due) - toMin(starts)), 0, 1) : 1;
+  const rows = [];
+  for (const s of students.filter((x) => x.cls === cls.name)) {
+    // in class: present or not; homework: done by now or not (keener students
+    // earlier); extra: only some bother
+    const does =
+      kind === "check" ? chance(0.93)
+      : kind === "extra" ? chance(s.diligence * 0.45)
+      : chance(s.diligence * (closed ? 1 : clamp(share * 1.4 * s.diligence, 0, 1)));
+    if (!does) continue;
+    const when = kind === "check" ? between(fromMin(toMin(starts) + 4), fromMin(toMin(due) - 2)) : between(starts, end);
+    const partial = kind !== "check" && chance(0.12);
+    questions.forEach((qq, qi) =>
+      qq.parts.forEach((part, pi) => {
+        if (partial && qi === questions.length - 1) return; // ran out of time on the last one
+        rows.push({ u: s.uid, l: `${qi + 1}${"abcdefgh"[pi]}`, r: answer(part, s), at: fromMin(toMin(when) + qi * 2 + pi) });
+      })
+    );
+  }
+  if (rows.length) {
+    counts.answers += rows.length;
+    sql(`insert into public.task_answer (task_id, part_id, user_id, response, created_at)
+select k.task_id, k.part_id, a.u, a.r, (a.at || ' Europe/Berlin')::timestamptz
+from jsonb_to_recordset(${json(rows)}) as a(u uuid, l text, r jsonb, at text)
+join public.task_key k on k.task_id = pg_temp.id('task:${tkey}') and k.label = a.l;`);
+  }
+}
+
+for (const [subject, { teacher, day, homeworkDays }] of Object.entries(SUBJECTS)) {
   const content = CONTENT[subject];
   sql(`\n-- ${subject} (${T[teacher].name})`);
   content.topics.forEach((tp, wi) => {
@@ -562,45 +635,23 @@ for (const [subject, { teacher, day }] of Object.entries(SUBJECTS)) {
       saveSet(key, teacher, subject, title, tp.topic, [`Woche ${week}`, kind === "homework" ? "Hausaufgabe" : "Lernkontrolle"],
         kind === "homework" && week === 1 ? "Aus dem Buch angepasst." : null, tp[kind], at(lessonDay - 3, "19:30"));
       counts.sets++;
-
       for (const c of CLASSES) {
-        // in class: during the lesson; homework: after it, due before the next lesson a week later
+        // in class: during the lesson, 30 minutes; homework: after it, due before a later lesson
         const lessonStart = at(lessonDay, c.lesson);
-        const starts = kind === "check" ? fromMin(toMin(lessonStart) + 10) : fromMin(toMin(lessonStart) + 45);
-        const due = kind === "check" ? fromMin(toMin(lessonStart) + 40) : at(lessonDay + 7, "07:30");
-        const tkey = `${key}:${c.name}`;
-        asUser(T[teacher].uid);
-        sql(`select pg_temp.keep('task:${tkey}', public.create_task(pg_temp.id('set:${key}'), pg_temp.id('group:${c.name}'), '${kind === "homework" ? "homework" : "in_class"}', null, ${ts(starts)}, ${ts(due)}));`);
-        sql(`update public.task set created_at = ${ts(fromMin(toMin(starts) - 5))} where id = pg_temp.id('task:${tkey}');`);
-        counts.tasks++;
-        if (!isPast(starts)) continue; // later this week: upcoming, no answers yet
-
-        const end = isPast(due) ? due : nowL;
-        const share = kind === "check" ? 1 : clamp((toMin(end) - toMin(starts)) / (toMin(due) - toMin(starts)), 0, 1);
-        const rows = [];
-        for (const s of students.filter((x) => x.cls === c.name)) {
-          // in class: present or not; homework: done by now or not (keener students earlier)
-          const does = kind === "check" ? chance(0.93) : chance(s.diligence * (isPast(due) ? 1 : clamp(share * 1.4 * s.diligence, 0, 1)));
-          if (!does) continue;
-          const when = kind === "check" ? between(fromMin(toMin(starts) + 4), fromMin(toMin(due) - 2)) : between(starts, end);
-          const partial = kind === "homework" && chance(0.12);
-          tp[kind].forEach((qq, qi) =>
-            qq.parts.forEach((part, pi) => {
-              if (partial && qi === tp[kind].length - 1) return; // ran out of time on the last one
-              rows.push({ u: s.uid, l: `${qi + 1}${"abcdefgh"[pi]}`, r: answer(part, s), at: fromMin(toMin(when) + qi * 2 + pi) });
-            })
-          );
-        }
-        if (rows.length) {
-          counts.answers += rows.length;
-          sql(`insert into public.task_answer (task_id, part_id, user_id, response, created_at)
-select k.task_id, k.part_id, a.u, a.r, (a.at || ' Europe/Berlin')::timestamptz
-from jsonb_to_recordset(${json(rows)}) as a(u uuid, l text, r jsonb, at text)
-join public.task_key k on k.task_id = pg_temp.id('task:${tkey}') and k.label = a.l;`);
-        }
+        const starts = fromMin(toMin(lessonStart) + (kind === "check" ? 10 : 45));
+        const due = kind === "check" ? fromMin(toMin(lessonStart) + 40) : at(lessonDay + homeworkDays[wi], "07:30");
+        handOut(key, `${key}:${c.name}`, teacher, c, kind, starts, due, tp[kind]);
       }
     }
   });
+
+  // an extra list without a due date, handed out after the week 2 lesson
+  const x = content.extra;
+  saveSet(`${subject}:extra`, teacher, subject, x.title, "Wiederholung", ["Woche 2", "Extra"], null, x.questions, at(7 + day - 1, "18:00"));
+  counts.sets++;
+  for (const c of CLASSES)
+    handOut(`${subject}:extra`, `${subject}:extra:${c.name}`, teacher, c, "extra", fromMin(toMin(at(7 + day, c.lesson)) + 50), null, x.questions);
+
   // a list the teacher has not handed out
   const d = content.draft;
   saveSet(`${subject}:draft`, teacher, subject, d.title, "Vorbereitung", ["Entwurf"], d.note, d.questions, at(14 + day, "20:15"));
