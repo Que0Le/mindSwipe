@@ -83,7 +83,8 @@ first name, then 9, the class (1 = 9A, 2 = 9B, 3 = 9C) and the seat: `mia9101`,
 8. **Emre Kaya** on a phone (or the browser's phone view): this week's
    homework to do, closed Lernkontrollen to look back at; the subject chips
    (*Chemie … Physik · All*) narrow the lists, *Sort by* (top right) orders
-   them. Open a homework:
+   them. Week 1's Lernkontrollen are already under *Archived* (two weeks past
+   due); ⋮ on a closed list → *Archive*, on an archived one → *Restore*. Open a homework:
    one question per screen, *Check*, then swipe up to the next, like short
    videos. *Pages* (top right) switches to Back / Next, the desktop default.
 9. Back as **Frau Weber**: the answer appears in 9C within 15 seconds.

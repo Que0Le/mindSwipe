@@ -1,26 +1,10 @@
-import { useState } from "react";
+import { useStored } from "./useStored";
 
 /** "Mathe · Chemie · All": which subject a teacher with several is looking at.
  *  null is All. Remembered under `key` on this device; a remembered subject
  *  the teacher no longer has falls back to All. */
 export function useSubject(key: string, subjects: string[]): [string | null, (s: string | null) => void] {
-  const storageKey = `ms_subject_${key}`;
-  const [value, setValue] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(storageKey);
-    } catch {
-      return null;
-    }
-  });
-  const set = (s: string | null) => {
-    setValue(s);
-    try {
-      if (s) localStorage.setItem(storageKey, s);
-      else localStorage.removeItem(storageKey);
-    } catch {
-      /* ignore */
-    }
-  };
+  const [value, set] = useStored(`ms_subject_${key}`);
   return [value && subjects.includes(value) ? value : null, set];
 }
 

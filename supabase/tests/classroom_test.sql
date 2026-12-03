@@ -1,4 +1,4 @@
--- Tests the classroom (migrations 0019-0029). Writes nothing: it ends in rollback.
+-- Tests the classroom (migrations 0019-0030). Writes nothing: it ends in rollback.
 --
 --   npm run test:db
 --
@@ -760,6 +760,51 @@ begin
     perform public.set_my_subjects(g, array['Physics']);
     assert (select array_agg(subject) from public.task where group_id = g) = '{Physics}',
         (select array_agg(subject)::text from public.task where group_id = g);
+end $$;
+
+-- A student's own archive (0030): only after the due date, only their own.
+reset role;
+update public.task set starts_at = now() - interval '2 days', due_at = now() + interval '1 day'
+where id = (select v::bigint from ids where k = 'task');
+select set_config('request.jwt.claims',
+    json_build_object('sub', (select v from ids where k = 'student'), 'role', 'authenticated')::text, true) \g /dev/null
+set local role authenticated;
+do $$
+begin
+    perform public.set_my_task_archived((select v::bigint from ids where k = 'task'), true);
+    assert false, 'archived before the due date';
+exception when others then
+    assert sqlerrm like '%due date has passed%', sqlerrm;
+end $$;
+
+reset role;
+update public.task set due_at = now() - interval '1 hour' where id = (select v::bigint from ids where k = 'task');
+set local role authenticated;
+do $$
+declare
+    t bigint := (select v::bigint from ids where k = 'task');
+begin
+    perform public.set_my_task_archived(t, true);
+    assert (select archived from public.task_student_state where task_id = t), 'not archived';
+    perform public.set_my_task_archived(t, false);
+    assert not (select archived from public.task_student_state where task_id = t), 'not restored';
+    assert (select count(*) from public.task_student_state) = 1;
+end $$;
+
+-- the teacher neither archives for a student nor reads their archive
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"ee000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+do $$
+begin
+    begin
+        perform public.set_my_task_archived((select v::bigint from ids where k = 'task'), true);
+        assert false, 'a teacher archived as a student';
+    exception when others then
+        assert sqlerrm like '%task not found%', sqlerrm;
+    end;
+    assert (select count(*) from public.task_student_state) = 0, 'teacher reads a student''s archive';
 end $$;
 
 -- Another teacher (other school) sees none of it.

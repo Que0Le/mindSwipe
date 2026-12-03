@@ -5,6 +5,9 @@ export interface KebabItem {
   label: string;
   onClick: () => void;
   danger?: boolean;
+  /** Shown, but not yet possible; `hint` says why. */
+  disabled?: boolean;
+  hint?: string;
 }
 
 /** A ⋮ button with a small menu. Closes on a click outside or Escape. */
@@ -31,6 +34,8 @@ export default function Kebab({ label, items }: { label: string; items: KebabIte
               key={it.label}
               role="menuitem"
               className={it.danger ? "danger" : ""}
+              disabled={it.disabled}
+              title={it.hint}
               onClick={() => {
                 setOpen(false);
                 it.onClick();

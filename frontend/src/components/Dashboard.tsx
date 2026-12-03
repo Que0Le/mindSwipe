@@ -7,7 +7,6 @@ import type {
   ReviewSummary,
   Stats,
   TopicMastery,
-  Task,
 } from "../types";
 import {
   addTopicInterest,
@@ -17,6 +16,8 @@ import {
   getStats,
   getTopicInterests,
   getMyTasks,
+  setMyTaskArchived,
+  type MyTask,
   getTopicMastery,
   getTopics,
   removeTopicInterest,
@@ -25,6 +26,9 @@ import { type Persona } from "../auth";
 import PersonaSwitcher from "./PersonaSwitcher";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./classroom/format";
 import SubjectSwitch, { useSubject } from "./classroom/SubjectSwitch";
+import Kebab from "./classroom/Kebab";
+import SortSelect from "./classroom/SortSelect";
+import { useStoredChoice } from "./classroom/useStored";
 
 interface Props {
   identity: Identity;
@@ -49,39 +53,30 @@ function dueLabel(dueAt: string | null): string {
 
 // How a student orders their exercise lists; kept on the device.
 type ListSort = "new" | "due" | "todo" | "subject";
-const SORT_KEY = "ms_list_sort";
-const SORT_LABEL: Record<ListSort, string> = {
-  new: "Sort by: newest",
-  due: "Sort by: due date",
-  todo: "Sort by: to do first",
-  subject: "Sort by: subject",
-};
-function savedSort(): ListSort {
-  try {
-    const v = localStorage.getItem(SORT_KEY);
-    if (v && v in SORT_LABEL) return v as ListSort;
-  } catch {
-    /* ignore */
-  }
-  return "new";
+const SORTS: readonly ListSort[] = ["new", "due", "todo", "subject"];
+const SORT_LABEL: Record<ListSort, string> = { new: "newest", due: "due date", todo: "to do first", subject: "subject" };
+/** Over two weeks past its due date, a list leaves the home screen by itself. */
+const AUTO_ARCHIVE_MS = 14 * 24 * 3600 * 1000;
+function isArchived(l: MyTask): boolean {
+  if (l.archived != null) return l.archived;
+  return l.task.dueAt != null && Date.parse(l.task.dueAt) + AUTO_ARCHIVE_MS < Date.now();
 }
-type MyList = { task: Task; answered: number; parts: number };
 /** newest: handed out last first. due: open lists by deadline (none last),
  *  then closed ones, latest first. todo: unfinished open lists first, by
  *  deadline. subject: A to Z, newest first within one. */
-function sortLists(lists: MyList[], sort: ListSort): MyList[] {
-  const started = (l: MyList) => l.task.startsAt ?? l.task.createdAt;
-  const closed = (l: MyList) => isClosed(l.task.dueAt);
-  const due = (l: MyList) => (l.task.dueAt ? Date.parse(l.task.dueAt) : Infinity);
-  const newest = (a: MyList, b: MyList) => started(b).localeCompare(started(a));
-  const byDue = (a: MyList, b: MyList) =>
+function sortLists(lists: MyTask[], sort: ListSort): MyTask[] {
+  const started = (l: MyTask) => l.task.startsAt ?? l.task.createdAt;
+  const closed = (l: MyTask) => isClosed(l.task.dueAt);
+  const due = (l: MyTask) => (l.task.dueAt ? Date.parse(l.task.dueAt) : Infinity);
+  const newest = (a: MyTask, b: MyTask) => started(b).localeCompare(started(a));
+  const byDue = (a: MyTask, b: MyTask) =>
     Number(closed(a)) - Number(closed(b)) || (closed(a) ? due(b) - due(a) : due(a) - due(b)) || newest(a, b);
-  const todo = (l: MyList) => !closed(l) && l.answered < l.parts;
+  const todo = (l: MyTask) => !closed(l) && l.answered < l.parts;
   const cmp = {
     new: newest,
     due: byDue,
-    todo: (a: MyList, b: MyList) => Number(todo(b)) - Number(todo(a)) || byDue(a, b),
-    subject: (a: MyList, b: MyList) => (a.task.subject ?? "~").localeCompare(b.task.subject ?? "~") || newest(a, b),
+    todo: (a: MyTask, b: MyTask) => Number(todo(b)) - Number(todo(a)) || byDue(a, b),
+    subject: (a: MyTask, b: MyTask) => (a.task.subject ?? "~").localeCompare(b.task.subject ?? "~") || newest(a, b),
   }[sort];
   return [...lists].sort(cmp);
 }
@@ -103,19 +98,75 @@ export default function Dashboard({
   const [mastery, setMastery] = useState<TopicMastery[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
-  const [tasks, setTasks] = useState<{ task: Task; answered: number; parts: number }[]>([]);
+  const [tasks, setTasks] = useState<MyTask[]>([]);
+  const [listError, setListError] = useState<string | null>(null);
   // A student's lists come from several subjects: a switch, A to Z, remembered on the device.
   const subjects = useMemo(
     () => [...new Set(tasks.flatMap(({ task }) => (task.subject ? [task.subject] : [])))].sort((a, b) => a.localeCompare(b)),
     [tasks]
   );
   const [subject, setSubject] = useSubject("student", subjects);
-  const [sort, setSort] = useState<ListSort>(savedSort);
+  const [sort, setSort] = useStoredChoice<ListSort>("ms_list_sort", SORTS, "new");
   // with one subject picked, sorting by subject does nothing: offered on All only
   // (a saved "subject" comes back there, meanwhile it is "newest")
-  const sorts = (Object.keys(SORT_LABEL) as ListSort[]).filter((k) => !(subject && k === "subject"));
+  const sorts = SORTS.filter((k) => !(subject && k === "subject"));
   const sortNow: ListSort = sorts.includes(sort) ? sort : "new";
   const myTasks = sortLists(subject ? tasks.filter(({ task }) => task.subject === subject) : tasks, sortNow);
+  const current = myTasks.filter((l) => !isArchived(l));
+  const archived = myTasks.filter(isArchived);
+  async function archive(l: MyTask, value: boolean) {
+    setListError(null);
+    try {
+      await setMyTaskArchived(l.task.id, value);
+      setTasks((ts) => ts.map((x) => (x.task.id === l.task.id ? { ...x, archived: value } : x)));
+    } catch (e) {
+      setListError(e instanceof Error ? e.message : "Could not change the list.");
+    }
+  }
+  const listRow = (l: MyTask) => {
+    const { task: t, answered, parts } = l;
+    const pctDone = parts ? Math.round((answered / parts) * 100) : 0;
+    const closed = isClosed(t.dueAt);
+    return (
+      <div className="assign" key={t.id}>
+        <div className="assign-main">
+          <div className="assign-head">
+            <strong>{t.title}</strong>
+            <span className="due">
+              {KIND_LABEL[t.kind]}
+              {t.dueAt ? ` · ${closed ? `closed ${dayTimeLabel(t.dueAt)}` : whenLabel(t.dueAt)}` : ""}
+            </span>
+          </div>
+          <div className="progress">
+            <div className="progress-bar" style={{ width: `${pctDone}%` }} />
+          </div>
+          <span className="progress-text">
+            {answered}/{parts} parts answered
+            {t.subject ? ` · ${t.subject}` : ""}
+            {t.groupName ? ` · ${t.groupName}` : ""}
+          </span>
+        </div>
+        <button className="btn-go" onClick={() => onOpenTask(t.id)}>
+          {closed || answered === parts ? "Review" : answered === 0 ? "Start" : "Resume"}
+        </button>
+        <Kebab
+          label={`More for ${t.title}`}
+          items={
+            isArchived(l)
+              ? [{ label: "Restore", onClick: () => archive(l, false) }]
+              : [
+                  {
+                    label: "Archive",
+                    onClick: () => archive(l, true),
+                    disabled: !closed,
+                    hint: closed ? undefined : t.dueAt ? "Possible after the due date" : "This list has no due date",
+                  },
+                ]
+          }
+        />
+      </div>
+    );
+  };
 
   const [review, setReview] = useState<ReviewSummary | null>(null);
   const [query, setQuery] = useState("");
@@ -280,56 +331,19 @@ export default function Dashboard({
           <section className="dash-sec">
             <div className="sec-head">
               <h2 className="sec-title">Exercise lists</h2>
-              <select
-                className="sec-sort"
-                aria-label="Sort by"
-                value={sortNow}
-                onChange={(e) => {
-                  const v = e.target.value as ListSort;
-                  setSort(v);
-                  try {
-                    localStorage.setItem(SORT_KEY, v);
-                  } catch {
-                    /* ignore */
-                  }
-                }}
-              >
-                {sorts.map((k) => (
-                  <option key={k} value={k}>
-                    {SORT_LABEL[k]}
-                  </option>
-                ))}
-              </select>
+              <SortSelect value={sortNow} options={sorts} labels={SORT_LABEL} onChange={setSort} />
             </div>
             <SubjectSwitch subjects={subjects} value={subject} onChange={setSubject} />
-            {myTasks.map(({ task: t, answered, parts }) => {
-              const pctDone = parts ? Math.round((answered / parts) * 100) : 0;
-              const closed = isClosed(t.dueAt);
-              return (
-                <div className="assign" key={t.id}>
-                  <div className="assign-main">
-                    <div className="assign-head">
-                      <strong>{t.title}</strong>
-                      <span className="due">
-                        {KIND_LABEL[t.kind]}
-                        {t.dueAt ? ` · ${closed ? `closed ${dayTimeLabel(t.dueAt)}` : whenLabel(t.dueAt)}` : ""}
-                      </span>
-                    </div>
-                    <div className="progress">
-                      <div className="progress-bar" style={{ width: `${pctDone}%` }} />
-                    </div>
-                    <span className="progress-text">
-                      {answered}/{parts} parts answered
-                      {t.subject ? ` · ${t.subject}` : ""}
-                      {t.groupName ? ` · ${t.groupName}` : ""}
-                    </span>
-                  </div>
-                  <button className="btn-go" onClick={() => onOpenTask(t.id)}>
-                    {closed || answered === parts ? "Review" : answered === 0 ? "Start" : "Resume"}
-                  </button>
-                </div>
-              );
-            })}
+            {listError && <p className="form-error">{listError}</p>}
+            {current.map(listRow)}
+            {current.length === 0 && <p className="sec-empty">Nothing here right now.</p>}
+            {archived.length > 0 && (
+              <details className="dash-archived">
+                <summary>Archived ({archived.length})</summary>
+                <p className="sec-empty">Lists you archived, and lists over two weeks past their due date.</p>
+                {archived.map(listRow)}
+              </details>
+            )}
           </section>
         )}
 

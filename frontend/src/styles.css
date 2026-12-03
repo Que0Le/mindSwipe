@@ -780,6 +780,26 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* a student's archived lists: closed by default, at the bottom */
+.dash-archived {
+  margin-top: 14px;
+}
+.dash-archived > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+.dash-archived > .sec-empty {
+  margin: 0 0 10px;
+}
+.assign .cls-kebab {
+  flex-shrink: 0;
+  margin-left: -6px;
+}
 /* a section title with a control on the right (Sort by) */
 .sec-head {
   display: flex;
@@ -791,7 +811,8 @@ body {
 .sec-head .sec-title {
   margin: 0;
 }
-.sec-sort {
+/* "Sort by: …" (student home, class page) */
+.sort-select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;

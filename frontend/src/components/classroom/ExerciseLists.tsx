@@ -16,6 +16,8 @@ import AssignDialog from "./AssignDialog";
 import DueDialog from "./DueDialog";
 import AnswersOverlay, { type Details, type Overlay } from "./AnswersOverlay";
 import Kebab, { type KebabItem } from "./Kebab";
+import SortSelect from "./SortSelect";
+import { useStoredChoice } from "./useStored";
 import QuestionResults from "./QuestionResults";
 import SearchPick from "./SearchPick";
 import { pathOf } from "./routes";
@@ -31,6 +33,11 @@ const CURRENT_AFTER_DUE = 2 * DAY;
 const CURRENT_AFTER_START = 7 * DAY;
 
 type Section = "notyet" | "current" | "upcoming" | "past" | "archived";
+// How the lists are ordered inside each section; kept on the device.
+type ListSort = "new" | "due" | "title" | "average";
+const SORTS: readonly ListSort[] = ["new", "due", "title", "average"];
+const SORT_LABEL: Record<ListSort, string> = { new: "newest", due: "due date", title: "title", average: "average, lowest first" };
+
 const SECTIONS: { id: Section; title: string; open: boolean }[] = [
   { id: "notyet", title: "Not handed out", open: true },
   { id: "current", title: "Current", open: true },
@@ -68,6 +75,7 @@ export default function ExerciseLists(props: { ctx: ClassCtx; group: ClassGroup;
   const [all, setAll] = useState(false);
   const [shown, setShown] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState("");
+  const [sort, setSort] = useStoredChoice<ListSort>("ms_class_sort", SORTS, "new");
   const [sections, setSections] = useState(() => new Set(SECTIONS.filter((s) => s.open).map((s) => s.id)));
   const [assign, setAssign] = useState<number | null>(null);
   const [dueOf, setDueOf] = useState<Task | null>(null);
@@ -160,9 +168,27 @@ export default function ExerciseLists(props: { ctx: ClassCtx; group: ClassGroup;
       const hay = `${t.title} ${KIND_LABEL[t.kind]}`.toLowerCase();
       if (words.every((w) => hay.includes(w))) m.get(sectionOf(t, now))!.push(t);
     }
-    m.get("upcoming")!.sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""));
+    // newest: handed out last first (upcoming: soonest first); due date: soonest
+    // first, none last; title: A to Z; average: lowest first, none yet last
+    const started = (t: Task) => t.startsAt ?? t.createdAt;
+    const due = (t: Task) => (t.dueAt ? Date.parse(t.dueAt) : Infinity);
+    const avg = (t: Task) => {
+      const o = overview.get(t.id);
+      return o && o.possible > 0 ? o.earned / o.possible : Infinity;
+    };
+    const newest = (a: Task, b: Task) => started(b).localeCompare(started(a));
+    const cmp = {
+      new: newest,
+      due: (a: Task, b: Task) => due(a) - due(b) || newest(a, b),
+      title: (a: Task, b: Task) => a.title.localeCompare(b.title) || newest(a, b),
+      average: (a: Task, b: Task) => avg(a) - avg(b) || newest(a, b),
+    }[sort];
+    for (const [id, list] of m) {
+      if (id === "upcoming" && sort === "new") list.sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""));
+      else list.sort(cmp);
+    }
     return m;
-  }, [tasks, filter]);
+  }, [tasks, filter, sort, overview]);
 
   const toggle = (t: Task) => {
     const opening = !open.has(t.id);
@@ -265,6 +291,7 @@ export default function ExerciseLists(props: { ctx: ClassCtx; group: ClassGroup;
           {all ? "Hide all answers" : "Show all answers"}
         </button>
         <span className="cls-grow" />
+        <SortSelect value={sort} options={SORTS} labels={SORT_LABEL} onChange={setSort} />
         <span className="cls-live" title="New answers show up by themselves while this page is open">
           <i /> live
         </span>

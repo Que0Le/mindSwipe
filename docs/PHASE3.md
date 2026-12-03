@@ -230,7 +230,13 @@ device cannot be prevented by the app.
   subject, then topic. Students get the same switch on their home (the
   subjects of their lists, A to Z), and each list shows its subject. *Sort
   by* (top right): newest, due date, to do first, or subject; kept on the
-  device.
+  device. The class page has its own *Sort by* (newest, due date, title,
+  average lowest first) within each section.
+- A student's archive (2026-12-03, `0030_student_archive.sql`): two weeks after
+  its due date a list leaves the student's home by itself, into *Archived*
+  (collapsed, at the bottom). ⋮ on a list: *Archive* once the due date has
+  passed (not before, and never for lists without one), *Restore* to bring it
+  back, also an auto-archived one. Only the student's own view changes.
 - In the app, "exercise list" replaces "set" and "task" (the code keeps the old
   names).
 - Not yet: drawings as images; the teacher's score override (the table

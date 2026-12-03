@@ -3,6 +3,7 @@ import type { PartFeedback, PartResponse, Task, TaskQuestion } from "../../types
 import { getMyFeedback, getTask, partCount, submitAnswers } from "../../api";
 import { hasResponse } from "../../answers";
 import QuestionView from "./QuestionView";
+import { useStoredChoice } from "./useStored";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./format";
 
 interface Props {
@@ -15,16 +16,10 @@ interface Props {
  *  page with Back / Next. Kept per device; later a choice per user, with more
  *  ways (one long page, …). */
 export type PlayerMode = "swipe" | "pages";
-const MODE_KEY = "ms_player_mode";
-function initialMode(): PlayerMode {
-  try {
-    const saved = localStorage.getItem(MODE_KEY);
-    if (saved === "swipe" || saved === "pages") return saved;
-  } catch {
-    /* ignore */
-  }
-  return window.matchMedia("(pointer: coarse), (max-width: 720px)").matches ? "swipe" : "pages";
-}
+const MODES: readonly PlayerMode[] = ["swipe", "pages"];
+/** Until the student picks one: swipe on phones and touch screens. */
+const deviceMode = (): PlayerMode =>
+  window.matchMedia("(pointer: coarse), (max-width: 720px)").matches ? "swipe" : "pages";
 
 /** A student works through an exercise list. "Check" sends a question's answers;
  *  the database grades them and sends back the verdict and solution. Paper is
@@ -39,7 +34,7 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
   const [error, setError] = useState<{ q: number; text: string } | null>(null);
   // The database refused an answer: the list closed while it was open here.
   const [refused, setRefused] = useState(false);
-  const [mode, setMode] = useState<PlayerMode>(initialMode);
+  const [mode, switchMode] = useStoredChoice<PlayerMode>("ms_player_mode", MODES, deviceMode);
   const scroller = useRef<HTMLDivElement>(null);
   const [typing, setTyping] = useState(false);
 
@@ -124,15 +119,6 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
     setIndex(i);
     const el = scroller.current;
     if (mode === "swipe" && el) el.scrollTo({ top: i * el.clientHeight, behavior: "smooth" });
-  }
-
-  function switchMode(m: PlayerMode) {
-    setMode(m);
-    try {
-      localStorage.setItem(MODE_KEY, m);
-    } catch {
-      /* ignore */
-    }
   }
 
   async function check(q: TaskQuestion) {

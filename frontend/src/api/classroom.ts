@@ -655,22 +655,40 @@ export async function getTaskAnswers(taskId: number): Promise<TaskAnswer[]> {
 
 /** Tasks the student can see (started, in their groups), with how many parts
  *  they have answered. */
-export async function getMyTasks(): Promise<{ task: Task; answered: number; parts: number }[]> {
+/** A student's list on their home. `archived`: their own choice (null: automatic,
+ *  two weeks after the due date). */
+export interface MyTask {
+  task: Task;
+  answered: number;
+  parts: number;
+  archived: boolean | null;
+}
+
+export async function getMyTasks(): Promise<MyTask[]> {
   await ensureAuth();
   const uid = await currentUserId();
   if (!uid) return [];
-  const [tasks, answers] = await Promise.all([
-    supabase.from("task").select(TASK_COLS).order("starts_at", { ascending: false }).limit(50),
+  const [tasks, answers, states] = await Promise.all([
+    supabase.from("task").select(TASK_COLS).order("starts_at", { ascending: false }).limit(200),
     supabase.from("task_answer").select("task_id").eq("user_id", uid),
+    supabase.from("task_student_state").select("task_id, archived").eq("user_id", uid),
   ]);
   if (tasks.error) return [];
   const count = new Map<number, number>();
   for (const a of (answers.data ?? []) as { task_id: number }[]) count.set(a.task_id, (count.get(a.task_id) ?? 0) + 1);
+  const choice = new Map(((states.data ?? []) as { task_id: number; archived: boolean }[]).map((s) => [s.task_id, s.archived]));
   return ((tasks.data ?? []) as unknown as DbTask[]).map((r) => {
     const task = mapTask(r);
     const parts = partCount(task.questions);
-    return { task, answered: count.get(task.id) ?? 0, parts };
+    return { task, answered: count.get(task.id) ?? 0, parts, archived: choice.get(task.id) ?? null };
   });
+}
+
+/** Archive one of my lists (after its due date), or bring it back. */
+export async function setMyTaskArchived(taskId: number, archived: boolean): Promise<void> {
+  await ensureAuth();
+  const { error } = await supabase.rpc("set_my_task_archived", { p_task: taskId, p_archived: archived });
+  if (error) fail(error, archived ? "Archiving the list" : "Restoring the list");
 }
 
 export async function getTask(taskId: number): Promise<Task | null> {
