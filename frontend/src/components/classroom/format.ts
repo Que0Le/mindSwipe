@@ -97,21 +97,30 @@ export function keyLabel(p: Pick<QPart, "answerType" | "choices">, key: PartKey)
   return (key.correct ?? []).map((id) => p.choices.find((c) => c.id === id)?.text ?? id).join(", ");
 }
 
-/** Put text on the clipboard. Over plain http (the app opened by its
- *  network address, as on a phone) browsers have no clipboard API, so this
- *  falls back to copying from a hidden text field. */
-export async function copyText(text: string): Promise<void> {
-  if (window.isSecureContext && navigator.clipboard) return navigator.clipboard.writeText(text);
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.setAttribute("readonly", "");
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.select();
-  const ok = document.execCommand("copy");
-  ta.remove();
-  if (!ok) throw new Error("Copying is blocked here; select the text and press Ctrl+C.");
+/** Put text on the clipboard; false (after telling the person) if the
+ *  browser won't. Over plain http (the app opened by its network address,
+ *  as on a phone) there is no clipboard API, so this falls back to copying
+ *  from a hidden text field. */
+export async function copyText(text: string): Promise<boolean> {
+  let ok = false;
+  if (window.isSecureContext && navigator.clipboard) {
+    ok = await navigator.clipboard.writeText(text).then(
+      () => true,
+      () => false
+    );
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ok = document.execCommand("copy");
+    ta.remove();
+  }
+  if (!ok) window.alert("Copying is blocked here; select the text and press Ctrl+C.");
+  return ok;
 }
 
 /** Local datetime-input value ("2026-12-03T08:00") <-> ISO. */

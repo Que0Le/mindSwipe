@@ -196,7 +196,8 @@ device cannot be prevented by the app.
 - List head (2026-12-03, `0027_set_tags.sql`): the title on its own line;
   folder, tags (chips; Enter or comma adds one, at most 20) and *Import
   LaTeX* / *Edit tips* below; the note under them, any length, resizable.
-  Tags show in *Exercise lists*. *Edit tips* and the import box copy an
+  Tags show in *Exercise lists*, where picking tags (one or several: lists
+  with all of them) narrows the lists; a tag on the open list picks it too. *Edit tips* and the import box copy an
   example worksheet (`exampleTex.ts`); copying also works over plain http.
 - In the app, "exercise list" replaces "set" and "task" (the code keeps the old
   names).

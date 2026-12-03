@@ -84,15 +84,19 @@ $$`,
   },
 ];
 
-/** One tip: what it is, what to type (click copies it), and how it looks. */
-function Tip(props: { what: string; tex: string; shown: string; block?: boolean; copied: boolean; onCopy: () => void }) {
+/** One tip: what it is, what to type (a click copies it), and how it looks.
+ *  The worksheet has neither a name nor a look, only the text. */
+function Tip(props: { what?: string; tex: string; shown?: string; kind?: "block" | "sample"; copied: boolean; onCopy: () => void }) {
+  const kind = props.kind ? `cls-tip-block ${props.kind === "sample" ? "cls-tip-sample" : ""}` : "";
   return (
-    <button className={`cls-tip ${props.block ? "cls-tip-block" : ""}`} onClick={props.onCopy} title="Copy">
-      <span className="cls-tip-what">{props.what}</span>
+    <button className={`cls-tip ${kind}`} onClick={props.onCopy} title="Copy">
+      {props.what && <span className="cls-tip-what">{props.what}</span>}
       <code className="cls-tip-tex">{props.tex}</code>
-      <span className="cls-tip-out">
-        <MathText text={props.shown} />
-      </span>
+      {props.shown && (
+        <span className="cls-tip-out">
+          <MathText text={props.shown} />
+        </span>
+      )}
       <span className={`cls-tip-copied ${props.copied ? "on" : ""}`}>{props.copied ? "copied ✓" : "copy"}</span>
     </button>
   );
@@ -102,12 +106,8 @@ function Tip(props: { what: string; tex: string; shown: string; block?: boolean;
 export default function EditTips() {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
-  const copy = (tex: string) => {
-    copyText(tex).then(
-      () => setCopied(tex),
-      (e: Error) => window.alert(e.message)
-    );
-  };
+  const copy = (tex: string) => void copyText(tex).then((ok) => ok && setCopied(tex));
+  const tip = (tex: string) => ({ tex, copied: copied === tex, onCopy: () => copy(tex) });
   return (
     <>
       <button className="btn-ghost btn-sm" onClick={() => setOpen(true)}>
@@ -129,7 +129,7 @@ export default function EditTips() {
           <p className="cls-muted">Click a line to copy what to type.</p>
           <div className="cls-tips">
             {MATH.map((m) => (
-              <Tip key={m.what} {...m} shown={`$${m.tex}$`} copied={copied === m.tex} onCopy={() => copy(m.tex)} />
+              <Tip key={m.what} what={m.what} shown={`$${m.tex}$`} {...tip(m.tex)} />
             ))}
           </div>
           <h3 className="cls-tips-h">Blocks over several lines</h3>
@@ -139,7 +139,7 @@ export default function EditTips() {
           </p>
           <div className="cls-tips">
             {BLOCKS.map((m) => (
-              <Tip key={m.what} {...m} shown={m.tex} block copied={copied === m.tex} onCopy={() => copy(m.tex)} />
+              <Tip key={m.what} what={m.what} shown={m.tex} kind="block" {...tip(m.tex)} />
             ))}
           </div>
           <h3 className="cls-tips-h">A worksheet for Import LaTeX</h3>
@@ -148,12 +148,7 @@ export default function EditTips() {
             paste it into the import box.
           </p>
           <div className="cls-tips">
-            <button className="cls-tip cls-tip-block cls-tip-sample" onClick={() => copy(EXAMPLE_TEX)} title="Copy">
-              <code className="cls-tip-tex">{EXAMPLE_TEX}</code>
-              <span className={`cls-tip-copied ${copied === EXAMPLE_TEX ? "on" : ""}`}>
-                {copied === EXAMPLE_TEX ? "copied ✓" : "copy"}
-              </span>
-            </button>
+            <Tip kind="sample" {...tip(EXAMPLE_TEX)} />
           </div>
           <div className="author-actions">
             <button className="btn-ghost" onClick={() => setOpen(false)}>

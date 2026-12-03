@@ -14,7 +14,7 @@ import {
 import type { ClassCtx } from "./Classroom";
 import QuestionView from "./QuestionView";
 import AssignDialog from "./AssignDialog";
-import { asTaskQuestion, keyLabel, relDay } from "./format";
+import { asTaskQuestion, keyLabel, relDay, toggled } from "./format";
 import Dialog from "./Dialog";
 
 type Shelf = "all" | "templates" | "mine";
@@ -37,6 +37,7 @@ export default function Library({ ctx, groupId }: Props) {
   const { groups, go, tenantId } = ctx;
   const [sets, setSets] = useState<QSet[] | null>(null);
   const [shelf, setShelf] = useState<Shelf>("all");
+  const [tagFilter, setTagFilter] = useState<Set<string>>(new Set()); // lower case
   const [selected, setSelected] = useState<number | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [showKeys, setShowKeys] = useState(false);
@@ -92,11 +93,33 @@ export default function Library({ ctx, groupId }: Props) {
   );
   const nameOf = (gid: number) => groups.find((g) => g.id === gid)?.name ?? "";
 
-  const shown = useMemo(
+  const onShelf = useMemo(
     () =>
       (sets ?? []).filter((s) => shelf === "all" || (shelf === "templates" ? s.packId != null : s.mine)),
     [sets, shelf]
   );
+  // The tags on this shelf, A to Z, each once whatever its case, with how many lists have it.
+  const allTags = useMemo(() => {
+    const m = new Map<string, { tag: string; n: number }>();
+    for (const s of onShelf)
+      for (const t of s.tags) {
+        const k = t.toLowerCase();
+        m.set(k, { tag: m.get(k)?.tag ?? t, n: (m.get(k)?.n ?? 0) + 1 });
+      }
+    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [onShelf]);
+  // Picked tags narrow the lists: a list must have every one of them.
+  const shown = useMemo(
+    () =>
+      tagFilter.size === 0
+        ? onShelf
+        : onShelf.filter((s) => {
+            const has = new Set(s.tags.map((t) => t.toLowerCase()));
+            return [...tagFilter].every((k) => has.has(k));
+          }),
+    [onShelf, tagFilter]
+  );
+  const toggleTag = (t: string) => setTagFilter((f) => toggled(f, t.toLowerCase()));
 
   // Group the list: templates by pack and folder, mine by folder.
   const sections = useMemo(() => {
@@ -114,7 +137,8 @@ export default function Library({ ctx, groupId }: Props) {
 
   const cur = sets?.find((s) => s.id === selected) ?? null;
   useEffect(() => {
-    if (!selected && shown.length) setSelected(shown[0].id);
+    // the first list, also when a filter hides the one that was open
+    if (shown.length && !shown.some((s) => s.id === selected)) setSelected(shown[0].id);
   }, [selected, shown]);
   useEffect(() => {
     if (!selected) return;
@@ -225,11 +249,33 @@ export default function Library({ ctx, groupId }: Props) {
           </button>
         ))}
       </div>
+      {allTags.length > 0 && (
+        <div className="cls-tag-filter" role="group" aria-label="Filter by tag">
+          <span className="cls-muted">Tags</span>
+          {allTags.map(([k, { tag, n }]) => (
+            <button
+              key={k}
+              className={`cls-tag-chip cls-tag-btn ${tagFilter.has(k) ? "on" : ""}`}
+              aria-pressed={tagFilter.has(k)}
+              onClick={() => toggleTag(tag)}
+            >
+              {tag} <small>{n}</small>
+            </button>
+          ))}
+          {tagFilter.size > 0 && (
+            <button className="link" onClick={() => setTagFilter(new Set())}>
+              clear
+            </button>
+          )}
+        </div>
+      )}
       {error && <p className="form-error">{error}</p>}
 
       <div className="cls-split">
         <div className="cls-list">
-          {sections.length === 0 && <p className="sec-empty">Nothing here yet.</p>}
+          {sections.length === 0 && (
+            <p className="sec-empty">{tagFilter.size ? "No list has all the picked tags." : "Nothing here yet."}</p>
+          )}
           {sections.map(([head, list]) => (
             <div key={head}>
               <div className="cls-list-head">{head}</div>
@@ -269,9 +315,14 @@ export default function Library({ ctx, groupId }: Props) {
                   {cur.tags.length > 0 && (
                     <span className="cls-set-tags">
                       {cur.tags.map((t) => (
-                        <span className="cls-tag-chip" key={t}>
+                        <button
+                          className={`cls-tag-chip cls-tag-btn ${tagFilter.has(t.toLowerCase()) ? "on" : ""}`}
+                          key={t}
+                          title={tagFilter.has(t.toLowerCase()) ? "Stop filtering by this tag" : "Show only lists with this tag"}
+                          onClick={() => toggleTag(t)}
+                        >
                           {t}
-                        </span>
+                        </button>
                       ))}
                     </span>
                   )}

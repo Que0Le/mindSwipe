@@ -232,7 +232,7 @@ function ImportPanel({ onImport }: { onImport: (r: ImportResult) => void }) {
           ·{" "}
           <button
             className="link"
-            onClick={() => copyText(EXAMPLE_TEX).then(() => setCopied(true), (e: Error) => window.alert(e.message))}
+            onClick={() => void copyText(EXAMPLE_TEX).then(setCopied)}
           >
             {copied ? "example copied ✓" : "copy an example"}
           </button>{" "}
