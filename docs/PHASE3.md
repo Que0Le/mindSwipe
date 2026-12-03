@@ -209,6 +209,13 @@ device cannot be prevented by the app.
   each list shows the classes that have it; ticked questions become a new list
   or go to the end of one of mine (*Add to list …*, `0025_add_to_set.sql`, as
   copies). In the editor: *+ Sub-question c)* and *+ Choice*.
+- Swipe (2026-12-03): a question is a post, so on a phone a student goes
+  through an exercise list like short videos: one question per screen, *Check*
+  on the card, the verdict and solution, then swipe up to the next. Snapping
+  pauses while typing so the keyboard cannot jump. On a desktop it opens as
+  pages with *Back* / *Next*; *Swipe* / *Pages* in the header switches, kept
+  per device. Later: the student chooses (swipe, one long page, …) in their
+  settings.
 - One subject per teacher (2026-12-03, `0028_task_subject.sql`): a handed-out
   list records its teacher's subject in the class. A teacher sees, changes and
   follows up only their own lists and those of their subject (a co-teacher has

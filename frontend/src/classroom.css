@@ -594,6 +594,52 @@
   justify-content: space-between;
   gap: 10px;
 }
+/* Swipe: one question per screen, like short videos (TaskPlayer mode "swipe") */
+.tp-swipe {
+  flex: 1;
+  min-height: 0;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.tp-swipe::-webkit-scrollbar {
+  display: none;
+}
+/* while typing an answer: no snapping, the keyboard must not jump questions */
+.tp-swipe.typing {
+  scroll-snap-type: none;
+}
+.tp-slot {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow-y: auto;
+  display: flex;
+}
+.tp-card {
+  margin: auto;
+  width: 100%;
+  max-width: 680px;
+  box-sizing: border-box;
+  padding: 18px 16px 28px;
+}
+.tp-check {
+  width: 100%;
+  margin-top: 4px;
+}
+.tp-mode {
+  margin-left: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 .tp-summary {
   display: flex;
   flex-direction: column;

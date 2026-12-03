@@ -76,8 +76,10 @@ first name, then 9, the class (1 = 9A, 2 = 9B, 3 = 9C) and the seat: `mia9101`,
 6. Open a list → *Edit*: the editor with the student's view on the right,
    *Edit tips* for maths, *Import LaTeX*.
 7. Class ⋮: *Name and period …*, *New school year …*, *Archive …*.
-8. **Emre Kaya** (phone width): this week's homework to do, closed
-   Lernkontrollen to look back at. Answer a homework question.
+8. **Emre Kaya** on a phone (or the browser's phone view): this week's
+   homework to do, closed Lernkontrollen to look back at. Open a homework:
+   one question per screen, *Check*, then swipe up to the next, like short
+   videos. *Pages* (top right) switches to Back / Next, the desktop default.
 9. Back as **Frau Weber**: the answer appears in 9C within 15 seconds.
 
 ## Limits

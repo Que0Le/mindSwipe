@@ -583,6 +583,9 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [x] Students answer: one question at a time, solution after each; closed
       after the due date (`0023`); change the due date or reopen
 - [x] *Members* tab: add and remove students and co-teachers, logins (`0021`)
+- [x] Students swipe through a list on phones, one question per screen
+      (Shorts style); pages with Back / Next on desktop
+- [ ] The student chooses how to go through a list (swipe, one long page, …)
 - [x] Readable URLs (`/classes/12--7a`, `/lists/8--fractions`)
 - [x] New school year: period, archive / restore, next year's group with
       chosen students and copies of lists (`0024`)
