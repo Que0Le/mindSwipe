@@ -216,12 +216,21 @@ device cannot be prevented by the app.
   pages with *Back* / *Next*; *Swipe* / *Pages* in the header switches, kept
   per device. Later: the student chooses (swipe, one long page, …) in their
   settings.
-- One subject per teacher (2026-12-03, `0028_task_subject.sql`): a handed-out
-  list records its teacher's subject in the class. A teacher sees, changes and
-  follows up only their own lists and those of their subject (a co-teacher has
-  the same subject); a class's other subjects stay out of sight, homeroom
-  teachers included. Students see every list of their class. *New school
-  year* copies only the caller's lists.
+- Subjects (2026-12-03, `0028_task_subject.sql`, `0029_subjects.sql`): a
+  teacher has one or more subjects in each class (set by themselves in the
+  class ⋮, *Name, period and subjects …*; a co-teacher starts with the
+  caller's). A list has one subject (the editor's *Subject*, preset when the
+  teacher has only one; the folder is its topic), and a hand-out takes it over.
+  A teacher sees, changes and follows up only the lists they handed out and
+  those of their subjects; a class's other subjects stay out of sight,
+  homeroom teachers included. Students see every list of their class. *New
+  school year* copies only the caller's lists. With several subjects, the
+  class page (*Exercise lists*, *Follow-up*) and *Exercise lists* get a switch
+  *Mathe · Chemie · All*, remembered on the device; *Exercise lists* groups by
+  subject, then topic. Students get the same switch on their home (the
+  subjects of their lists, A to Z), and each list shows its subject. *Sort
+  by* (top right): newest, due date, to do first, or subject; kept on the
+  device.
 - In the app, "exercise list" replaces "set" and "task" (the code keeps the old
   names).
 - Not yet: drawings as images; the teacher's score override (the table

@@ -524,8 +524,8 @@ for (const c of CLASSES) {
     values (2, 'class', '${c.name}', '2026/27', ${ts(startOfYear)}) returning id)
 select pg_temp.keep('group:${c.name}', id) from g;`);
   for (const t of TEACHERS) {
-    const subjects = Object.entries(SUBJECTS).filter(([, v]) => v.teacher === t.key).map(([k]) => k).join(", ");
-    sql(`insert into public.group_member (group_id, user_id, role, subject) values (pg_temp.id('group:${c.name}'), ${lit(t.uid)}, '${c.homeroom === t.key ? "homeroom" : "teacher"}', ${lit(subjects)});`);
+    const subjects = Object.entries(SUBJECTS).filter(([, v]) => v.teacher === t.key).map(([k]) => lit(k));
+    sql(`insert into public.group_member (group_id, user_id, role, subjects) values (pg_temp.id('group:${c.name}'), ${lit(t.uid)}, '${c.homeroom === t.key ? "homeroom" : "teacher"}', array[${subjects.join(", ")}]);`);
   }
   sql(`insert into public.group_member (group_id, user_id, role) values\n` +
     students.filter((s) => s.cls === c.name).map((s) => `    (pg_temp.id('group:${c.name}'), ${lit(s.uid)}, 'student')`).join(",\n") + ";");
@@ -541,7 +541,8 @@ function partPayload(p) {
 function saveSet(key, teacher, subject, title, topic, tags, note, questions, made) {
   asUser(T[teacher].uid);
   const payload = {
-    tenant_id: 2, title, folder: subject, description: note ?? "", tags,
+    // the subject is the list's subject; the folder its topic
+    tenant_id: 2, title, subject, folder: topic, description: note ?? "", tags,
     questions: questions.map((qq) => ({ text: qq.text, topic, parts: qq.parts.map(partPayload) })),
   };
   sql(`select pg_temp.keep('set:${key}', public.save_set(${json(payload)}));`);
@@ -602,7 +603,7 @@ join public.task_key k on k.task_id = pg_temp.id('task:${tkey}') and k.label = a
   });
   // a list the teacher has not handed out
   const d = content.draft;
-  saveSet(`${subject}:draft`, teacher, subject, d.title, subject, ["Entwurf"], d.note, d.questions, at(14 + day, "20:15"));
+  saveSet(`${subject}:draft`, teacher, subject, d.title, "Vorbereitung", ["Entwurf"], d.note, d.questions, at(14 + day, "20:15"));
   counts.sets++;
 }
 

@@ -16,6 +16,7 @@ import QuestionView from "./QuestionView";
 import AssignDialog from "./AssignDialog";
 import { asTaskQuestion, keyLabel, relDay, toggled } from "./format";
 import Dialog from "./Dialog";
+import SubjectSwitch, { useSubject } from "./SubjectSwitch";
 
 type Shelf = "all" | "templates" | "mine";
 
@@ -93,11 +94,19 @@ export default function Library({ ctx, groupId }: Props) {
   );
   const nameOf = (gid: number) => groups.find((g) => g.id === gid)?.name ?? "";
 
-  const onShelf = useMemo(
+  const shelfSets = useMemo(
     () =>
       (sets ?? []).filter((s) => shelf === "all" || (shelf === "templates" ? s.packId != null : s.mine)),
     [sets, shelf]
   );
+  // Subjects: mine in my classes (in my order), then any other a list on this
+  // shelf has. Several: a switch.
+  const subjects = useMemo(
+    () => [...new Set([...groups.flatMap((g) => g.subjects), ...shelfSets.flatMap((s) => (s.subject ? [s.subject] : []))])],
+    [groups, shelfSets]
+  );
+  const [subject, setSubject] = useSubject("lists", subjects);
+  const onShelf = useMemo(() => (subject ? shelfSets.filter((s) => s.subject === subject) : shelfSets), [shelfSets, subject]);
   // The tags on this shelf, A to Z, each once whatever its case, with how many lists have it.
   const allTags = useMemo(() => {
     const m = new Map<string, { tag: string; n: number }>();
@@ -121,11 +130,15 @@ export default function Library({ ctx, groupId }: Props) {
   );
   const toggleTag = (t: string) => setTagFilter((f) => toggled(f, t.toLowerCase()));
 
-  // Group the list: templates by pack and folder, mine by folder.
+  // Group the list: templates by pack and folder, mine by subject (if I have
+  // several) and folder.
+  const bySubject = subjects.length > 1;
   const sections = useMemo(() => {
     const m = new Map<string, QSet[]>();
     for (const s of shown) {
-      const head = s.packId ? `${s.packTitle ?? "Template"} · ${s.folder ?? "Other"}` : `My library${s.folder ? ` · ${s.folder}` : ""}`;
+      const head = s.packId
+        ? `${s.packTitle ?? "Template"} · ${s.folder ?? "Other"}`
+        : ["My library", bySubject ? (s.subject ?? "No subject") : null, s.folder].filter(Boolean).join(" · ");
       m.set(head, [...(m.get(head) ?? []), s]);
     }
     return [...m.entries()].sort(([a], [b]) => {
@@ -133,7 +146,7 @@ export default function Library({ ctx, groupId }: Props) {
       const bm = b.startsWith("My library") ? 0 : 1;
       return am - bm || a.localeCompare(b);
     });
-  }, [shown]);
+  }, [shown, bySubject]);
 
   const cur = sets?.find((s) => s.id === selected) ?? null;
   useEffect(() => {
@@ -249,6 +262,7 @@ export default function Library({ ctx, groupId }: Props) {
           </button>
         ))}
       </div>
+      <SubjectSwitch subjects={subjects} value={subject} onChange={setSubject} />
       {allTags.length > 0 && (
         <div className="cls-tag-filter" role="group" aria-label="Filter by tag">
           <span className="cls-muted">Tags</span>

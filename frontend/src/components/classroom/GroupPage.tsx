@@ -8,6 +8,7 @@ import { usePresenting } from "./usePresenting";
 import { dayLabel, errText, NAMES_WARNING } from "./format";
 import { restoreGroup } from "../../api";
 import Kebab from "./Kebab";
+import SubjectSwitch, { useSubject } from "./SubjectSwitch";
 import { ArchiveDialog, NewYearDialog, RenameDialog } from "./GroupDialogs";
 
 interface Props {
@@ -29,6 +30,7 @@ export default function GroupPage({ ctx, group, tab }: Props) {
   const [shown, setShown] = useState(false);
   const [dialog, setDialog] = useState<"rename" | "year" | "archive" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [subject, setSubject] = useSubject(`group_${group.id}`, group.subjects);
   // A change of tab (click, Back, Forward) hides Follow-up again before the
   // new tab renders, so names never flash up.
   const [lastTab, setLastTab] = useState(tab);
@@ -72,7 +74,7 @@ export default function GroupPage({ ctx, group, tab }: Props) {
           {group.name}
         </h1>
         {group.period && <span className="cls-muted">{group.period}</span>}
-        {group.subject && <span className="cls-muted">{group.subject}</span>}
+        {group.subjects.length > 0 && <span className="cls-muted">{group.subjects.join(", ")}</span>}
         {group.previous && (
           <span className="cls-muted">
             continues{" "}
@@ -96,7 +98,7 @@ export default function GroupPage({ ctx, group, tab }: Props) {
           <Kebab
             label="Class menu"
             items={[
-              { label: "Name and period …", onClick: () => setDialog("rename") },
+              { label: "Name, period and subjects …", onClick: () => setDialog("rename") },
               ...(group.archivedAt
                 ? [{ label: "Restore", onClick: restore }]
                 : [
@@ -130,15 +132,16 @@ export default function GroupPage({ ctx, group, tab }: Props) {
         {tabButton("members", "Members")}
         {!presenting && tabButton("followup", "Follow-up")}
       </div>
+      {tab !== "members" && <SubjectSwitch subjects={group.subjects} value={subject} onChange={setSubject} />}
       <div className="cls-panel">
         {tab === "lists" ? (
-          <ExerciseLists ctx={ctx} group={group} presenting={presenting} />
+          <ExerciseLists ctx={ctx} group={group} presenting={presenting} subject={subject} />
         ) : tab === "members" ? (
           <GroupStudents ctx={ctx} group={group} />
         ) : presenting ? null : shown ? (
           <>
             <p className="cls-warn">{NAMES_WARNING}</p>
-            <FollowUp group={group} />
+            <FollowUp group={group} subject={subject} />
           </>
         ) : (
           <div className="cls-hidden">

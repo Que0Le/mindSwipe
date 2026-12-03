@@ -62,11 +62,11 @@ export async function getMyGroups(): Promise<ClassGroup[]> {
   if (!uid) return [];
   const { data, error } = await supabase
     .from("group_member")
-    .select("subject, role, learning_group(id, tenant_id, name, kind, period, archived_at, previous_id)")
+    .select("subjects, role, learning_group(id, tenant_id, name, kind, period, archived_at, previous_id)")
     .eq("user_id", uid)
     .neq("role", "student");
   if (error) fail(error, "Loading groups");
-  const rows = ((data ?? []) as unknown as { subject: string | null; learning_group: DbGroup | null }[]).filter(
+  const rows = ((data ?? []) as unknown as { subjects: string[] | null; learning_group: DbGroup | null }[]).filter(
     (r) => r.learning_group
   );
   const ids = rows.map((r) => r.learning_group!.id);
@@ -86,12 +86,12 @@ export async function getMyGroups(): Promise<ClassGroup[]> {
   }
   const link = (g: DbGroup | undefined) => (g ? { id: g.id, label: groupLabel(g) } : null);
   return rows
-    .map(({ subject, learning_group: g }) => ({
+    .map(({ subjects, learning_group: g }) => ({
       id: g!.id,
       tenantId: g!.tenant_id,
       name: g!.name,
       kind: g!.kind,
-      subject,
+      subjects: subjects ?? [],
       students: counts.get(g!.id) ?? 0,
       period: g!.period,
       archivedAt: g!.archived_at,
@@ -105,6 +105,13 @@ export async function renameGroup(groupId: number, name: string, period: string)
   await ensureAuth();
   const { error } = await supabase.rpc("rename_group", { p_group: groupId, p_name: name, p_period: period });
   if (error) fail(error, "Renaming the group");
+}
+
+/** The subjects I teach in a group. */
+export async function setMySubjects(groupId: number, subjects: string[]): Promise<void> {
+  await ensureAuth();
+  const { error } = await supabase.rpc("set_my_subjects", { p_group: groupId, p_subjects: subjects });
+  if (error) fail(error, "Saving your subjects");
 }
 
 /** Archive a group. `readable`: students can still look at its lists, closed. */
@@ -212,6 +219,7 @@ interface DbSet {
   folder: string | null;
   description: string | null;
   tags: string[] | null;
+  subject: string | null;
   pack_id: number | null;
   owner_id: string | null;
   version: number;
@@ -229,7 +237,7 @@ export async function getLibrary(): Promise<QSet[]> {
   const { data, error } = await supabase
     .from("question_set")
     .select(
-      "id,title,folder,description,tags,pack_id,owner_id,version,cloned_from,cloned_version,updated_at,pack(title),question_set_item(count)"
+      "id,title,folder,description,tags,subject,pack_id,owner_id,version,cloned_from,cloned_version,updated_at,pack(title),question_set_item(count)"
     )
     .order("title");
   if (error) fail(error, "Loading the library");
@@ -239,6 +247,7 @@ export async function getLibrary(): Promise<QSet[]> {
     folder: r.folder,
     description: r.description,
     tags: r.tags ?? [],
+    subject: r.subject,
     packId: r.pack_id,
     packTitle: r.pack?.title ?? null,
     mine: r.owner_id === uid,
@@ -328,6 +337,7 @@ export async function saveSet(tenantId: number, draft: SetDraft): Promise<number
     folder: draft.folder,
     description: draft.description,
     tags: draft.tags,
+    subject: draft.subject,
     questions: draft.questions.map((q) => ({
       id: q.id ?? null,
       text: q.text,
@@ -390,6 +400,7 @@ interface DbTask {
   kind: TaskKind;
   starts_at: string | null;
   due_at: string | null;
+  subject?: string | null;
   topics: string[] | null;
   total_points: number;
   content: { questions?: TaskQuestion[] } | null;
@@ -400,7 +411,7 @@ interface DbTask {
 }
 
 const TASK_COLS =
-  "id,group_id,set_id,title,kind,starts_at,due_at,topics,total_points,content,modified,archived_at,created_at,learning_group(name)";
+  "id,group_id,set_id,title,kind,starts_at,due_at,subject,topics,total_points,content,modified,archived_at,created_at,learning_group(name)";
 
 function mapTask(r: DbTask): Task {
   return {
@@ -411,6 +422,7 @@ function mapTask(r: DbTask): Task {
     title: r.title,
     kind: r.kind,
     startsAt: r.starts_at,
+    subject: r.subject ?? null,
     dueAt: r.due_at,
     topics: r.topics ?? [],
     totalPoints: r.total_points,
@@ -550,6 +562,7 @@ export async function getTaskDraft(taskId: number): Promise<{ task: Task; draft:
     folder: "",
     description: "",
     tags: [],
+    subject: "",
     questions: task.questions.map((q) => ({
       id: q.id,
       text: q.text,

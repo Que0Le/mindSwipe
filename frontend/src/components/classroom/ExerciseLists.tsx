@@ -48,8 +48,14 @@ function sectionOf(t: Task, now: number): Section {
   return start > now - CURRENT_AFTER_START ? "current" : "past";
 }
 
-export default function ExerciseLists({ ctx, group, presenting }: { ctx: ClassCtx; group: ClassGroup; presenting: boolean }) {
-  const [tasks, setTasks] = useState<Task[] | null>(null);
+export default function ExerciseLists(props: { ctx: ClassCtx; group: ClassGroup; presenting: boolean; subject: string | null }) {
+  const { ctx, group, presenting, subject } = props;
+  const [allTasks, setTasks] = useState<Task[] | null>(null);
+  // the subject switch: only that subject's lists (null: all of mine)
+  const tasks = useMemo(
+    () => (subject && allTasks ? allTasks.filter((t) => t.subject === subject) : allTasks),
+    [allTasks, subject]
+  );
   const [overview, setOverview] = useState<Map<number, TaskOverview>>(new Map());
   const [library, setLibrary] = useState<QSet[]>([]);
   const [details, setDetails] = useState<Map<number, Details>>(new Map());

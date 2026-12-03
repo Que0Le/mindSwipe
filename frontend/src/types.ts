@@ -270,6 +270,7 @@ export interface QSet {
   folder: string | null;
   description: string | null;
   tags: string[];
+  subject: string | null;
   packId: number | null;
   packTitle: string | null;
   mine: boolean;
@@ -286,6 +287,7 @@ export interface SetDraft {
   folder: string;
   description: string;
   tags: string[];
+  subject: string;
   questions: Question[];
 }
 
@@ -294,7 +296,8 @@ export interface ClassGroup {
   tenantId: number;
   name: string;
   kind: string;
-  subject: string | null;
+  /** The subjects I teach in this group (several: a switch on its page). */
+  subjects: string[];
   students: number;
   /** A free label such as "2026/27" or "WS 26". */
   period: string | null;
@@ -353,6 +356,7 @@ export interface Task {
   title: string;
   kind: TaskKind;
   startsAt: string | null; // null: not handed out yet, students don't see it
+  subject: string | null;
   dueAt: string | null;
   topics: string[];
   totalPoints: number;

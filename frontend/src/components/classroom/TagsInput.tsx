@@ -3,7 +3,8 @@ import { useState } from "react";
 /** Tags as chips. Enter or a comma adds what was typed, Backspace in the
  *  empty field takes the last one off, × removes one. Leaving the field adds
  *  what is still in it. The database tidies them again (clean_tags). */
-export default function TagsInput({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
+export default function TagsInput(props: { tags: string[]; onChange: (tags: string[]) => void; placeholder?: string; label?: string }) {
+  const { tags, onChange } = props;
   const [text, setText] = useState("");
 
   const add = (raw: string) => {
@@ -28,8 +29,8 @@ export default function TagsInput({ tags, onChange }: { tags: string[]; onChange
       ))}
       <input
         value={text}
-        placeholder={tags.length ? "" : "Tags: Klasse 7, Wiederholung …"}
-        aria-label="Add a tag"
+        placeholder={tags.length ? "" : props.placeholder ?? "Tags: Klasse 7, Wiederholung …"}
+        aria-label={props.label ?? "Add a tag"}
         onChange={(e) => (e.target.value.includes(",") ? add(e.target.value) : setText(e.target.value))}
         onKeyDown={(e) => {
           if (e.key === "Enter") {

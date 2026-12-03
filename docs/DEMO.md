@@ -63,7 +63,8 @@ first name, then 9, the class (1 = 9A, 2 = 9B, 3 = 9C) and the seat: `mia9101`,
 1. **Frau Weber** → *Classes*: 9A, 9B, 9C (nothing about students: it may be
    projected).
 2. *9A* → *Exercise lists*: her Mathe and Chemie lists only (each teacher
-   sees their own subject), *Current* first. Expand a Lernkontrolle: each
+   sees their own subjects), *Current* first. *Mathe · Chemie · All* under
+   the tabs switches subject, here and in *Follow-up*. Expand a Lernkontrolle: each
    question as students see it. The answers given, and which is right, stay
    hidden until "8 of 10" or *Show all answers*.
    *Presenting* (top right) for the projector.
@@ -75,9 +76,12 @@ first name, then 9, the class (1 = 9A, 2 = 9B, 3 = 9C) and the seat: `mia9101`,
    *Add to list …*; *Hand out* to several classes at once.
 6. Open a list → *Edit*: the editor with the student's view on the right,
    *Edit tips* for maths, *Import LaTeX*.
-7. Class ⋮: *Name and period …*, *New school year …*, *Archive …*.
+7. Class ⋮: *Name, period and subjects …* (her own subjects in this class),
+   *New school year …*, *Archive …*.
 8. **Emre Kaya** on a phone (or the browser's phone view): this week's
-   homework to do, closed Lernkontrollen to look back at. Open a homework:
+   homework to do, closed Lernkontrollen to look back at; the subject chips
+   (*Chemie … Physik · All*) narrow the lists, *Sort by* (top right) orders
+   them. Open a homework:
    one question per screen, *Check*, then swipe up to the next, like short
    videos. *Pages* (top right) switches to Back / Next, the desktop default.
 9. Back as **Frau Weber**: the answer appears in 9C within 15 seconds.

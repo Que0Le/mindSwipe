@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import type { ClassGroup, GroupPerson, Task } from "../../types";
-import { archiveGroup, getGroupPeople, getGroupTasks, groupLabel, newSchoolYear, renameGroup } from "../../api";
+import { archiveGroup, getGroupPeople, getGroupTasks, groupLabel, newSchoolYear, renameGroup, setMySubjects } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import Dialog from "./Dialog";
+import TagsInput from "./TagsInput";
 import { errText, KIND_LABEL, toggled } from "./format";
 
 function Buttons(props: { busy: boolean; label: string; onSave: () => void; onClose: () => void; disabled?: boolean }) {
@@ -43,6 +44,7 @@ interface Props {
 export function RenameDialog({ ctx, group, onClose }: Props) {
   const [name, setName] = useState(group.name);
   const [period, setPeriod] = useState(group.period ?? "");
+  const [subjects, setSubjects] = useState(group.subjects);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +52,7 @@ export function RenameDialog({ ctx, group, onClose }: Props) {
     setBusy(true);
     try {
       await renameGroup(group.id, name, period);
+      if (subjects.join("\n") !== group.subjects.join("\n")) await setMySubjects(group.id, subjects);
       await ctx.reloadGroups();
       onClose();
     } catch (e) {
@@ -59,9 +62,16 @@ export function RenameDialog({ ctx, group, onClose }: Props) {
   }
 
   return (
-    <Dialog title="Name and period" onClose={onClose}>
+    <Dialog title="Name, period and subjects" onClose={onClose}>
       <NameFields name={name} period={period} onName={setName} onPeriod={setPeriod} />
       <p className="cls-muted">The period is any label you like: a school year, a term, a course round.</p>
+      <div className="fld">
+        <span>Your subjects in this class</span>
+        <TagsInput tags={subjects} onChange={setSubjects} placeholder="Mathe, Chemie …" label="Add a subject" />
+      </div>
+      <p className="cls-muted">
+        Only yours; each teacher sets their own. You see the lists of these subjects and the ones you handed out.
+      </p>
       {error && <p className="form-error">{error}</p>}
       <Buttons busy={busy} label="Save" disabled={!name.trim()} onSave={save} onClose={onClose} />
     </Dialog>

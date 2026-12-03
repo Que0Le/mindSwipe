@@ -61,7 +61,7 @@ export default function ClassHome({ ctx, period }: { ctx: ClassCtx; period: stri
           {g.period && <span className="cls-muted"> · {g.period}</span>}
         </strong>
         <span className="cls-muted">
-          {g.subject ? `${g.subject} · ` : ""}
+          {g.subjects.length ? `${g.subjects.join(", ")} · ` : ""}
           {g.students} student{g.students === 1 ? "" : "s"} · {n} list{n === 1 ? "" : "s"}
         </span>
       </button>

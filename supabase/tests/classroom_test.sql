@@ -1,4 +1,4 @@
--- Tests the classroom (migrations 0019-0028). Writes nothing: it ends in rollback.
+-- Tests the classroom (migrations 0019-0029). Writes nothing: it ends in rollback.
 --
 --   npm run test:db
 --
@@ -470,9 +470,9 @@ begin
     assert (select role from public.addable_people(g) where user_id = colleague) = 'teacher';
     perform public.add_group_member(g, colleague);
     assert (select role from public.group_people(g) where user_id = colleague) = 'teacher';
-    assert (select subject from public.group_member where group_id = g and user_id = colleague)
-           is not distinct from (select subject from public.group_member where group_id = g and user_id = auth.uid()),
-           'co-teacher gets the subject';
+    assert (select subjects from public.group_member where group_id = g and user_id = colleague)
+           = (select subjects from public.group_member where group_id = g and user_id = auth.uid()),
+           'co-teacher gets the subjects';
     perform public.remove_group_member(g, colleague);
 
     begin
@@ -699,8 +699,8 @@ values ('00000000-0000-0000-0000-000000000000', 'ee000000-0000-0000-0000-0000000
         'authenticated', 'authenticated', 'english@test.invalid', now(), now());
 insert into public.membership (tenant_id, user_id, role, display_name)
 values ((select v::bigint from ids where k = 'tenant'), 'ee000000-0000-0000-0000-000000000004', 'teacher', 'Mr. English');
-insert into public.group_member (group_id, user_id, role, subject)
-values ((select v::bigint from ids where k = 'group'), 'ee000000-0000-0000-0000-000000000004', 'teacher', 'English');
+insert into public.group_member (group_id, user_id, role, subjects)
+values ((select v::bigint from ids where k = 'group'), 'ee000000-0000-0000-0000-000000000004', 'teacher', '{English}');
 select set_config('request.jwt.claims',
     '{"sub":"ee000000-0000-0000-0000-000000000004","role":"authenticated"}', true) \g /dev/null
 set local role authenticated;
@@ -733,6 +733,33 @@ begin
     assert (select count(*) from public.task where group_id = (select v::bigint from ids where k = 'group')) > 0;
     assert (select bool_and(subject = 'Maths') from public.task where group_id = (select v::bigint from ids where k = 'group')),
         'a list records its teacher''s subject';
+
+    -- two subjects in the class (0029): a Physics list is handed out as Physics
+    perform public.set_my_subjects((select v::bigint from ids where k = 'group'), array[' Maths', 'Physics ', '', 'Maths']);
+    assert (select subjects from public.group_member
+            where group_id = (select v::bigint from ids where k = 'group') and user_id = auth.uid()) = '{Maths,Physics}';
+    insert into ids values ('physics_set', public.save_set(jsonb_build_object(
+        'tenant_id', (select v::bigint from ids where k = 'tenant'), 'title', 'Speed', 'subject', 'Physics',
+        'questions', '[{"text":"v = s/t","parts":[{"prompt":"v?","answer_type":"number","key":{"value":"5"},"points":1}]}]'::jsonb)));
+    assert (select subject from public.question_set where id = (select v::bigint from ids where k = 'physics_set')) = 'Physics';
+    insert into ids values ('physics_task', public.create_task((select v::bigint from ids where k = 'physics_set'),
+        (select v::bigint from ids where k = 'group'), 'in_class', null));
+    assert (select subject from public.task where id = (select v::bigint from ids where k = 'physics_task')) = 'Physics',
+        'a hand-out takes the list''s subject';
+end $$;
+
+-- Mr. English now teaches Physics here: he sees the Physics list, not the Maths ones.
+reset role;
+select set_config('request.jwt.claims',
+    '{"sub":"ee000000-0000-0000-0000-000000000004","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+do $$
+declare
+    g bigint := (select v::bigint from ids where k = 'group');
+begin
+    perform public.set_my_subjects(g, array['Physics']);
+    assert (select array_agg(subject) from public.task where group_id = g) = '{Physics}',
+        (select array_agg(subject)::text from public.task where group_id = g);
 end $$;
 
 -- Another teacher (other school) sees none of it.
@@ -770,6 +797,12 @@ begin
     begin
         perform public.new_school_year((select v::bigint from ids where k = 'next'), 'x', null, '{}', '{}', true);
         assert false, 'moved another school''s group on';
+    exception when others then
+        assert sqlerrm like '%not your group%', sqlerrm;
+    end;
+    begin
+        perform public.set_my_subjects((select v::bigint from ids where k = 'group'), array['Maths']);
+        assert false, 'took a subject in another school''s group';
     exception when others then
         assert sqlerrm like '%not your group%', sqlerrm;
     end;

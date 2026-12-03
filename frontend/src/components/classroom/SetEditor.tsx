@@ -19,7 +19,7 @@ interface Props {
 /** The library editor: a list's questions with parts, live preview, LaTeX import. */
 export default function SetEditor({ ctx, setId, groupId }: Props) {
   const { go, tenantId } = ctx;
-  const [draft, setDraft] = useState<SetDraft | null>(setId == null ? { title: "", folder: "", description: "", tags: [], questions: [] } : null);
+  const [draft, setDraft] = useState<SetDraft | null>(setId == null ? { title: "", folder: "", description: "", tags: [], subject: onlySubject(ctx), questions: [] } : null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         if (!alive) return;
         const s = sets.find((x) => x.id === setId);
         if (!s || !s.mine) return setError("Only your own lists can be edited. Copy a template to your library first.");
-        setDraft({ id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", tags: s.tags, questions });
+        setDraft({ id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", tags: s.tags, subject: s.subject ?? "", questions });
         go({ page: "set", setId, groupId, title: s.title }, true); // the saved title in the URL
       })
       .catch((e) => alive && setError(errText(e, "Could not load the list.")));
@@ -86,6 +86,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         />
       </div>
       <div className="cls-edmeta">
+        <SubjectField ctx={ctx} value={draft.subject} onChange={(subject) => update((d) => ({ ...d, subject }))} />
         <input
           className="cls-edfolder"
           value={draft.folder}
@@ -179,6 +180,32 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         />
       )}
     </div>
+  );
+}
+
+/** Every subject I teach, in any of my classes, in my order. */
+function mySubjects(ctx: ClassCtx): string[] {
+  return [...new Set(ctx.groups.flatMap((g) => g.subjects))];
+}
+/** A new list's subject: mine, if I teach just one. */
+function onlySubject(ctx: ClassCtx): string {
+  const s = mySubjects(ctx);
+  return s.length === 1 ? s[0] : "";
+}
+
+/** The list's subject: one of mine, or (typed) any other. */
+function SubjectField({ ctx, value, onChange }: { ctx: ClassCtx; value: string; onChange: (s: string) => void }) {
+  const options = mySubjects(ctx);
+  if (value && !options.includes(value)) options.push(value);
+  return (
+    <select className="cls-edsubject" value={value} aria-label="Subject" onChange={(e) => onChange(e.target.value)}>
+      <option value="">Subject …</option>
+      {options.map((s) => (
+        <option key={s} value={s}>
+          {s}
+        </option>
+      ))}
+    </select>
   );
 }
 

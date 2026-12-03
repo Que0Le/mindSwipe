@@ -24,6 +24,7 @@ import {
 import { type Persona } from "../auth";
 import PersonaSwitcher from "./PersonaSwitcher";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./classroom/format";
+import SubjectSwitch, { useSubject } from "./classroom/SubjectSwitch";
 
 interface Props {
   identity: Identity;
@@ -46,6 +47,45 @@ function dueLabel(dueAt: string | null): string {
   return `due in ${days} days`;
 }
 
+// How a student orders their exercise lists; kept on the device.
+type ListSort = "new" | "due" | "todo" | "subject";
+const SORT_KEY = "ms_list_sort";
+const SORT_LABEL: Record<ListSort, string> = {
+  new: "Sort by: newest",
+  due: "Sort by: due date",
+  todo: "Sort by: to do first",
+  subject: "Sort by: subject",
+};
+function savedSort(): ListSort {
+  try {
+    const v = localStorage.getItem(SORT_KEY);
+    if (v && v in SORT_LABEL) return v as ListSort;
+  } catch {
+    /* ignore */
+  }
+  return "new";
+}
+type MyList = { task: Task; answered: number; parts: number };
+/** newest: handed out last first. due: open lists by deadline (none last),
+ *  then closed ones, latest first. todo: unfinished open lists first, by
+ *  deadline. subject: A to Z, newest first within one. */
+function sortLists(lists: MyList[], sort: ListSort): MyList[] {
+  const started = (l: MyList) => l.task.startsAt ?? l.task.createdAt;
+  const closed = (l: MyList) => isClosed(l.task.dueAt);
+  const due = (l: MyList) => (l.task.dueAt ? Date.parse(l.task.dueAt) : Infinity);
+  const newest = (a: MyList, b: MyList) => started(b).localeCompare(started(a));
+  const byDue = (a: MyList, b: MyList) =>
+    Number(closed(a)) - Number(closed(b)) || (closed(a) ? due(b) - due(a) : due(a) - due(b)) || newest(a, b);
+  const todo = (l: MyList) => !closed(l) && l.answered < l.parts;
+  const cmp = {
+    new: newest,
+    due: byDue,
+    todo: (a: MyList, b: MyList) => Number(todo(b)) - Number(todo(a)) || byDue(a, b),
+    subject: (a: MyList, b: MyList) => (a.task.subject ?? "~").localeCompare(b.task.subject ?? "~") || newest(a, b),
+  }[sort];
+  return [...lists].sort(cmp);
+}
+
 export default function Dashboard({
   identity,
   onStartSession,
@@ -64,6 +104,14 @@ export default function Dashboard({
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [tasks, setTasks] = useState<{ task: Task; answered: number; parts: number }[]>([]);
+  // A student's lists come from several subjects: a switch, A to Z, remembered on the device.
+  const subjects = useMemo(
+    () => [...new Set(tasks.flatMap(({ task }) => (task.subject ? [task.subject] : [])))].sort((a, b) => a.localeCompare(b)),
+    [tasks]
+  );
+  const [subject, setSubject] = useSubject("student", subjects);
+  const [sort, setSort] = useState<ListSort>(savedSort);
+  const myTasks = sortLists(subject ? tasks.filter(({ task }) => task.subject === subject) : tasks, sort);
 
   const [review, setReview] = useState<ReviewSummary | null>(null);
   const [query, setQuery] = useState("");
@@ -226,8 +274,31 @@ export default function Dashboard({
 
         {tasks.length > 0 && (
           <section className="dash-sec">
-            <h2 className="sec-title">Exercise lists</h2>
-            {tasks.map(({ task: t, answered, parts }) => {
+            <div className="sec-head">
+              <h2 className="sec-title">Exercise lists</h2>
+              <select
+                className="sec-sort"
+                aria-label="Sort by"
+                value={sort}
+                onChange={(e) => {
+                  const v = e.target.value as ListSort;
+                  setSort(v);
+                  try {
+                    localStorage.setItem(SORT_KEY, v);
+                  } catch {
+                    /* ignore */
+                  }
+                }}
+              >
+                {(Object.keys(SORT_LABEL) as ListSort[]).map((k) => (
+                  <option key={k} value={k}>
+                    {SORT_LABEL[k]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <SubjectSwitch subjects={subjects} value={subject} onChange={setSubject} />
+            {myTasks.map(({ task: t, answered, parts }) => {
               const pctDone = parts ? Math.round((answered / parts) * 100) : 0;
               const closed = isClosed(t.dueAt);
               return (
@@ -244,7 +315,9 @@ export default function Dashboard({
                       <div className="progress-bar" style={{ width: `${pctDone}%` }} />
                     </div>
                     <span className="progress-text">
-                      {answered}/{parts} parts answered{t.groupName ? ` · ${t.groupName}` : ""}
+                      {answered}/{parts} parts answered
+                      {t.subject ? ` · ${t.subject}` : ""}
+                      {t.groupName ? ` · ${t.groupName}` : ""}
                     </span>
                   </div>
                   <button className="btn-go" onClick={() => onOpenTask(t.id)}>

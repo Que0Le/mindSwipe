@@ -34,14 +34,15 @@ interface Low {
 }
 
 /** The private Follow-up tab: who hasn't finished, who is falling behind. */
-export default function FollowUp({ group }: { group: ClassGroup }) {
+export default function FollowUp({ group, subject }: { group: ClassGroup; subject: string | null }) {
   const [data, setData] = useState<{ open: Open[]; low: Low[]; classPct: number | null; students: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [people, tasks] = await Promise.all([getGroupPeople(group.id), getGroupTasks([group.id])]);
+      const [people, all] = await Promise.all([getGroupPeople(group.id), getGroupTasks([group.id])]);
+      const tasks = subject ? all.filter((t) => t.subject === subject) : all;
       const students = people.filter((p) => p.role === "student");
       const now = Date.now();
       const started = tasks.filter(isHandedOut).filter((t) => !t.archivedAt && Date.parse(t.startsAt) <= now);
@@ -94,7 +95,7 @@ export default function FollowUp({ group }: { group: ClassGroup }) {
     return () => {
       alive = false;
     };
-  }, [group.id]);
+  }, [group.id, subject]);
 
   if (error) return <p className="form-error">{error}</p>;
   if (!data) return <p className="sec-empty">Loading…</p>;

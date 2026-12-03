@@ -900,6 +900,38 @@ textarea.cls-key {
 .cls-edmeta .cls-edfolder {
   flex: 0 1 220px;
 }
+.cls-edsubject {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 9px;
+}
+.cls-edsubject:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+/* chips in a dialog's form field: one line high, the field without its own box */
+.fld > .cls-tags {
+  flex: none;
+  min-height: 40px;
+  padding: 3px 6px;
+}
+.fld > .cls-tags input {
+  flex: 1 1 100px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 5px 4px;
+  outline: none;
+}
+/* a teacher with several subjects: Mathe · Chemie · All */
+.cls-subjects {
+  margin: 0 0 10px;
+}
 /* the note: any length, drag the corner for more room */
 .cls-ednote {
   display: block;

@@ -587,6 +587,9 @@ years 7–10. Kept generic: nothing specific to one school system.
       (Shorts style); pages with Back / Next on desktop
 - [ ] The student chooses how to go through a list (swipe, one long page, …)
 - [x] Readable URLs (`/classes/12--7a`, `/lists/8--fractions`)
+- [x] Subjects: each teacher's own per class, one per list; a teacher sees only
+      their subjects' lists, with a switch when they have several (`0028`, `0029`);
+      students filter their lists by subject
 - [x] New school year: period, archive / restore, next year's group with
       chosen students and copies of lists (`0024`)
 
