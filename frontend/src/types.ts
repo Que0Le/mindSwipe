@@ -395,4 +395,36 @@ export interface PartFeedback {
   points: number;
   key: string | string[] | null;
   solution: string | null;
+  /** Practice only: the wrong answer was the set's trap. The set's note on
+   *  why it tempts ("" if none); null or absent otherwise. */
+  trap?: string | null;
+}
+
+/** A public set as Explore lists it. */
+export interface PublicSet {
+  id: number;
+  title: string;
+  description: string | null;
+  subject: string | null;
+  tags: string[];
+  author: string | null;
+  questions: number;
+  /** Distinct people who practised it. */
+  learners: number;
+  /** Parts the caller has answered. */
+  mine: number;
+  publishedAt: string;
+  updatedAt: string;
+}
+
+/** A set to practise: what the player shows, never a key. */
+export interface PracticeSet {
+  id: number;
+  title: string;
+  description: string | null;
+  subject: string | null;
+  tags: string[];
+  author: string | null;
+  totalPoints: number;
+  questions: TaskQuestion[];
 }

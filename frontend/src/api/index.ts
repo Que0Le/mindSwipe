@@ -6,3 +6,4 @@ export * from "./teaching";
 export * from "./comments";
 export * from "./authoring";
 export * from "./classroom";
+export * from "./explore";

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClassGroup, Identity } from "../../types";
+import type { Persona } from "../../auth";
+import TopBar from "../TopBar";
 import { getMyGroups, groupLabel } from "../../api";
 import ClassHome from "./ClassHome";
 import Library from "./Library";
@@ -26,9 +28,11 @@ export interface ClassCtx {
 interface Props {
   identity: Identity;
   onClose: () => void;
+  onSwitchPersona: (p: Persona) => void;
+  onClassLogin: () => void;
 }
 
-export default function Classroom({ identity, onClose }: Props) {
+export default function Classroom({ identity, onClose, onSwitchPersona, onClassLogin }: Props) {
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname, window.location.search));
   const [groups, setGroups] = useState<ClassGroup[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,10 +81,13 @@ export default function Classroom({ identity, onClose }: Props) {
     if (url !== window.location.pathname + window.location.search) window.history.replaceState({ ms: "class" }, "", url);
   }, [route, groups, nameOf]);
 
+  const topbar = <TopBar onHome={onClose} onSwitchPersona={onSwitchPersona} onClassLogin={onClassLogin} />;
+
   const tenantId = identity.tenantId;
   if (tenantId == null) {
     return (
       <div className="cls">
+        {topbar}
         <div className="cls-body">
           <p className="sec-empty">The classroom needs a school account.</p>
           <button className="btn-ghost" onClick={onClose}>
@@ -97,7 +104,8 @@ export default function Classroom({ identity, onClose }: Props) {
 
   return (
     <div className="cls">
-      <header className="cls-top cls-nav">
+      {topbar}
+      <nav className="cls-top cls-nav" aria-label="Classroom">
         <button
           className="back"
           onClick={() => {
@@ -123,7 +131,7 @@ export default function Classroom({ identity, onClose }: Props) {
             {groupLabel(current)}
           </button>
         )}
-      </header>
+      </nav>
 
       <div className="cls-body">
         {error && <p className="form-error">{error}</p>}

@@ -14,6 +14,14 @@
   flex-direction: column;
   height: 100dvh;
 }
+/* the home page's top bar, in the page flow rather than over a feed */
+.cls .topbar {
+  position: static;
+  flex-shrink: 0;
+  pointer-events: auto;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
 .cls-top {
   display: flex;
   align-items: center;
@@ -1182,6 +1190,7 @@ textarea.cls-key {
     height: auto;
     overflow: visible;
   }
+  .cls .topbar,
   .cls-top,
   .cls-page > :not(.cls-panel),
   .cls-panel > :not(.cls-creds),

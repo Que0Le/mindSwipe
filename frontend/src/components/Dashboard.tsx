@@ -23,7 +23,7 @@ import {
   removeTopicInterest,
 } from "../api";
 import { type Persona } from "../auth";
-import PersonaSwitcher from "./PersonaSwitcher";
+import TopBar from "./TopBar";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./classroom/format";
 import SubjectSwitch, { useSubject } from "./classroom/SubjectSwitch";
 import Kebab from "./classroom/Kebab";
@@ -39,6 +39,8 @@ interface Props {
   /** The classroom at a page: "/classes" or "/lists". */
   onOpenClass: (path: string) => void;
   onOpenTask: (id: number) => void;
+  /** Public sets to search and practise. */
+  onOpenExplore: () => void;
   onClassLogin: () => void;
 }
 
@@ -89,6 +91,7 @@ export default function Dashboard({
   onOpenAuthor,
   onOpenClass,
   onOpenTask,
+  onOpenExplore,
   onClassLogin,
 }: Props) {
   const isMember = identity.tenantId != null;
@@ -229,10 +232,7 @@ export default function Dashboard({
 
   return (
     <div className="dash">
-      <header className="topbar">
-        <div className="brand">mindSwipe</div>
-        <PersonaSwitcher onSwitch={onSwitchPersona} onClassLogin={onClassLogin} />
-      </header>
+      <TopBar onSwitchPersona={onSwitchPersona} onClassLogin={onClassLogin} />
 
       <div className="dash-body">
         <section className="hero">
@@ -281,6 +281,17 @@ export default function Dashboard({
               </button>
             </>
           )}
+        </section>
+
+        {/* Everyone signed in: public sets to search and practise. */}
+        <section className="dash-sec">
+          <button className="tool-card explore-entry" onClick={onOpenExplore}>
+            <span className="tool-ico">🔎</span>
+            <span>
+              Explore public sets
+              <small>Search what others made and practise it</small>
+            </span>
+          </button>
         </section>
 
         {/* Public tier shows ads; paid/private tenants have the flag off. */}

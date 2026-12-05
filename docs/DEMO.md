@@ -26,6 +26,14 @@ menu (top right).
 | 9B | 13 | Herr Schulz |
 | 9C | 15 | Frau Yilmaz |
 
+**Past classes.** The same classes in the two school years before, archived as
+*New school year* leaves them (students can still open their closed lists):
+**7A–7C** (2024/25) and **8A–8C** (2025/26), each continuing into the next
+(7A → 8A → 9A). Per subject and year one topic, a Hausaufgabe and a
+Lernkontrolle in week 10, with the answers given then, tagged with the year
+(*2025/26*). One student, **Lukas Brandt** (`lukas9316`), was in 7C and 8C and
+left the school; the last student of 9B is new this year and has no past class.
+
 | Teacher | Teaches (all three classes) | Sign in |
 | --- | --- | --- |
 | Frau Weber | Mathe, Chemie | `weber@school1.demo` |
@@ -73,13 +81,15 @@ first name, then 9, the class (1 = 9A, 2 = 9B, 3 = 9C) and the seat: `mia9101`,
 3. *Follow-up* (*Show*): overdue homework with who hasn't started or finished,
    and who is well below the class.
 4. *Members*: teachers and students, logins, new password.
-5. *Exercise lists* (top): her 16 lists, tags to filter (*Woche 3*,
+5. *Exercise lists* (top): her 24 lists (8 from past years), tags to filter (*Woche 3*,
    *Entwurf*), which classes have each list. Tick questions into a new list or
    *Add to list …*; *Hand out* to several classes at once.
 6. Open a list → *Edit*: the editor with the student's view on the right,
    *Edit tips* for maths, *Import LaTeX*.
 7. Class ⋮: *Name, period and subjects …* (her own subjects in this class),
-   *New school year …*, *Archive …*.
+   *New school year …*, *Archive …*. *Classes* → *Past*: 7A–8C; the period
+   menu (*2026/27*, *2025/26*, *2024/25*) narrows the list. A past class shows
+   its lists and answers as they were.
 8. **Emre Kaya** on a phone (or the browser's phone view): this week's
    homework to do, closed Lernkontrollen to look back at; the subject chips
    (*Chemie … Physik · All*) narrow the lists, *Sort by* (top right) orders
@@ -88,6 +98,22 @@ first name, then 9, the class (1 = 9A, 2 = 9B, 3 = 9C) and the seat: `mia9101`,
    one question per screen, *Check*, then swipe up to the next, like short
    videos. *Pages* (top right) switches to Back / Next, the desktop default.
 9. Back as **Frau Weber**: the answer appears in 9C within 15 seconds.
+
+## Explore: public sets
+
+*Explore public sets* on the home page (everyone signed in, also students and
+teachers) searches public sets by title, description, subject, tag or question
+text, and opens one in the same player as the exercise lists. Answers are
+graded on the server and nothing counts for a class; a set's trap answers show
+"🪤 You fell for it".
+
+School 1 has no public sets. The public set **tech-bro-#1** (50 tech trivia
+questions with traps) comes from its own seed, additive, and must be loaded
+again after `npm run demo:school1` (which deletes everything):
+
+```bash
+node supabase/seed/tech-bro-1.mjs | ssh dev1-u26 "docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1"
+```
 
 ## Limits
 

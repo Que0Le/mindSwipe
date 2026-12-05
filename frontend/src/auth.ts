@@ -57,7 +57,16 @@ export function ensureAuth(): Promise<void> {
   if (!ready) {
     ready = (async () => {
       const { data } = await supabase.auth.getSession();
-      if (data.session) return;
+      if (data.session) {
+        // A kept session whose account is gone (the dev box was reset, or the
+        // account deleted) still has a valid token, but nothing it writes can
+        // be saved. Ask the auth server once per page load; only a refusal
+        // counts, not a lost connection.
+        const { error } = await supabase.auth.getUser();
+        const status = (error as { status?: number } | null)?.status;
+        if (!error || !(status === 401 || status === 403 || status === 404)) return;
+        await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      }
       // No session: start as the public visitor. School personas need a
       // password, so they are only entered through the switcher.
       await supabase.auth.signInAnonymously().catch(() => {});

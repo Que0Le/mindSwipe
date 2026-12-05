@@ -21,14 +21,15 @@ Studio is at the same URL (basic auth, user `supabase`, password in the box
 
 ## Folders
 
-- `migrations/` — `0001`–`0030`, applied in order. Run only the new files on an
+- `migrations/` — `0001`–`0031`, applied in order. Run only the new files on an
   existing database. `0019` is the Phase 3 classroom, `0020` edits a handed-out
   exercise list, `0021` adds and removes class members, `0022` archives a
   handed-out list, `0023` refuses answers after the due date, `0024` school
   years (period, archive, next year's group), `0025` adds questions to a list,
   `0026` answer types number / text / choice, `0027` tags on lists, `0028`
   each teacher sees only their subject's lists in a class, `0029` subjects per
-  teacher and per list, `0030` a student's own archive of lists.
+  teacher and per list, `0030` a student's own archive of lists, `0031` public sets (Explore, practice
+  graded on the server).
 - `seed/` — `school1.mjs` generates the demo school ([DEMO.md](../docs/DEMO.md)):
   `npm run demo:school1` deletes all app data and accounts and loads it.
   `gen-seed.mjs` turns `../questions_gymnasium.json` into SQL for the feed's

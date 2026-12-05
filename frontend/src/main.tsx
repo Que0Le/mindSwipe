@@ -4,6 +4,7 @@ import App from "./App";
 import "katex/dist/katex.min.css";
 import "./styles.css";
 import "./classroom.css";
+import "./explore.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

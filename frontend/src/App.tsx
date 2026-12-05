@@ -26,10 +26,11 @@ import Feed from "./components/Feed";
 import Detail from "./components/Detail";
 import Classroom from "./components/classroom/Classroom";
 import TaskPlayer from "./components/classroom/TaskPlayer";
+import Explore from "./components/explore/Explore";
 import { isClassPath } from "./components/classroom/routes";
 import ClassLogin from "./components/ClassLogin";
 
-type View = "dashboard" | "swipe" | "teach" | "author" | "class" | "task";
+type View = "dashboard" | "swipe" | "teach" | "author" | "class" | "task" | "explore";
 
 function sourceTitle(s: FeedSource): string {
   switch (s.type) {
@@ -64,6 +65,7 @@ function pathView(): View {
   if (p.startsWith("/swipe")) return "swipe";
   if (isClassPath(p)) return "class"; // /classes/..., /lists/...
   if (/^\/task\/\d+/.test(p)) return "task";
+  if (p === "/explore" || p.startsWith("/explore/")) return "explore";
   return "dashboard";
 }
 
@@ -197,6 +199,10 @@ export default function App() {
         inDetailRef.current = false;
         setOpenPost(null);
         setView("class");
+      } else if (ms === "explore") {
+        inDetailRef.current = false;
+        setOpenPost(null);
+        setView("explore");
       } else if (ms === "task") {
         inDetailRef.current = false;
         setOpenPost(null);
@@ -235,6 +241,11 @@ export default function App() {
   const openClass = useCallback((path = "/classes") => {
     window.history.pushState({ ms: "class" }, "", path);
     setView("class");
+  }, []);
+
+  const openExplore = useCallback(() => {
+    window.history.pushState({ ms: "explore" }, "", "/explore");
+    setView("explore");
   }, []);
 
   const openTask = useCallback((id: number) => {
@@ -366,7 +377,22 @@ export default function App() {
   if (view === "class") {
     return (
       <div className="app">
-        <Classroom identity={identity} onClose={upToDashboard} />
+        <Classroom
+          identity={identity}
+          onClose={upToDashboard}
+          onSwitchPersona={switchPersona}
+          onClassLogin={() => setClassLogin(true)}
+        />
+        {classLogin && <ClassLogin onClose={() => setClassLogin(false)} onSignedIn={() => window.location.reload()} />}
+      </div>
+    );
+  }
+
+  if (view === "explore") {
+    return (
+      <div className="app">
+        <Explore onClose={upToDashboard} onSwitchPersona={switchPersona} onClassLogin={() => setClassLogin(true)} />
+        {classLogin && <ClassLogin onClose={() => setClassLogin(false)} onSignedIn={() => window.location.reload()} />}
       </div>
     );
   }
@@ -398,6 +424,7 @@ export default function App() {
           onOpenAuthor={openAuthor}
           onOpenClass={openClass}
           onOpenTask={openTask}
+          onOpenExplore={openExplore}
           onClassLogin={() => setClassLogin(true)}
         />
         {classLogin && <ClassLogin onClose={() => setClassLogin(false)} onSignedIn={() => window.location.reload()} />}

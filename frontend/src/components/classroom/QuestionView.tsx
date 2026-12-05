@@ -98,6 +98,17 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                     · Answer: <MathText text={keyText(p, fb.key)} />
                   </span>
                 )}
+                {fb.trap != null && (
+                  <p className="qv-trap">
+                    <strong>🪤 You fell for it.</strong>
+                    {fb.trap && (
+                      <>
+                        {" "}
+                        <MathText text={fb.trap} />
+                      </>
+                    )}
+                  </p>
+                )}
                 {fb.solution && (
                   <p className="qv-solution">
                     <MathText text={fb.solution} />
