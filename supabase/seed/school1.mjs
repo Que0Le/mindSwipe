@@ -5,6 +5,11 @@
 // the third week of the school year: weeks 1 and 2 are over, week 3 is under
 // way. Dates are counted from the day it is loaded.
 //
+// The same classes also have two past school years, archived as "New school
+// year" leaves them: 7A–7C (2024/25) and 8A–8C (2025/26), each with a
+// homework and a Lernkontrolle per subject and the answers given then. One
+// student left after 8C; one in 9B is new this year.
+//
 //   npm run demo:school1
 //
 // prints SQL that DELETES ALL APP DATA AND ALL ACCOUNTS on the target database
@@ -48,6 +53,14 @@ const isPast = (l) => l < nowL;
 const between = (a, b) => fromMin(Math.round(toMin(a) + rnd() * Math.max(0, toMin(b) - toMin(a))));
 
 // --- the school ----------------------------------------------------------------
+// This school year and the two before it. A past year's dates are this year's,
+// moved back whole weeks (so lessons keep their weekday).
+const YEAR = "2026/27";
+const PAST_YEARS = [
+  { period: "2024/25", grade: 7, weeksBack: 104 },
+  { period: "2025/26", grade: 8, weeksBack: 52 },
+];
+const ALL_YEARS = [...PAST_YEARS.map((y) => y.period), YEAR];
 const TEACHERS = [
   { key: "weber", email: "weber@school1.demo", name: "Frau Weber", uid: "51000000-0000-0000-0000-000000000001" },
   { key: "clarke", email: "clarke@school1.demo", name: "Mr. Clarke", uid: "51000000-0000-0000-0000-000000000002" },
@@ -421,6 +434,134 @@ const CONTENT = {
   },
 };
 
+// Past years: one topic per subject, in grade 7 (2024/25) and grade 8 (2025/26).
+const PAST_CONTENT = {
+  7: {
+    Mathe: {
+      topic: "Prozentrechnung",
+      homework: [
+        q("Berechne 20 % von 150 €.", num("Ergebnis in €?", "30", { wrong: ["130", "3", "7,5"] })),
+        q("Ein Fahrrad kostet 80 € und wird um 25 % reduziert.", num("Neuer Preis in €?", "60", { wrong: ["55", "20", "100"] })),
+        q("In einer Klasse mit 25 Kindern fahren 15 mit dem Bus.", num("Wie viel Prozent sind das?", "60", { wrong: ["15", "40", "37,5"] })),
+      ],
+      check: [
+        q("Wie nennt man die Größe, von der die Prozente berechnet werden?", ch("", ["Grundwert", "Prozentwert", "Prozentsatz"], [0])),
+        q("3 von 12 Aufgaben sind falsch.", num("Wie viel Prozent sind falsch?", "25", { wrong: ["3", "36", "4"] })),
+      ],
+    },
+    Chemie: {
+      topic: "Stoffe und ihre Eigenschaften",
+      homework: [
+        q("Bei welcher Temperatur siedet Wasser (auf Meereshöhe)?", num("Temperatur in °C?", "100", { wrong: ["0", "90", "212"] })),
+        q("Welche Stoffe sind Metalle?", ch("", ["Eisen", "Kupfer", "Schwefel", "Holz"], [0, 1], { points: 2 })),
+        q("Wie heißt der Übergang von fest zu flüssig?", txt("", ["Schmelzen"], { wrong: ["Verdampfen", "Erstarren", "Schmelzten"] })),
+      ],
+      check: [
+        q("Wie viele Aggregatzustände unterscheidet man in der Schule?", num("", "3", { wrong: ["2", "4"] })),
+        q("Leitet Kupfer den elektrischen Strom?", ch("", ["ja", "nein"], [0])),
+      ],
+    },
+    Deutsch: {
+      topic: "Wortarten",
+      homework: [
+        q("Welche Wörter sind Nomen?", ch("", ["Hund", "laufen", "Freundschaft", "schnell"], [0, 2], { points: 2 })),
+        q("„Er läuft schnell.“", txt("Welche Wortart ist „schnell“?", ["Adjektiv"], { wrong: ["Adverb", "Verb", "Adjecktiv"] })),
+        q("Wie lautet der Plural von „Baum“?", txt("", ["Bäume"], { wrong: ["Baume", "Bäumen", "Baums"] })),
+      ],
+      check: [
+        q("„Wir spielen im Garten.“", txt("Welche Wortart ist „spielen“?", ["Verb"], { wrong: ["Nomen", "Adjektiv"] })),
+        q("Welches Wort ist ein Artikel?", ch("", ["die", "und", "auf"], [0])),
+      ],
+    },
+    Englisch: {
+      topic: "Simple past",
+      homework: [
+        q("Simple past of „go“?", txt("", ["went"], { wrong: ["goed", "gone", "wented"] })),
+        q("Simple past of „buy“?", txt("", ["bought"], { wrong: ["buyed", "brought", "bougth"] })),
+        q("Yesterday I ___ (play) football.", txt("", ["played"], { wrong: ["play", "plaied", "have played"] })),
+      ],
+      check: [
+        q("Simple past of „see“?", txt("", ["saw"], { wrong: ["seen", "have seen", "seed"] })),
+        q("Which sentence is correct?", ch("", ["She didn't come.", "She didn't came.", "She don't came."], [0])),
+      ],
+    },
+    Physik: {
+      topic: "Licht",
+      homework: [
+        q("Wie schnell ist Licht ungefähr (in km/s)?", num("", "300000", { wrong: ["300", "3000", "340"] })),
+        q("Ein Lichtstrahl trifft unter 30° auf einen Spiegel.", num("Reflexionswinkel in Grad?", "30", { wrong: ["60", "150", "90"] })),
+        q("Was entsteht hinter einem Gegenstand, der Licht nicht durchlässt?", txt("", ["Schatten", "ein Schatten"], { wrong: ["Spiegelbild", "Schaten"] })),
+      ],
+      check: [
+        q("Licht breitet sich in Luft …", ch("", ["geradlinig aus", "in Kurven aus", "nur nach oben aus"], [0])),
+        q("Welche Körper sind Lichtquellen?", ch("", ["die Sonne", "der Mond", "eine Kerze"], [0, 2])),
+      ],
+    },
+  },
+  8: {
+    Mathe: {
+      topic: "Lineare Funktionen",
+      homework: [
+        q("Gegeben ist $f(x) = 2x + 1$.", num("$f(3)$ = ?", "7", { wrong: ["6", "9", "5"] })),
+        q("Gegeben ist $g(x) = -3x + 2$.", num("Steigung $m$?", "-3", { wrong: ["3", "2", "-2"] })),
+        q("Eine Gerade geht durch $(0|1)$ und $(2|5)$.", num("Steigung $m$?", "2", { wrong: ["4", "0,5", "3"] })),
+      ],
+      check: [
+        q("Gegeben ist $f(x) = 4x - 5$.", num("y-Achsenabschnitt?", "-5", { wrong: ["5", "4", "-4"] })),
+        q("Welche Funktionen sind linear?", ch("", ["$f(x) = 3x$", "$f(x) = x^2$", "$f(x) = -x + 7$"], [0, 2])),
+      ],
+    },
+    Chemie: {
+      topic: "Chemische Reaktionen",
+      homework: [
+        q("Woran erkennt man eine chemische Reaktion?", ch("", ["neue Stoffe entstehen", "Energie wird umgesetzt", "der Stoff wird nur zerkleinert"], [0, 1], { points: 2 })),
+        q("Wie heißen die Stoffe, die bei einer Reaktion entstehen?", txt("", ["Produkte"], { wrong: ["Edukte", "Produckte"] })),
+        q("10 g Eisen reagieren mit 5,7 g Schwefel vollständig.", num("Masse des Eisensulfids in g?", "15,7", { wrong: ["4,3", "10", "57"] })),
+      ],
+      check: [
+        q("Bei einer Reaktion bleibt die Gesamtmasse …", ch("", ["gleich", "größer", "kleiner"], [0])),
+        q("Wie heißen die Ausgangsstoffe einer Reaktion?", txt("", ["Edukte"], { wrong: ["Produkte", "Edukt"] })),
+      ],
+    },
+    Deutsch: {
+      topic: "Kommasetzung",
+      homework: [
+        q("Ich hoffe, ___ du morgen kommst.", txt("das oder dass?", ["dass"], { wrong: ["das"] })),
+        q("Welcher Satz ist richtig?", ch("", ["Ich weiß, dass er kommt.", "Ich weiß dass, er kommt.", "Ich weiß dass er kommt."], [0])),
+        q("Das Buch, ___ auf dem Tisch liegt, gehört mir.", txt("das oder dass?", ["das"], { wrong: ["dass"] })),
+      ],
+      check: [
+        q("Vor welchen Wörtern steht meist ein Komma?", ch("", ["weil", "dass", "und"], [0, 1])),
+        q("Er sagt, ___ es regnet.", txt("das oder dass?", ["dass"], { wrong: ["das"] })),
+      ],
+    },
+    Englisch: {
+      topic: "Present perfect",
+      homework: [
+        q("I have already ___ (finish) my homework.", txt("", ["finished"], { wrong: ["finish", "finishd", "finishing"] })),
+        q("I have lived here ___ 2019.", ch("", ["since", "for", "ago"], [0])),
+        q("Past participle of „write“?", txt("", ["written"], { wrong: ["wrote", "writed", "writen"] })),
+      ],
+      check: [
+        q("She has been in London ___ three weeks.", ch("", ["for", "since", "ago"], [0])),
+        q("Past participle of „go“?", txt("", ["gone"], { wrong: ["went", "goed"] })),
+      ],
+    },
+    Physik: {
+      topic: "Geschwindigkeit",
+      homework: [
+        q("Es gilt $v = \\frac{s}{t}$. Ein Läufer schafft 100 m in 20 s.", num("Geschwindigkeit in m/s?", "5", { wrong: ["2000", "0,2", "80"] })),
+        q("Ein Auto fährt 72 km/h.", num("Wie viele m/s sind das?", "20", { wrong: ["72", "259,2", "7,2"] })),
+        q("Ein Zug fährt 2 Stunden lang mit 90 km/h.", num("Strecke in km?", "180", { wrong: ["45", "92", "90"] })),
+      ],
+      check: [
+        q("Welche Einheit hat die Geschwindigkeit?", ch("", ["m/s", "m · s", "s/m"], [0])),
+        q("Ein Radfahrer fährt 30 km in 2 h.", num("Geschwindigkeit in km/h?", "15", { wrong: ["60", "32", "28"] })),
+      ],
+    },
+  },
+};
+
 // --- people ------------------------------------------------------------------------
 const students = []; // {uid, name, email, cls, ability, diligence}
 {
@@ -449,9 +590,22 @@ const students = []; // {uid, name, email, cls, ability, diligence}
         cls: c.name,
         ability,
         diligence,
+        // the school years they were in this class; the last one in 9B is new
+        years: c.name === "9B" && i === c.size - 1 ? [YEAR] : ALL_YEARS,
       });
     }
   }
+  // left the school after 8C: only in the archived classes
+  n++;
+  students.push({
+    uid: `52000000-0000-0000-0000-${String(n).padStart(12, "0")}`,
+    name: "Lukas Brandt",
+    email: "lukas9316@students.mindswipe",
+    cls: "9C",
+    ability: 0.6,
+    diligence: 0.7,
+    years: PAST_YEARS.map((y) => y.period),
+  });
   const emails = students.map((s) => s.email);
   for (const [i, e] of emails.entries()) if (emails.indexOf(e) !== i) throw new Error("two students share " + e);
 }
@@ -548,20 +702,6 @@ sql("-- teachers and students");
 for (const t of TEACHERS) sql(`select pg_temp.account(${lit(t.uid)}, ${lit(t.email)}, ${lit(t.name)}, 'teacher', false);`);
 for (const s of students) sql(`select pg_temp.account(${lit(s.uid)}, ${lit(s.email)}, ${lit(s.name)}, 'student', true);`);
 
-sql("\n-- classes: the homeroom teacher, every subject's teacher, the students");
-const startOfYear = at(-7, "10:00");
-for (const c of CLASSES) {
-  sql(`with g as (insert into public.learning_group (tenant_id, kind, name, period, created_at)
-    values (2, 'class', '${c.name}', '2026/27', ${ts(startOfYear)}) returning id)
-select pg_temp.keep('group:${c.name}', id) from g;`);
-  for (const t of TEACHERS) {
-    const subjects = Object.entries(SUBJECTS).filter(([, v]) => v.teacher === t.key).map(([k]) => lit(k));
-    sql(`insert into public.group_member (group_id, user_id, role, subjects) values (pg_temp.id('group:${c.name}'), ${lit(t.uid)}, '${c.homeroom === t.key ? "homeroom" : "teacher"}', array[${subjects.join(", ")}]);`);
-  }
-  sql(`insert into public.group_member (group_id, user_id, role) values\n` +
-    students.filter((s) => s.cls === c.name).map((s) => `    (pg_temp.id('group:${c.name}'), ${lit(s.uid)}, 'student')`).join(",\n") + ";");
-}
-
 /** A part as save_set() takes it. */
 function partPayload(p) {
   const base = { prompt: p.prompt, answer_type: p.type, points: p.points ?? 1, solution: p.solution ?? "" };
@@ -597,7 +737,7 @@ function handOut(setKey, tkey, teacher, cls, kind, starts, due, questions) {
   // homework: how much of the time to the deadline has gone by
   const share = kind === "homework" ? clamp((toMin(end) - toMin(starts)) / (toMin(due) - toMin(starts)), 0, 1) : 1;
   const rows = [];
-  for (const s of students.filter((x) => x.cls === cls.name)) {
+  for (const s of cls.members) {
     // in class: present or not; homework: done by now or not (keener students
     // earlier); extra: only some bother
     const does =
@@ -621,6 +761,65 @@ select k.task_id, k.part_id, a.u, a.r, (a.at || ' Europe/Berlin')::timestamptz
 from jsonb_to_recordset(${json(rows)}) as a(u uuid, l text, r jsonb, at text)
 join public.task_key k on k.task_id = pg_temp.id('task:${tkey}') and k.label = a.l;`);
   }
+}
+
+const startOfYear = at(-7, "10:00");
+/** A class in one school year: the homeroom teacher, every subject's teacher,
+ *  the students of that year. `previous`: the group it continues. */
+function makeGroup(name, period, homeroom, members, created, previous) {
+  sql(`with g as (insert into public.learning_group (tenant_id, kind, name, period, previous_id, created_at)
+    values (2, 'class', '${name}', '${period}', ${previous ? `pg_temp.id('group:${previous}')` : "null"}, ${ts(created)}) returning id)
+select pg_temp.keep('group:${name}', id) from g;`);
+  for (const t of TEACHERS) {
+    const subjects = Object.entries(SUBJECTS).filter(([, v]) => v.teacher === t.key).map(([k]) => lit(k));
+    sql(`insert into public.group_member (group_id, user_id, role, subjects) values (pg_temp.id('group:${name}'), ${lit(t.uid)}, '${homeroom === t.key ? "homeroom" : "teacher"}', array[${subjects.join(", ")}]);`);
+  }
+  sql(`insert into public.group_member (group_id, user_id, role) values\n` +
+    members.map((s) => `    (pg_temp.id('group:${name}'), ${lit(s.uid)}, 'student')`).join(",\n") + ";");
+}
+const membersOf = (cls, period) => students.filter((s) => s.cls === cls && s.years.includes(period));
+
+// Past years: the classes, one topic per subject (a homework and a
+// Lernkontrolle), the answers, then archived the way "New school year" does it
+// (students can still look at their closed lists).
+for (const y of PAST_YEARS) {
+  const back = (l) => fromMin(toMin(l) - y.weeksBack * 7 * 1440);
+  sql(`\n-- ${y.period}: classes ${CLASSES.map((c) => y.grade + c.name.slice(1)).join(", ")}`);
+  const prev = PAST_YEARS[PAST_YEARS.indexOf(y) - 1];
+  const groups = CLASSES.map((c) => {
+    const name = y.grade + c.name.slice(1);
+    const g = { name, lesson: c.lesson, members: membersOf(c.name, y.period) };
+    makeGroup(name, y.period, c.homeroom, g.members, back(startOfYear), prev ? prev.grade + c.name.slice(1) : null);
+    return g;
+  });
+  for (const [subject, { teacher, day }] of Object.entries(SUBJECTS)) {
+    const tp = PAST_CONTENT[y.grade][subject];
+    // in week 10 of that year, homework due a week later
+    const lessonDay = 9 * 7 + day;
+    for (const kind of ["homework", "check"]) {
+      const key = `${subject}:${y.period}:${kind}`;
+      saveSet(key, teacher, subject, `${tp.topic} – ${kind === "homework" ? "Hausaufgabe" : "Lernkontrolle"}`, tp.topic,
+        [y.period, kind === "homework" ? "Hausaufgabe" : "Lernkontrolle"], null, tp[kind], back(at(lessonDay - 3, "19:30")));
+      counts.sets++;
+      for (const g of groups) {
+        const lessonStart = back(at(lessonDay, g.lesson));
+        const starts = fromMin(toMin(lessonStart) + (kind === "check" ? 10 : 45));
+        const due = kind === "check" ? fromMin(toMin(lessonStart) + 40) : back(at(lessonDay + 7, "07:30"));
+        handOut(key, `${key}:${g.name}`, teacher, g, kind, starts, due, tp[kind]);
+      }
+    }
+  }
+  // archived on the first day of the next school year
+  const next = PAST_YEARS[PAST_YEARS.indexOf(y) + 1];
+  const archived = next ? fromMin(toMin(startOfYear) - next.weeksBack * 7 * 1440) : startOfYear;
+  sql(`update public.learning_group set archived_at = ${ts(archived)} where id in (${groups.map((g) => `pg_temp.id('group:${g.name}')`).join(", ")});`);
+}
+
+sql(`\n-- ${YEAR}: classes ${CLASSES.map((c) => c.name).join(", ")}`);
+for (const c of CLASSES) {
+  c.members = membersOf(c.name, YEAR);
+  const last = PAST_YEARS[PAST_YEARS.length - 1];
+  makeGroup(c.name, YEAR, c.homeroom, c.members, startOfYear, last.grade + c.name.slice(1));
 }
 
 for (const [subject, { teacher, day, homeworkDays }] of Object.entries(SUBJECTS)) {
