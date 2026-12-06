@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { PartFeedback, PartResponse, TaskQuestion } from "../../types";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { PartFeedback, PartResponse, PlayerPart, PlayerQuestion, ReactionKind } from "../../types";
 import { partCount } from "../../api";
 import { hasResponse } from "../../answers";
 import QuestionView from "./QuestionView";
@@ -19,7 +19,7 @@ export interface PlayerProps {
   title: string;
   /** Under the title: kind and due date, or subject and author. */
   sub: ReactNode;
-  questions: TaskQuestion[];
+  questions: PlayerQuestion[];
   totalPoints: number;
   /** What the server said about answered parts, by part id. */
   feedback: Record<number, PartFeedback>;
@@ -37,6 +37,8 @@ export interface PlayerProps {
   draftKey?: string;
   /** Send these parts. Updates `feedback` in the parent; throws to show a message. */
   onCheck: (answers: { partId: number; response: PartResponse }[]) => Promise<void>;
+  /** Reveal parts: react to what was revealed. Without it, no reaction buttons. */
+  onReact?: (partId: number, kind: ReactionKind | null) => void;
   onClose: () => void;
   backLabel: string;
   closeLabel: string;
@@ -94,8 +96,11 @@ export default function QuestionPlayer(props: PlayerProps) {
   }, [mode]);
 
   const n = questions.length;
-  const openParts = (q: TaskQuestion) => (closed ? [] : q.parts.filter((p) => !feedback[p.id]));
-  const readyParts = (q: TaskQuestion) => openParts(q).filter((p) => hasResponse(p.type, drafts[p.id]));
+  const openParts = (q: PlayerQuestion) => (closed ? [] : q.parts.filter((p) => !feedback[p.id]));
+  // a reveal part is always ready: there is nothing to fill in
+  const readyParts = (q: PlayerQuestion) =>
+    openParts(q).filter((p) => p.type === "reveal" || hasResponse(p.type, drafts[p.id]));
+  const allReveal = useMemo(() => questions.every((qq) => qq.parts.every((p) => p.type === "reveal")), [questions]);
 
   /** Show question `i` (n: the summary). */
   function goTo(i: number) {
@@ -104,13 +109,13 @@ export default function QuestionPlayer(props: PlayerProps) {
     if (mode === "swipe" && el) el.scrollTo({ top: i * el.clientHeight, behavior: "smooth" });
   }
 
-  async function check(q: TaskQuestion) {
+  async function check(q: PlayerQuestion) {
     const ready = readyParts(q);
     if (ready.length === 0) return;
     setBusy(true);
     setError(null);
     try {
-      await props.onCheck(ready.map((p) => ({ partId: p.id, response: drafts[p.id] })));
+      await props.onCheck(ready.map((p) => ({ partId: p.id, response: drafts[p.id] ?? {} })));
       setDrafts((d) => {
         const next = { ...d };
         for (const p of ready) delete next[p.id];
@@ -126,35 +131,97 @@ export default function QuestionPlayer(props: PlayerProps) {
     }
   }
 
+  /** Enter in an answer field: on to the next empty field of the question, or
+   *  Check when there is none. Enter on a choice checks too (Space still ticks
+   *  it), so a click and then Enter sends the answer instead of unticking it. */
+  function onEnter(e: KeyboardEvent<HTMLDivElement>, q: PlayerQuestion) {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target as HTMLElement;
+    if (!t.matches(".qv-input, .qv-choice")) return;
+    e.preventDefault();
+    if (t.matches(".qv-input")) {
+      const fields = Array.from(e.currentTarget.querySelectorAll<HTMLInputElement>(".qv-input:not(:disabled)"));
+      const next = fields.slice(fields.indexOf(t as HTMLInputElement) + 1).find((f) => f.value.trim() === "");
+      if (next) {
+        next.focus();
+        return;
+      }
+    }
+    if (!busy && readyParts(q).length > 0) void check(q);
+  }
+
+  // Pages (the desktop way): Enter with nothing focused checks the question,
+  // or goes on to the next one once it is answered.
+  const enterRef = useRef<() => void>(() => {});
+  enterRef.current = () => {
+    if (mode !== "pages" || busy || index >= n) return;
+    const q = questions[index];
+    if (openParts(q).length === 0) goTo(index + 1);
+    else if (readyParts(q).length > 0) void check(q);
+  };
+  useEffect(() => {
+    // Was the focus last moved by a click or by the keyboard (Tab)?
+    let byPointer = false;
+    const onPointer = () => (byPointer = true);
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Tab") byPointer = false;
+      if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+      // a field, or a button reached with Tab, keeps its own Enter; a button
+      // just clicked with the mouse (a question number) does not
+      const a = document.activeElement;
+      if (a && a !== document.body && a.matches("input, textarea, select, [contenteditable]")) return;
+      if (a && a.matches("button, a") && !byPointer) return;
+      e.preventDefault();
+      enterRef.current();
+    };
+    window.addEventListener("pointerdown", onPointer, true);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, true);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   /** One question with its answer fields and its Check button. */
-  const questionBlock = (q: TaskQuestion) => {
+  const questionBlock = (q: PlayerQuestion) => {
     const open = openParts(q);
     const ready = readyParts(q);
     return (
-      <>
+      <div className="tp-q" onKeyDown={(e) => onEnter(e, q)}>
         <QuestionView
           question={q}
           responses={closed ? {} : drafts}
           feedback={feedback}
           onChange={closed ? undefined : (pid, r) => setDrafts((d) => ({ ...d, [pid]: r }))}
+          onReact={props.onReact}
         />
         {open.length > 0 && props.hint && <p className="tp-paper">{props.hint}</p>}
         {error?.q === q.id && <p className="form-error">{error.text}</p>}
         {open.length > 0 && mode === "swipe" && (
-          <button className="btn-primary tp-check" disabled={busy || ready.length === 0} onClick={() => check(q)}>
-            {checkLabel(busy, ready.length, open.length)}
+          <button
+            className={`btn-primary tp-check ${isReveal(open) ? "tp-reveal" : ""}`}
+            disabled={busy || ready.length === 0}
+            onClick={() => check(q)}
+          >
+            {checkLabel(busy, ready.length, open, "Tap to reveal")}
           </button>
         )}
-      </>
+      </div>
     );
   };
 
   const summary = (
     <div className="tp-summary">
-      <h2>{totals.answered === totals.parts ? "All done" : `${totals.answered} of ${totals.parts} parts answered`}</h2>
-      <p className="tp-score">
-        {totals.earned} of {props.totalPoints} points
-      </p>
+      <h2>
+        {totals.answered === totals.parts
+          ? "All done"
+          : `${totals.answered} of ${totals.parts} ${allReveal ? "revealed" : "parts answered"}`}
+      </h2>
+      {props.totalPoints > 0 && (
+        <p className="tp-score">
+          {totals.earned} of {props.totalPoints} points
+        </p>
+      )}
       {props.summaryNote}
       {!closed && totals.answered < totals.parts && (
         <button className="btn-primary" onClick={() => goTo(firstOpen())}>
@@ -247,7 +314,7 @@ export default function QuestionPlayer(props: PlayerProps) {
                     disabled={busy || readyParts(questions[index]).length === 0}
                     onClick={() => check(questions[index])}
                   >
-                    {checkLabel(busy, readyParts(questions[index]).length, openParts(questions[index]).length)}
+                    {checkLabel(busy, readyParts(questions[index]).length, openParts(questions[index]), "Reveal")}
                   </button>
                 ) : (
                   <button className="btn-primary" onClick={() => goTo(index + 1)}>
@@ -263,7 +330,11 @@ export default function QuestionPlayer(props: PlayerProps) {
   );
 }
 
-function checkLabel(busy: boolean, ready: number, open: number): string {
+/** Only reveal parts are open: the button reveals instead of checking. */
+const isReveal = (open: PlayerPart[]) => open.length > 0 && open.every((p) => p.type === "reveal");
+
+function checkLabel(busy: boolean, ready: number, open: PlayerPart[], reveal: string): string {
+  if (isReveal(open)) return busy ? "Revealing…" : reveal;
   if (busy) return "Checking…";
-  return ready < open && ready > 0 ? `Check ${ready} of ${open}` : "Check";
+  return ready < open.length && ready > 0 ? `Check ${ready} of ${open.length}` : "Check";
 }

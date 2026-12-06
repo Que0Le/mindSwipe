@@ -348,6 +348,15 @@ export interface TaskQuestion {
   parts: TaskPart[];
 }
 
+/** A part as the player shows it: a task's part, or in practice also
+ *  "reveal" (nothing to answer, a tap shows the solution; migration 0032). */
+export interface PlayerPart extends Omit<TaskPart, "type"> {
+  type: AnswerType | "reveal";
+}
+export interface PlayerQuestion extends Omit<TaskQuestion, "parts"> {
+  parts: PlayerPart[];
+}
+
 export interface Task {
   id: number;
   groupId: number;
@@ -398,6 +407,16 @@ export interface PartFeedback {
   /** Practice only: the wrong answer was the set's trap. The set's note on
    *  why it tempts ("" if none); null or absent otherwise. */
   trap?: string | null;
+  /** Practice, reveal parts: how everyone reacted, and one's own reaction. */
+  reactions?: Reactions;
+}
+
+export type ReactionKind = "groan" | "lol" | "heard";
+export interface Reactions {
+  groan: number;
+  lol: number;
+  heard: number;
+  mine: ReactionKind | null;
 }
 
 /** A public set as Explore lists it. */
@@ -426,5 +445,5 @@ export interface PracticeSet {
   tags: string[];
   author: string | null;
   totalPoints: number;
-  questions: TaskQuestion[];
+  questions: PlayerQuestion[];
 }

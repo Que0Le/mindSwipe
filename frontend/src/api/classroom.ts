@@ -25,7 +25,7 @@ import { ensureAuth } from "../auth";
 import { currentUserId } from "./common";
 
 /** Number of answer fields in a list. */
-export function partCount(questions: TaskQuestion[]): number {
+export function partCount(questions: { parts: unknown[] }[]): number {
   return questions.reduce((n, q) => n + q.parts.length, 0);
 }
 

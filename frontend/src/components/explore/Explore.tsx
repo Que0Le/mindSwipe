@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PartFeedback, PracticeSet, PublicSet } from "../../types";
+import type { PartFeedback, PracticeSet, PublicSet, ReactionKind, Reactions } from "../../types";
 import type { Persona } from "../../auth";
-import { checkPractice, exploreSets, exploreTags, getPracticeSet } from "../../api";
+import { checkPractice, exploreSets, exploreTags, getPracticeSet, reactPart } from "../../api";
 import TopBar from "../TopBar";
 import QuestionPlayer from "../classroom/QuestionPlayer";
 
@@ -218,6 +218,22 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
     [setId]
   );
 
+  /** Show the reaction at once, then the server's counts; undo if it fails. */
+  const onReact = useCallback(
+    (partId: number, kind: ReactionKind | null) => {
+      const setReactions = (r: Reactions) =>
+        setFeedback((cur) => (cur[partId] ? { ...cur, [partId]: { ...cur[partId], reactions: r } } : cur));
+      const before = feedback[partId]?.reactions ?? { groan: 0, lol: 0, heard: 0, mine: null };
+      const guess = { ...before };
+      if (before.mine) guess[before.mine] = Math.max(0, guess[before.mine] - 1);
+      if (kind) guess[kind] += 1;
+      guess.mine = kind;
+      setReactions(guess);
+      reactPart(setId, partId, kind).then(setReactions, () => setReactions(before));
+    },
+    [setId, feedback]
+  );
+
   if (set === undefined) return <div className="splash">Loading…</div>;
   if (set === null || set.questions.length === 0)
     return (
@@ -234,6 +250,8 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
     );
 
   const traps = Object.values(feedback).filter((f) => f.trap != null).length;
+  const mine = Object.values(feedback).map((f) => f.reactions?.mine).filter(Boolean);
+  const reacted = (k: ReactionKind) => mine.filter((m) => m === k).length;
   return (
     <QuestionPlayer
       key={round}
@@ -242,7 +260,16 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
       questions={set.questions}
       totalPoints={set.totalPoints}
       feedback={feedback}
-      summaryNote={traps > 0 && <p className="cls-muted">🪤 You fell for {traps === 1 ? "one trap" : `${traps} traps`}.</p>}
+      summaryNote={
+        <>
+          {traps > 0 && <p className="cls-muted">🪤 You fell for {traps === 1 ? "one trap" : `${traps} traps`}.</p>}
+          {mine.length > 0 && (
+            <p className="cls-muted">
+              😩 {reacted("groan")} · 😂 {reacted("lol")} · 🙄 {reacted("heard")}
+            </p>
+          )}
+        </>
+      }
       summaryActions={
         Object.keys(feedback).length > 0 && (
           <button
@@ -257,6 +284,7 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
         )
       }
       onCheck={onCheck}
+      onReact={onReact}
       onClose={onBack}
       backLabel="← Explore"
       closeLabel="Back to Explore"

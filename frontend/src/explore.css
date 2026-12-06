@@ -130,3 +130,74 @@
   font-weight: 400;
   margin-top: 2px;
 }
+
+/* --- reveal cards (migration 0032): setup, tap, punchline, reactions --- */
+.qv-reveal {
+  border-top: none;
+}
+.qv-revealed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: qv-land 0.35s ease-out both;
+}
+@keyframes qv-land {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qv-revealed {
+    animation: none;
+  }
+}
+.qv-punchline {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.qv-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qv-react {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.qv-react.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.qv-react-emoji {
+  font-size: 18px;
+}
+.qv-react-n {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tp-check.tp-reveal {
+  font-size: 17px;
+  padding: 14px 20px;
+}
+/* a joke's setup reads as the card's headline */
+.qv:has(.qv-reveal) .qv-text {
+  font-size: 19px;
+  line-height: 1.4;
+}

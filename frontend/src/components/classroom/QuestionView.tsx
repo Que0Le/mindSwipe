@@ -1,16 +1,55 @@
-import type { PartFeedback, PartResponse, TaskQuestion, TaskPart } from "../../types";
+import type { PartFeedback, PartResponse, PlayerPart, PlayerQuestion, ReactionKind, Reactions } from "../../types";
 import MathText from "../MathText";
 
 interface Props {
-  question: TaskQuestion;
+  question: PlayerQuestion;
   responses: Record<number, PartResponse>;
   feedback: Record<number, PartFeedback>;
   onChange?: (partId: number, r: PartResponse) => void;
   /** Teacher preview: show the key under each part. */
   keys?: Record<number, string>;
+  /** Reveal parts: the learner reacts to what was revealed (null: take it back). */
+  onReact?: (partId: number, kind: ReactionKind | null) => void;
 }
 
-function keyText(p: TaskPart, key: string | string[] | null): string {
+const REACTIONS: { kind: ReactionKind; emoji: string; label: string }[] = [
+  { kind: "groan", emoji: "😩", label: "Groan" },
+  { kind: "lol", emoji: "😂", label: "LOL" },
+  { kind: "heard", emoji: "🙄", label: "Heard it" },
+];
+
+/** A revealed card: the solution, big, then the reactions. */
+function Revealed({ fb, onReact }: { fb: PartFeedback; onReact?: (kind: ReactionKind | null) => void }) {
+  const r: Reactions = fb.reactions ?? { groan: 0, lol: 0, heard: 0, mine: null };
+  return (
+    <div className="qv-revealed">
+      <p className="qv-punchline">
+        <MathText text={fb.solution ?? ""} />
+      </p>
+      {onReact && (
+        <div className="qv-reactions" role="group" aria-label="Your reaction">
+          {REACTIONS.map((x) => (
+            <button
+              key={x.kind}
+              type="button"
+              className={`qv-react ${r.mine === x.kind ? "on" : ""}`}
+              aria-pressed={r.mine === x.kind}
+              onClick={() => onReact(r.mine === x.kind ? null : x.kind)}
+            >
+              <span className="qv-react-emoji" aria-hidden="true">
+                {x.emoji}
+              </span>
+              {x.label}
+              {r[x.kind] > 0 && <span className="qv-react-n">{r[x.kind]}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function keyText(p: PlayerPart, key: string | string[] | null): string {
   if (key == null) return "";
   if (p.type === "number") return String(key);
   if (p.type === "text") return (Array.isArray(key) ? key : [key]).join(" / ");
@@ -18,10 +57,17 @@ function keyText(p: TaskPart, key: string | string[] | null): string {
   return ids.map((id) => p.choices.find((c) => c.id === id)?.text ?? id).join(", ");
 }
 
+/** A wrong choice answer that still picked at least one right choice. */
+function partlyRight(p: PlayerPart, fb: PartFeedback): boolean {
+  if (p.type !== "choice" || fb.correct || !Array.isArray(fb.key)) return false;
+  const key = fb.key;
+  return (fb.response.choices ?? []).some((id) => key.includes(id));
+}
+
 /** One question as a student sees it: the shared text, then parts a, b, c,
  *  each with its own answer field. Answered parts are locked and show the
  *  verdict, the right answer and the worked solution. */
-export default function QuestionView({ question, responses, feedback, onChange, keys }: Props) {
+export default function QuestionView({ question, responses, feedback, onChange, keys, onReact }: Props) {
   return (
     <div className="qv">
       <div className="qv-text">
@@ -33,6 +79,22 @@ export default function QuestionView({ question, responses, feedback, onChange, 
         const locked = Boolean(fb) || !onChange;
         const set = (next: PartResponse) => onChange?.(p.id, next);
         const single = question.parts.length === 1 && !p.prompt;
+        if (p.type === "reveal") {
+          // nothing to answer: the player's button reveals, then this shows it
+          return (
+            <div key={p.id} className="qv-part qv-reveal">
+              {p.prompt && (
+                <div className="qv-head">
+                  {!single && <span className="qv-label">{p.label})</span>}
+                  <span className="qv-prompt">
+                    <MathText text={p.prompt} />
+                  </span>
+                </div>
+              )}
+              {fb && <Revealed fb={fb} onReact={onReact && ((k) => onReact(p.id, k))} />}
+            </div>
+          );
+        }
         return (
           <div key={p.id} className={`qv-part ${fb ? (fb.correct ? "is-right" : "is-wrong") : ""}`}>
             <div className="qv-head">
@@ -64,7 +126,11 @@ export default function QuestionView({ question, responses, feedback, onChange, 
               <div className="qv-choices" role="group">
                 {p.choices.map((c) => {
                   const picked = (r.choices ?? []).includes(c.id);
-                  const right = fb && Array.isArray(fb.key) && fb.key.includes(c.id);
+                  const right = Boolean(fb && Array.isArray(fb.key) && fb.key.includes(c.id));
+                  // After the check: picked and right is green, picked and wrong is
+                  // red, a right one left out is only outlined ("missed"), so a
+                  // half-right answer does not look like a full one.
+                  const verdict = !fb ? "" : picked ? (right ? "right" : "wrong") : right ? "missed" : "";
                   // always checkboxes: how many are right shows only if the question says so
                   return (
                     <button
@@ -73,7 +139,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                       role="checkbox"
                       aria-checked={picked}
                       disabled={locked}
-                      className={`qv-choice ${picked ? "picked" : ""} ${right ? "right" : ""} ${fb && picked && !right ? "wrong" : ""}`}
+                      className={`qv-choice ${picked ? "picked" : ""} ${verdict}`}
                       onClick={() => {
                         const cur = r.choices ?? [];
                         set({ choices: picked ? cur.filter((x) => x !== c.id) : [...cur, c.id] });
@@ -83,6 +149,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                         {picked ? "☑" : "☐"}
                       </span>
                       <MathText text={c.text} />
+                      {verdict === "missed" && <span className="qv-missed">missed</span>}
                     </button>
                   );
                 })}
@@ -91,7 +158,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
 
             {fb && (
               <div className="qv-feedback">
-                <strong>{fb.correct ? "Right ✓" : "Not right ✗"}</strong>
+                <strong>{fb.correct ? "Right ✓" : partlyRight(p, fb) ? "Partly right ✗ (no points)" : "Not right ✗"}</strong>
                 {!fb.correct && fb.key != null && (
                   <span>
                     {" "}

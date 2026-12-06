@@ -1,7 +1,7 @@
 // Explore: public sets anyone signed in can find and practise (migration 0031).
 // Keys never reach the browser: practice_set() sends the questions as a task
 // does, and check_practice() grades on the server.
-import type { PartFeedback, PartResponse, PracticeSet, PublicSet } from "../types";
+import type { PartFeedback, PartResponse, PracticeSet, PublicSet, ReactionKind, Reactions } from "../types";
 import { supabase } from "../supabase";
 import { ensureAuth } from "../auth";
 
@@ -91,6 +91,7 @@ interface DbFeedback {
   key: string | string[] | null;
   solution: string | null;
   trap: string | null;
+  reactions?: Reactions;
 }
 
 /** Grade practice answers; feedback for the parts sent (blank ones are skipped). */
@@ -113,5 +114,18 @@ export async function checkPractice(
     key: r.key,
     solution: r.solution,
     trap: r.trap,
+    reactions: r.reactions ? asReactions(r.reactions) : undefined,
   }));
+}
+
+function asReactions(r: Reactions): Reactions {
+  return { groan: Number(r.groan), lol: Number(r.lol), heard: Number(r.heard), mine: r.mine ?? null };
+}
+
+/** Set (or with null, clear) one's reaction to a part; the counts after it. */
+export async function reactPart(setId: number, partId: number, kind: ReactionKind | null): Promise<Reactions> {
+  await ensureAuth();
+  const { data, error } = await supabase.rpc("react_part", { p_set: setId, p_part: partId, p_kind: kind });
+  if (error) fail(error, "Reacting");
+  return asReactions(data as Reactions);
 }
