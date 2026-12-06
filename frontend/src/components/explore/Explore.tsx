@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PartFeedback, PracticeSet, PublicSet, ReactionKind, Reactions } from "../../types";
 import type { Persona } from "../../auth";
 import { checkPractice, exploreSets, exploreTags, getPracticeSet, reactPart } from "../../api";
 import TopBar from "../TopBar";
 import QuestionPlayer from "../classroom/QuestionPlayer";
+import { shuffleQuestions } from "../../shuffle";
 
 interface Props {
   onClose: () => void;
@@ -185,7 +186,8 @@ function SetCard({ set: s, onOpen }: { set: PublicSet; onOpen: () => void }) {
 }
 
 /** Practise one set in the shared player. Every Check is graded on the
- *  server; nothing here counts for a class, and "Start over" begins again. */
+ *  server; nothing here counts for a class, and "Start over" begins again.
+ *  Questions and choices come in a random order each run (shuffle.ts). */
 function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
   const [set, setSet] = useState<PracticeSet | null | undefined>(undefined);
   const [feedback, setFeedback] = useState<Record<number, PartFeedback>>({});
@@ -217,6 +219,9 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
     },
     [setId]
   );
+
+  // A new order of questions and choices on every run ("Start over" too).
+  const questions = useMemo(() => (set ? shuffleQuestions(set.questions) : []), [set, round]);
 
   /** Show the reaction at once, then the server's counts; undo if it fails. */
   const onReact = useCallback(
@@ -257,7 +262,7 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
       key={round}
       title={set.title}
       sub={[set.subject, set.author && `by ${set.author}`].filter(Boolean).join(" · ")}
-      questions={set.questions}
+      questions={questions}
       totalPoints={set.totalPoints}
       feedback={feedback}
       summaryNote={
