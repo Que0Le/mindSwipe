@@ -107,17 +107,21 @@ text, and opens one in the same player as the exercise lists. Answers are
 graded on the server and nothing counts for a class; a set's trap answers show
 "🪤 You fell for it".
 
-School 1 has no public sets. Two public sets come from their own seeds,
+School 1 has no public sets. The public sets come from their own seeds,
 additive, and must be loaded again after `npm run demo:school1` (which deletes
 everything):
 
 - **tech-bro-#1**: 50 tech trivia questions with traps.
 - **dad-joke-#1**: 300 dad jokes as reveal cards: tap to reveal the punchline,
   then react 😩 groan · 😂 LOL · 🙄 heard it (migration 0032).
+- **ocp-ch01-basics … ocp-ch11-localization**: an OCP Java bank of 1000
+  questions, one set per chapter, by ocp-sensei
+  ([seed/ocp/README.md](../supabase/seed/ocp/README.md)).
 
 ```bash
 node supabase/seed/tech-bro-1.mjs | ssh dev1-u26 "docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1"
 node supabase/seed/dad-joke-1.mjs | ssh dev1-u26 "docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1"
+node supabase/seed/ocp/build.mjs | ssh dev1-u26 "docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1"
 ```
 
 ## Limits
