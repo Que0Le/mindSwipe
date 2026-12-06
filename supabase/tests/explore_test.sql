@@ -9,9 +9,11 @@ begin;
 insert into public.tenant (kind, name, slug) values ('public', 'Explore test network', 'explore-test');
 insert into auth.users (instance_id, id, aud, role, email, created_at, updated_at) values
     ('00000000-0000-0000-0000-000000000000', 'ef000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'author@test.invalid', now(), now()),
-    ('00000000-0000-0000-0000-000000000000', 'ef000000-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'learner@test.invalid', now(), now());
+    ('00000000-0000-0000-0000-000000000000', 'ef000000-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'learner@test.invalid', now(), now()),
+    ('00000000-0000-0000-0000-000000000000', 'ef000000-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'tagger@test.invalid', now(), now());
 insert into public.membership (tenant_id, user_id, role, display_name) values
-    ((select id from public.tenant where slug = 'explore-test'), 'ef000000-0000-0000-0000-000000000001', 'author', 'Zyx Author');
+    ((select id from public.tenant where slug = 'explore-test'), 'ef000000-0000-0000-0000-000000000001', 'author', 'Zyx Author'),
+    ((select id from public.tenant where slug = 'explore-test'), 'ef000000-0000-0000-0000-000000000003', 'author', 'Tag Author');
 
 -- The author saves two sets with a made-up word in them: one public, one private.
 select set_config('request.jwt.claims', '{"sub":"ef000000-0000-0000-0000-000000000001","role":"authenticated"}', true) \g /dev/null
@@ -40,7 +42,17 @@ insert into made values ('private', public.save_set(jsonb_build_object(
         'prompt', '', 'answer_type', 'number', 'points', 1, 'solution', '', 'choices', '[]'::jsonb,
         'key', '{"value":"7"}'::jsonb))))
 )));
-update public.question_set set visibility = 'public', published_at = now() where id = (select v from made where k = 'public');
+-- A second author with many tags (the tag chips must not be all theirs).
+select set_config('request.jwt.claims', '{"sub":"ef000000-0000-0000-0000-000000000003","role":"authenticated"}', true) \g /dev/null
+insert into made values ('tagger', public.save_set(jsonb_build_object(
+    'tenant_id', (select id from public.tenant where slug = 'explore-test'),
+    'title', 'Many tags', 'tags', jsonb_build_array('aaq1', 'aaq2', 'aaq3', 'aaq4', 'aaq5', 'aaq6'),
+    'questions', jsonb_build_array(jsonb_build_object('text', 'Seven', 'parts', jsonb_build_array(jsonb_build_object(
+        'prompt', '', 'answer_type', 'number', 'points', 1, 'solution', '', 'choices', '[]'::jsonb,
+        'key', '{"value":"7"}'::jsonb))))
+)));
+update public.question_set set visibility = 'public', published_at = now()
+where id in (select v from made where k in ('public', 'tagger'));
 grant select on made to authenticated;
 
 -- From here on: the learner, as the app calls it.
@@ -55,6 +67,13 @@ declare
     s jsonb;
     fb jsonb;
 begin
+    -- tag chips go round the authors: the other author's only tag comes
+    -- before this one's third (alphabetically it would come after all six)
+    r := public.explore_tags(50);
+    assert (select o from jsonb_array_elements(r) with ordinality e(t, o) where t ->> 'tag' = 'qwzx-tag')
+         < (select o from jsonb_array_elements(r) with ordinality e(t, o) where t ->> 'tag' = 'aaq3'),
+           'a spread across authors: ' || r;
+
     -- search: every word must match; private sets never show
     r := public.explore_sets('qwzx');
     assert jsonb_array_length(r) = 1, 'only the public set: ' || r;
