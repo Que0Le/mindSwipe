@@ -150,11 +150,12 @@ export default function QuestionPlayer(props: PlayerProps) {
     if (!busy && readyParts(q).length > 0) void check(q);
   }
 
-  // Pages (the desktop way): Enter with nothing focused checks the question,
-  // or goes on to the next one once it is answered.
+  // Enter with nothing focused checks (or reveals) the question in view, or
+  // goes on to the next one once it is answered. Both views: a desktop can be
+  // in Swipe too.
   const enterRef = useRef<() => void>(() => {});
   enterRef.current = () => {
-    if (mode !== "pages" || busy || index >= n) return;
+    if (busy || index >= n) return;
     const q = questions[index];
     if (openParts(q).length === 0) goTo(index + 1);
     else if (readyParts(q).length > 0) void check(q);
