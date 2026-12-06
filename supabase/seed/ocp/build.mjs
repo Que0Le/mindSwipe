@@ -184,7 +184,7 @@ for (const ch of Object.keys(CHAPTERS).map(Number).sort((a, b) => a - b)) {
     subject: "OCP Java",
     folder: c.title,
     description: `OCP-level questions on ${c.title} (Chapter ${ch}). ${qs.length} questions, single and multiple choice.`,
-    tags: ["OCP", "Java", `Ch${ch}`, c.slug],
+    tags: ["OCP", "Java", c.slug],
     questions: qs.map((q) => ({ text: q.q, topic: `Ch.${ch} ${c.title}`, parts: [toPart(q)] })),
   };
   sql(`-- Chapter ${ch}: ${c.title} (${qs.length} questions)`);
