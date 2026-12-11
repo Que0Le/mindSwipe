@@ -1,0 +1,712 @@
+/* A class: logins and their print-out, the page with its tabs, the lists
+   with the class's answers, presenting, overlays, Members, Follow-up. */
+/* --- logins (Members tab) --- */
+.cls-creds {
+  border-color: var(--good);
+}
+.cls-cred-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  margin-top: 8px;
+}
+.cls-cred {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-box);
+  padding: 10px;
+  font-size: 14px;
+}
+.cls-cred code {
+  font-size: 14px;
+  color: var(--text);
+}
+.cls-cred small {
+  color: var(--muted);
+}
+/* Print the new logins only (Members tab). */
+@media print {
+  body {
+    overflow: visible;
+    background: #fff;
+    color: #000;
+  }
+  .cls,
+  .cls-body {
+    height: auto;
+    overflow: visible;
+  }
+  .cls .topbar,
+  .cls-top,
+  .cls-page > :not(.cls-panel),
+  .cls-panel > :not(.cls-creds),
+  .cls-creds .cls-row,
+  .cls-creds > p {
+    display: none !important;
+  }
+  .cls-panel,
+  .cls-creds {
+    border: none;
+    background: none;
+  }
+  .cls-cred {
+    break-inside: avoid;
+    border-color: #888;
+    color: #000;
+  }
+  .cls-cred code,
+  .cls-cred small {
+    color: #000;
+  }
+}
+
+/* --- class page: header, tabs, exercise lists --- */
+.cls-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.cls-head .cls-h1 {
+  margin: 0;
+}
+.cls-tabs {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  background: var(--surface);
+  overflow: hidden;
+}
+.cls-tabs button {
+  padding: 9px 20px;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cls-tabs button.on {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.cls-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cls-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cls-search-box {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+}
+.cls-search-box input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font: inherit;
+}
+.cls-search-hits {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  max-height: 320px;
+  overflow-y: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.cls-search-hits > div {
+  padding: 8px 10px;
+}
+.cls-search-hits button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cls-search-hits button:hover {
+  background: var(--surface-2);
+}
+.cls-xlist {
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  background: var(--surface);
+}
+.cls-xlist.cls-archived {
+  opacity: 0.7;
+}
+/* expand | title | done | status | average | ⋮ */
+.cls-xlist-head {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 6.5em 8.5em 4em 28px;
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 6px 8px 8px;
+}
+.cls-expand {
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cls-xlist-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+.cls-xlist-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cls-xlist-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 14px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cls-xlist-col small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cls-done-bar {
+  width: 80px;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.cls-done-bar b {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.cls-st-open {
+  color: var(--good);
+}
+.cls-st-today {
+  color: var(--due);
+}
+.cls-st-muted {
+  color: var(--muted);
+}
+.cls-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cls-tag.cls-k-homework {
+  color: #6aa6f8;
+  border-color: rgba(106, 166, 248, 0.4);
+}
+.cls-tag.cls-k-in_class {
+  color: #c08af0;
+  border-color: rgba(192, 138, 240, 0.4);
+}
+.cls-tag.cls-k-extra {
+  color: var(--due);
+  border-color: rgba(224, 161, 58, 0.4);
+}
+@media (max-width: 720px) {
+  .cls-xlist-head {
+    grid-template-columns: 28px minmax(0, 1fr) auto 28px;
+  }
+  .cls-xlist-head .cls-xlist-col:not(.cls-xlist-avg) {
+    display: none;
+  }
+}
+
+/* filter, show all answers, live */
+.cls-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cls-filter {
+  width: 240px;
+  border-radius: var(--r-ctl);
+  padding: 6px 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font: inherit;
+  font-size: 14px;
+}
+.cls-on {
+  color: var(--good);
+  border-color: var(--good);
+}
+.cls-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cls-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  animation: cls-pulse 2s infinite;
+}
+@keyframes cls-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Current / Upcoming / Past / Archived */
+.cls-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cls-sec-head {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.cls-sec-n {
+  font-weight: 400;
+}
+.cls-sec-empty {
+  margin: 0 0 0 20px;
+}
+
+/* header: the Presenting switch and its banner */
+.cls-present {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cls-knob {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--border);
+}
+.cls-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+.cls-present.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.cls-present.on .cls-knob {
+  background: rgba(255, 255, 255, 0.45);
+}
+.cls-present.on .cls-knob::after {
+  left: 16px;
+}
+
+/* Presenting: switching fades the page out and back in (FADE_MS in GroupPage) */
+#root {
+  transition: opacity 0.18s ease;
+}
+body {
+  transition: background-color 0.3s ease;
+}
+body.cls-fade #root {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #root,
+  body {
+    transition: none;
+  }
+}
+
+/* Presenting: light projector colours and larger text */
+body.cls-presenting {
+  --bg: #f4f4f2;
+  --surface: #ffffff;
+  --surface-2: #ebebe8;
+  --border: #c9c9c4;
+  --text: #111113;
+  --muted: #4b4b52;
+  --accent: #4f46c8;
+  --good: #13804a;
+  --right: #13804a;
+  --bad: #c62828;
+  background: var(--bg);
+  color: var(--text);
+}
+body.cls-presenting .cls-page {
+  zoom: 1.15;
+}
+body.cls-presenting .cls-res-row {
+  box-shadow: inset 0 -1px 0 #e6e6e2;
+}
+.cls-kebab {
+  position: relative;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.cls-kebab-btn {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  border-radius: var(--r-ctl);
+}
+.cls-kebab-btn:hover,
+.cls-kebab-btn[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.cls-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 30;
+  min-width: 210px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+.cls-menu button {
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.cls-menu button:hover {
+  background: var(--surface-2);
+}
+.cls-menu button:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: default;
+  background: none;
+}
+.cls-menu button.danger {
+  color: var(--bad);
+}
+.cls-qlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px 10px 44px;
+}
+.cls-qtext {
+  line-height: 1.45;
+}
+.cls-qno {
+  font-weight: 700;
+}
+.cls-right {
+  color: var(--good);
+}
+.cls-bad {
+  color: var(--bad);
+}
+.cls-pad {
+  padding: 0 12px 10px;
+}
+@media (max-width: 640px) {
+  .cls-qlist {
+    padding-left: 10px;
+  }
+}
+
+/* --- a question with the class's answers (QuestionResults) --- */
+.cls-res {
+  display: flex;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  background: var(--bg);
+  padding: 8px 6px 8px 12px;
+}
+.cls-res-body {
+  flex: 1;
+  min-width: 0;
+}
+.cls-res-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  line-height: 1.5;
+}
+.cls-res-part {
+  margin-top: 4px;
+}
+.cls-res-rows {
+  margin-top: 2px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cls-res-row {
+  display: grid;
+  grid-template-columns: 1fr 36px;
+  column-gap: 8px;
+  align-items: baseline;
+  padding: 3px 4px 3px 14px;
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 #1c1c1f;
+  transition: color 0.35s ease, background-color 0.35s ease;
+}
+.cls-res-row:last-child {
+  box-shadow: none;
+}
+.cls-res-n {
+  text-align: right;
+  color: var(--muted);
+  transition: color 0.35s ease;
+}
+.cls-res-letter {
+  color: var(--muted);
+  margin-right: 6px;
+  transition: color 0.35s ease;
+}
+.cls-res-all {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cls-res-more {
+  font-size: 13px;
+  padding: 2px 0 0 14px;
+}
+.cls-ans {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 1px 8px;
+  cursor: pointer;
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+.cls-ans:hover {
+  color: var(--text);
+  border-color: #45454c;
+}
+.cls-eye {
+  flex-shrink: 0;
+}
+/* hidden until "12 of 27" (or "Show all answers") is clicked */
+.cls-reveal {
+  display: none;
+}
+.cls-res.shown .cls-reveal {
+  display: inline;
+  color: var(--right);
+}
+.cls-res.shown .cls-ans {
+  color: var(--right);
+  border-color: rgba(39, 164, 99, 0.45);
+}
+.cls-res.shown .is-correct {
+  color: var(--right);
+  background-color: rgba(39, 164, 99, 0.09);
+  box-shadow: none;
+  animation: cls-glow 0.6s ease-out;
+}
+.cls-res.shown .is-correct .cls-res-letter,
+.cls-res.shown .is-correct .cls-res-n {
+  color: var(--right);
+}
+@keyframes cls-glow {
+  0% {
+    text-shadow: 0 0 0 rgba(39, 164, 99, 0);
+  }
+  35% {
+    text-shadow: 0 0 10px rgba(39, 164, 99, 0.85);
+  }
+  100% {
+    text-shadow: 0 0 0 rgba(39, 164, 99, 0);
+  }
+}
+
+/* --- overlays with names --- */
+.cls-overlay {
+  max-width: 900px;
+  width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+.cls-overlay h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.cls-who {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cls-who-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cls-table-wrap {
+  overflow-x: auto;
+}
+.cls-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.cls-table th,
+.cls-table td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.cls-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.cls-progress td:not(:first-child),
+.cls-progress th:not(:first-child) {
+  text-align: center;
+}
+.cls-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Members tab --- */
+.cls-members {
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  background: var(--surface);
+}
+.cls-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cls-member:last-child {
+  border-bottom: none;
+}
+.cls-member .cls-kebab {
+  align-self: center;
+}
+
+/* --- Follow-up tab --- */
+.cls-fu {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cls-fu:last-child {
+  border-bottom: none;
+}
+.cls-fu-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* --- Follow-up: hidden until shown --- */
+.cls-hidden {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px 12px;
+  text-align: center;
+}

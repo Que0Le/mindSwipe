@@ -12,6 +12,9 @@
   --bad: #f05a5a;
   --bad-soft: #3a1414;
   --topbar-h: 52px;
+  /* corners: boxes, buttons and fields; small controls */
+  --r-box: 10px;
+  --r-ctl: 6px;
 }
 
 * {
@@ -481,7 +484,7 @@ body {
   max-width: 440px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-box);
   padding: 18px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 }
@@ -516,7 +519,7 @@ body {
 
 .seg-chip {
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-box);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
@@ -640,7 +643,7 @@ body {
 .btn-primary {
   background: var(--accent);
   border: none;
-  border-radius: 11px;
+  border-radius: var(--r-box);
   padding: 11px 20px;
   color: #fff;
   font-size: 15px;
@@ -654,7 +657,7 @@ body {
 .btn-ghost {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 11px;
+  border-radius: var(--r-box);
   padding: 11px 18px;
   color: var(--muted);
   font-size: 15px;

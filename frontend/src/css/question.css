@@ -1,0 +1,253 @@
+/* A question as students see it, and the student's list player. */
+/* --- a question as students see it --- */
+.qv {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.qv-text {
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.qv-no {
+  font-weight: 700;
+}
+.qv-part {
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qv-part.is-right {
+  border-left: 3px solid var(--good);
+  padding-left: 10px;
+}
+.qv-part.is-wrong {
+  border-left: 3px solid var(--bad);
+  padding-left: 10px;
+}
+.qv-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.qv-label {
+  font-weight: 700;
+  color: var(--muted);
+}
+.qv-prompt {
+  flex: 1;
+  line-height: 1.5;
+}
+.qv-points {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.qv-input {
+  max-width: 220px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 11px 12px;
+  color: var(--text);
+  font-size: 17px;
+  font-family: inherit;
+}
+/* a word or a phrase needs more room than a number */
+.qv-input-text {
+  width: 100%;
+  max-width: 420px;
+}
+.qv-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.qv-input:disabled {
+  opacity: 0.85;
+}
+.qv-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.qv-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.qv-choice.picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.qv-choice.right {
+  border-color: var(--good);
+  background: var(--good-soft);
+}
+.qv-choice.wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+/* a right choice the learner left out: outlined, not filled */
+.qv-choice.missed {
+  border: 1px dashed var(--good);
+}
+.qv-missed {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--good);
+  white-space: nowrap;
+}
+.qv-choice:disabled {
+  cursor: default;
+}
+.qv-box {
+  color: var(--muted);
+  width: 1.2em;
+}
+.qv-feedback {
+  font-size: 14px;
+}
+.qv-solution {
+  margin: 4px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* --- student: an exercise list (TaskPlayer) --- */
+.tp-dots {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tp-dot {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+.tp-dot.on {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.tp-dot.right {
+  background: var(--good-soft);
+  border-color: var(--good);
+}
+.tp-dot.mixed {
+  background: var(--bad-soft);
+}
+.tp-dot.part {
+  background: var(--accent-soft);
+}
+.tp-body {
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+}
+.tp-closed {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--muted);
+  background: var(--surface-2);
+  border-radius: var(--r-ctl);
+  font-size: 14px;
+}
+.tp-paper {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 14px 0 6px;
+}
+.tp-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+/* Swipe: one question per screen, like short videos (TaskPlayer mode "swipe") */
+.tp-swipe {
+  flex: 1;
+  min-height: 0;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.tp-swipe::-webkit-scrollbar {
+  display: none;
+}
+/* while typing an answer: no snapping, the keyboard must not jump questions */
+.tp-swipe.typing {
+  scroll-snap-type: none;
+}
+.tp-slot {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow-y: auto;
+  display: flex;
+}
+.tp-card {
+  margin: auto;
+  width: 100%;
+  max-width: 680px;
+  box-sizing: border-box;
+  padding: 18px 16px 28px;
+}
+.tp-check {
+  width: 100%;
+  margin-top: 4px;
+}
+.tp-mode {
+  margin-left: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tp-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.tp-summary h2 {
+  margin: 0;
+}
+.tp-score {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* wraps one question for its keyboard handling; no box of its own */
+.tp-q {
+  display: contents;
+}
+/* a choice's text: may hold a code block, so it takes the free width */
+.qv-ctext {
+  flex: 1;
+  min-width: 0;
+}

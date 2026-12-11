@@ -1,0 +1,173 @@
+/* Classes (home), the new school year and the hand-out dialog. */
+/* --- home --- */
+.cls-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.cls-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.cls-card:hover {
+  border-color: var(--accent);
+}
+.cls-card strong {
+  font-size: 17px;
+}
+.cls-card-add {
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+  border-style: dashed;
+}
+.cls-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cls-tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--accent);
+}
+.cls-toast {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--good);
+  color: #08130d;
+  padding: 8px 16px;
+  border-radius: var(--r-box);
+  font-weight: 600;
+  font-size: 14px;
+}
+.cls-dialog {
+  max-width: 500px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cls-dialog.cls-dialog-wide {
+  max-width: 680px;
+  width: 100%;
+}
+/* New school year: students and lists side by side, each scrolling */
+.cls-year-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .cls-year-cols {
+    grid-template-columns: 1fr;
+  }
+}
+.cls-checklist {
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  padding: 6px 10px 10px;
+  margin: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  min-width: 0;
+}
+.cls-checklist legend {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 4px;
+}
+.cls-check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cls-check input {
+  accent-color: var(--accent);
+}
+.cls-period {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+}
+.cls-past {
+  margin-top: 22px;
+}
+.cls-past > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.cls-past > summary::before {
+  content: "▸ ";
+}
+.cls-past[open] > summary::before {
+  content: "▾ ";
+}
+.cls-past .cls-card {
+  opacity: 0.8;
+}
+/* Hand out: the classes to send to */
+.cls-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cls-to-chip {
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 5px 10px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.cls-to-chip.on {
+  border-color: var(--accent);
+}
+/* a link inside running text: last / next year, the classes a list went to */
+.cls-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.cls-link:hover {
+  text-decoration: underline;
+}
+.cls-dialog input[type="datetime-local"] {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 9px 12px;
+  font: inherit;
+  color-scheme: dark;
+}

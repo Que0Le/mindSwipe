@@ -1,0 +1,483 @@
+/* The list editor: SetEditor, TaskEditor, QuestionsForm, edit tips. */
+/* --- list editor (SetEditor, TaskEditor, QuestionsForm) --- */
+.cls-qedit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cls-pedit {
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cls-pedit-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cls-pedit input,
+.cls-pedit select,
+.cls-pedit textarea {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 8px 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.cls-grow {
+  flex: 1;
+  min-width: 160px;
+}
+.cls-points {
+  width: 64px;
+}
+.cls-key {
+  width: 150px;
+}
+.cls-choice-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+.cls-choice-foot .cls-warn {
+  margin-right: auto;
+}
+/* Edit tips: what to type, and how it looks */
+.cls-tips-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cls-tips-list code,
+.cls-tip-tex {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+.cls-tips-h {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+.cls-tips-h + .cls-muted {
+  margin: 0;
+}
+.cls-tips {
+  display: flex;
+  flex-direction: column;
+}
+.cls-tip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 8px 4px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.cls-tip:hover {
+  background: var(--surface-2);
+}
+.cls-tip-what {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cls-tip-tex {
+  word-break: break-word;
+}
+.cls-tip-block .cls-tip-tex {
+  white-space: pre;
+  font-size: 12px;
+}
+.cls-tip-block .cls-tip-out .katex-display {
+  margin: 0;
+}
+.cls-tip-copied {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0;
+}
+.cls-tip:hover .cls-tip-copied,
+.cls-tip-copied.on {
+  opacity: 1;
+}
+.cls-tip-copied.on {
+  color: var(--good);
+}
+.cls-tip.cls-tip-sample {
+  grid-template-columns: 1fr;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 10px 12px;
+}
+@media (max-width: 560px) {
+  .cls-tip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cls-tip-what {
+    grid-column: 1 / -1;
+  }
+}
+textarea.cls-key {
+  resize: vertical;
+  line-height: 1.4;
+}
+.cls-key.bad {
+  border-color: var(--bad) !important;
+}
+.cls-key-label {
+  width: 3.2em;
+}
+.cls-qedit.cls-focused {
+  border-color: var(--accent);
+}
+
+/* A text field that takes maths: grows with its text, warns under it. */
+.cls-mfield {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cls-mfield textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+.fld > .cls-mfield {
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  color: inherit;
+}
+.cls-mfield textarea[aria-invalid] {
+  border-color: var(--due);
+}
+.cls-mfield-warn {
+  color: var(--due);
+  font-size: 12px;
+}
+
+/* Editor head: the title on one line, folder and note on a slim second. */
+.cls-edhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+/* the title: a full-width field of its own, always visible as one */
+.cls-title-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 8px 12px;
+}
+.cls-title-input::placeholder {
+  color: var(--muted);
+  font-weight: 600;
+}
+/* the list head's fields: one focus look */
+.cls-title-input:focus,
+.cls-ednote:focus,
+.cls-edmeta input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.cls-edmeta {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 12px;
+}
+.cls-edmeta {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cls-edtools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.cls-edmeta input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 9px;
+}
+.cls-edmeta .cls-edfolder {
+  flex: 0 1 220px;
+}
+.cls-edsubject {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 9px;
+}
+.cls-edsubject:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+/* chips in a dialog's form field: one line high, the field without its own box */
+.fld > .cls-tags {
+  flex: none;
+  min-height: 40px;
+  padding: 3px 6px;
+}
+.fld > .cls-tags input {
+  flex: 1 1 100px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 5px 4px;
+  outline: none;
+}
+/* a teacher with several subjects: Mathe · Chemie · All */
+.cls-subjects {
+  margin: 0 0 10px;
+}
+/* the note: any length, drag the corner for more room */
+.cls-ednote {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 52px;
+  resize: vertical;
+  margin: -4px 0 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 6px 9px;
+}
+/* tags: chips, then a field for the next one */
+.cls-tags {
+  flex: 1 1 260px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 2px 4px;
+}
+.cls-tags:focus-within {
+  border-color: var(--accent);
+}
+.cls-edmeta .cls-tags input {
+  flex: 1 1 100px;
+  border: 0;
+  padding: 3px 5px;
+}
+.cls-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 1px 4px 1px 9px;
+  white-space: nowrap;
+}
+.cls-tag-chip button {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 4px;
+}
+.cls-tag-chip button:hover {
+  color: var(--text);
+}
+.cls-tag-btn {
+  border: 1px solid transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 10px;
+}
+.cls-tag-btn small {
+  color: var(--muted);
+  margin-left: 2px;
+}
+.cls-tag-btn:hover {
+  border-color: var(--accent);
+}
+.cls-tag-btn.on {
+  background: var(--accent);
+  color: #fff;
+}
+.cls-tag-btn.on small {
+  color: inherit;
+  opacity: 0.8;
+}
+.cls-edmeta-text {
+  flex: 1 1 300px;
+  font-size: 13px;
+}
+
+/* Editor left, the question as students get it right. */
+.cls-page.cls-editor {
+  max-width: 1240px;
+}
+.cls-qsplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 18px;
+  align-items: start;
+}
+.cls-split-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.cls-split-preview {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 90px);
+}
+.cls-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+.cls-preview-card {
+  overflow-y: auto;
+  padding: 18px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+}
+.cls-qsplit > .cls-split-tabs {
+  display: none;
+}
+@media (max-width: 900px) {
+  .cls-qsplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cls-qsplit > .cls-split-tabs {
+    display: flex;
+  }
+  .cls-show-edit .cls-split-preview,
+  .cls-show-preview .cls-split-edit {
+    display: none;
+  }
+  .cls-split-preview {
+    position: static;
+    max-height: none;
+  }
+}
+.cls-sticky {
+  position: sticky;
+  bottom: -110px;
+  background: var(--bg);
+  padding: 10px 0;
+}
+.cls-import {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cls-import.over {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+.cls-import a {
+  color: var(--accent);
+}
+.cls-tex {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  padding: 10px;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  resize: vertical;
+}
+.cls-issues {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.cls-issues .error {
+  color: var(--bad);
+}
+.cls-issues .warning {
+  color: #e5b567;
+}
+.cls-issues .info {
+  color: var(--good);
+}
+
+/* "Add audio" under a question's text */
+.cls-add-audio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* Every classroom field gets the box corner. After the editor's own field
+   rules on purpose: it overrides their corners. */
+.cls input,
+.cls select,
+.cls textarea {
+  border-radius: var(--r-box);
+}

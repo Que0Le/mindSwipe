@@ -4,7 +4,12 @@ import App from "./App";
 import "katex/dist/katex.min.css";
 import "./styles.css";
 import "./rich.css";
-import "./classroom.css";
+import "./css/classroom.css";
+import "./css/class-home.css";
+import "./css/question.css";
+import "./css/editor.css";
+import "./css/class-page.css";
+import "./css/library.css";
 import "./explore.css";
 
 createRoot(document.getElementById("root")!).render(
