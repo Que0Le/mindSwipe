@@ -3,6 +3,7 @@ import type { PartFeedback, PracticeSet, PublicSet, ReactionKind, Reactions } fr
 import { checkPractice, exploreSets, exploreTags, getPracticeSet, reactPart } from "../../api";
 import TopBar from "../TopBar";
 import QuestionPlayer from "../classroom/QuestionPlayer";
+import { Unavailable } from "../classroom/BackBar";
 import { shuffleQuestions } from "../../shuffle";
 
 interface Props {
@@ -232,18 +233,7 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
 
   if (set === undefined) return <div className="splash">Loading…</div>;
   if (set === null || set.questions.length === 0)
-    return (
-      <div className="cls">
-        <header className="cls-top">
-          <button className="back" onClick={onBack}>
-            ← Explore
-          </button>
-        </header>
-        <div className="cls-body">
-          <p className="sec-empty">This set is not available.</p>
-        </div>
-      </div>
-    );
+    return <Unavailable backLabel="← Explore" onBack={onBack} message="This set is not available." />;
 
   const traps = Object.values(feedback).filter((f) => f.trap != null).length;
   const mine = Object.values(feedback).map((f) => f.reactions?.mine).filter(Boolean);

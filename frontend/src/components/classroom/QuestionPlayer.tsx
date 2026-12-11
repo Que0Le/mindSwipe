@@ -3,6 +3,7 @@ import type { PartFeedback, PartResponse, PlayerPart, PlayerQuestion, ReactionKi
 import { partCount } from "../../api";
 import { hasResponse } from "../../answers";
 import QuestionView from "./QuestionView";
+import BackBar from "./BackBar";
 import { useStoredChoice } from "./useStored";
 import { readJson, writeJson } from "../../storage";
 
@@ -246,10 +247,7 @@ export default function QuestionPlayer(props: PlayerProps) {
 
   return (
     <div className="cls">
-      <header className="cls-top">
-        <button className="back" onClick={props.onClose}>
-          {props.backLabel}
-        </button>
+      <BackBar backLabel={props.backLabel} onBack={props.onClose}>
         <span className="cls-title">{props.title}</span>
         <span className="cls-sub">{props.sub}</span>
         <button
@@ -259,7 +257,7 @@ export default function QuestionPlayer(props: PlayerProps) {
         >
           {mode === "swipe" ? "Pages" : "Swipe"}
         </button>
-      </header>
+      </BackBar>
       {dots}
 
       {mode === "swipe" ? (

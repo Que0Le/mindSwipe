@@ -7,7 +7,8 @@ import Library from "./Library";
 import SetEditor from "./SetEditor";
 import GroupPage from "./GroupPage";
 import TaskEditor from "./TaskEditor";
-import { isClassPath, pathOf, routeFromPath, upOf, type GroupTab, type Route } from "./routes";
+import ClassNav from "./ClassNav";
+import { isClassPath, pathOf, routeFromPath, type GroupTab, type Route } from "./routes";
 
 export type { GroupTab, Route };
 
@@ -86,9 +87,6 @@ export default function Classroom({ identity, onClose }: Props) {
         <TopBar onHome={onClose} />
         <div className="cls-body">
           <p className="sec-empty">The classroom needs a school account.</p>
-          <button className="btn-ghost" onClick={onClose}>
-            Back
-          </button>
         </div>
       </div>
     );
@@ -97,42 +95,13 @@ export default function Classroom({ identity, onClose }: Props) {
   const all = groups ?? [];
   const ctx: ClassCtx = { identity, tenantId, groups: all.filter((g) => !g.archivedAt), allGroups: all, reloadGroups, go, nameOf };
   const current = route.page === "group" ? groups?.find((g) => g.id === route.groupId) ?? null : null;
-  // Top levels (Classes) have no ←: the logo leads back to the app.
-  const up = upOf(route);
 
   return (
     <div className="cls">
       <TopBar
         onHome={onClose}
         navLabel="Classroom"
-        nav={
-          <>
-            {up && (
-              <button className="back" onClick={() => go(up)} aria-label="Up one level" title="Up one level">
-                ←
-              </button>
-            )}
-            <button className={`cls-tab ${route.page === "home" ? "on" : ""}`} onClick={() => go({ page: "home" })}>
-              Classes
-            </button>
-            <button
-              className={`cls-tab ${route.page === "library" || route.page === "set" ? "on" : ""}`}
-              onClick={() => go({ page: "library", groupId: null })}
-            >
-              Exercise lists
-            </button>
-            {current && (
-              <button className="cls-tab on" onClick={() => go({ page: "group", groupId: current.id })}>
-                {groupLabel(current)}
-              </button>
-            )}
-            {route.page === "library" && (
-              <button className="btn-primary btn-sm topbar-act" onClick={() => go({ page: "set", setId: null, groupId: route.groupId })}>
-                + New list
-              </button>
-            )}
-          </>
-        }
+        nav={<ClassNav route={route} go={go} current={current} />}
       />
 
       {/* Exercise lists is a full-screen app: its columns scroll, not the page */}

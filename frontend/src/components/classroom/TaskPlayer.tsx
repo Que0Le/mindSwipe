@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { PartFeedback, Task } from "../../types";
 import { getMyFeedback, getTask, submitAnswers } from "../../api";
 import QuestionPlayer from "./QuestionPlayer";
+import { Unavailable } from "./BackBar";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./format";
 
 interface Props {
@@ -32,19 +33,7 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
   }, [taskId]);
 
   if (task === undefined || feedback === null) return <div className="splash">Loading…</div>;
-  if (task === null)
-    return (
-      <div className="cls">
-        <header className="cls-top">
-          <button className="back" onClick={onClose}>
-            ← Home
-          </button>
-        </header>
-        <div className="cls-body">
-          <p className="sec-empty">This exercise list is not available.</p>
-        </div>
-      </div>
-    );
+  if (task === null) return <Unavailable backLabel="← Home" onBack={onClose} message="This exercise list is not available." />;
 
   const t = task;
   const closed = refused || isClosed(t.dueAt);
