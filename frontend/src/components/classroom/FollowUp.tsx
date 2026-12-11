@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { ClassGroup, GroupPerson } from "../../types";
 import { getGroupPeople, getGroupTasks, getStudentResults, partCount } from "../../api";
-import { DAY, errText, isHandedOut, KIND_LABEL, pct, relDay, whenLabel, type HandedOut } from "./format";
+import { DAY, isHandedOut, KIND_LABEL, pct, relDay, whenLabel, type HandedOut } from "./format";
+import { errText } from "../../errors";
 
 /** Lists whose due date (or, without one, start) lies in this window. */
 const OPEN_BEFORE = 7 * DAY;

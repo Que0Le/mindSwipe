@@ -9,6 +9,7 @@ import GroupPage from "./GroupPage";
 import TaskEditor from "./TaskEditor";
 import ClassNav from "./ClassNav";
 import { isClassPath, pathOf, routeFromPath, type GroupTab, type Route } from "./routes";
+import { errText } from "../../errors";
 
 export type { GroupTab, Route };
 
@@ -39,7 +40,7 @@ export default function Classroom({ identity, onClose }: Props) {
     try {
       setGroups(await getMyGroups());
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load your groups.");
+      setError(errText(e, "Could not load your groups."));
       setGroups([]);
     }
   }, []);

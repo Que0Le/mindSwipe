@@ -6,6 +6,7 @@ import QuestionView from "./QuestionView";
 import BackBar from "./BackBar";
 import { useStoredChoice } from "./useStored";
 import { readJson, writeJson } from "../../storage";
+import { errText } from "../../errors";
 
 /** How the learner goes through the questions. A question is a post: on a
  *  phone they swipe from one to the next like short videos; on a desktop they
@@ -116,7 +117,7 @@ export default function QuestionPlayer(props: PlayerProps) {
       // the phone keyboard goes away, so the verdict and solution are in view
       (document.activeElement as HTMLElement | null)?.blur();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "";
+      const msg = errText(e, "");
       if (msg) setError({ q: q.id, text: msg });
     } finally {
       setBusy(false);

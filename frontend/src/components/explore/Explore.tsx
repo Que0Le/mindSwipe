@@ -5,6 +5,7 @@ import TopBar from "../TopBar";
 import QuestionPlayer from "../classroom/QuestionPlayer";
 import { Unavailable } from "../classroom/BackBar";
 import { shuffleQuestions } from "../../shuffle";
+import { errText } from "../../errors";
 
 interface Props {
   onClose: () => void;
@@ -89,7 +90,7 @@ function Search(props: {
           setSets(r);
           setError(null);
         },
-        (e) => n === latest.current && setError(e instanceof Error ? e.message : "Could not search.")
+        (e) => n === latest.current && setError(errText(e, "Could not search."))
       );
     }, query ? 250 : 0);
     return () => window.clearTimeout(timer);
@@ -206,7 +207,7 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
           return next;
         });
       } catch (e) {
-        throw new Error(e instanceof Error && e.message ? e.message : "Could not check. Try again.");
+        throw new Error(errText(e, "Could not check. Try again."));
       }
     },
     [setId]

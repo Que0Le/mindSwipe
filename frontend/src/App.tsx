@@ -8,6 +8,7 @@ import Explore from "./components/explore/Explore";
 import { isClassPath } from "./components/classroom/routes";
 import ClassLogin from "./components/ClassLogin";
 import { PersonaActionsContext, type PersonaActions } from "./components/personaActions";
+import { errText } from "./errors";
 
 // The app: the classroom (classes, exercise lists, tasks) and Explore (public
 // sets). Each view has its own URL path, so pages are linkable, refreshable and
@@ -32,7 +33,7 @@ async function switchPersona(p: Persona) {
   try {
     if (!(await signInAs(p))) return;
   } catch (e) {
-    window.alert(`Sign-in failed: ${e instanceof Error ? e.message : "unknown error"}`);
+    window.alert(`Sign-in failed: ${errText(e, "unknown error")}`);
     return;
   }
   window.location.reload();

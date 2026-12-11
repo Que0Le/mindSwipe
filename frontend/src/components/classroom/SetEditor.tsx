@@ -8,7 +8,8 @@ import EditTips from "./EditTips";
 import TagsInput from "./TagsInput";
 import { EXAMPLE_TEX } from "./exampleTex";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
-import { copyText, errText, plural, useUnsavedWarning } from "./format";
+import { copyText, plural, useUnsavedWarning } from "./format";
+import { errText } from "../../errors";
 
 interface Props {
   ctx: ClassCtx;

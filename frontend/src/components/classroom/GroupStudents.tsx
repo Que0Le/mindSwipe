@@ -4,7 +4,7 @@ import { addGroupMember, addStudent, getAddablePeople, getGroupPeople, issueLogi
 import type { ClassCtx } from "./Classroom";
 import Kebab, { type KebabItem } from "./Kebab";
 import SearchPick from "./SearchPick";
-import { errText } from "./format";
+import { errText } from "../../errors";
 
 interface Props {
   ctx: ClassCtx;

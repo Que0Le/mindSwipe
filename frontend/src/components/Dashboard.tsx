@@ -7,6 +7,7 @@ import SubjectSwitch, { useSubject } from "./classroom/SubjectSwitch";
 import Kebab from "./classroom/Kebab";
 import SortSelect from "./classroom/SortSelect";
 import { useStoredChoice } from "./classroom/useStored";
+import { errText } from "../errors";
 
 interface Props {
   identity: Identity;
@@ -78,7 +79,7 @@ export default function Dashboard({
       await setMyTaskArchived(l.task.id, value);
       setTasks((ts) => ts.map((x) => (x.task.id === l.task.id ? { ...x, archived: value } : x)));
     } catch (e) {
-      setListError(e instanceof Error ? e.message : "Could not change the list.");
+      setListError(errText(e, "Could not change the list."));
     }
   }
   const listRow = (l: MyTask) => {

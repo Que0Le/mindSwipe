@@ -4,7 +4,8 @@ import { archiveGroup, getGroupPeople, getGroupTasks, groupLabel, newSchoolYear,
 import type { ClassCtx } from "./Classroom";
 import Dialog from "./Dialog";
 import TagsInput from "./TagsInput";
-import { errText, KIND_LABEL, toggled } from "./format";
+import { KIND_LABEL, toggled } from "./format";
+import { errText } from "../../errors";
 
 function Buttons(props: { busy: boolean; label: string; onSave: () => void; onClose: () => void; disabled?: boolean }) {
   return (

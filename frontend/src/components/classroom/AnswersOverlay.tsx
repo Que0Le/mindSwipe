@@ -5,7 +5,8 @@ import { byPart, groupAnswers } from "../../answerStats";
 import { LETTERS } from "./QuestionResults";
 import RichText from "../RichText";
 import { useEscape } from "./useEscape";
-import { errText, NAMES_WARNING, partKeyText, pct } from "./format";
+import { NAMES_WARNING, partKeyText, pct } from "./format";
+import { errText } from "../../errors";
 
 /** What an expanded list or an overlay needs: every answer, and the keys. */
 export interface Details {

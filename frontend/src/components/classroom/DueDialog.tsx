@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Task } from "../../types";
 import { handOutTask, setTaskDue } from "../../api";
 import Dialog from "./Dialog";
-import { errText, KIND_LABEL, toLocalInput } from "./format";
+import { KIND_LABEL, toLocalInput } from "./format";
+import { errText } from "../../errors";
 
 interface Props {
   task: Task;

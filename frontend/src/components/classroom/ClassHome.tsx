@@ -4,6 +4,7 @@ import { createGroup, getListUse } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import { slug } from "./routes";
 import { plural } from "./format";
+import { errText } from "../../errors";
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -41,7 +42,7 @@ export default function ClassHome({ ctx, period }: { ctx: ClassCtx; period: stri
       setName("");
       go({ page: "group", groupId: id });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not create the group.");
+      setError(errText(e, "Could not create the group."));
     }
   }
 

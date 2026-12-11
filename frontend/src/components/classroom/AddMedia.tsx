@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { AUDIO_ACCEPT, IMAGE_ACCEPT, uploadAudio, uploadImage } from "../../api/media";
+import { errText } from "../../errors";
 
 type Kind = "audio" | "image";
 
@@ -41,7 +42,7 @@ export default function AddMedia({ tenantId, onToken }: { tenantId: number; onTo
     try {
       onToken(await KINDS[kind].upload(tenantId, file));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Upload failed.");
+      setError(errText(e, "Upload failed."));
     } finally {
       setBusy(null);
       if (input.current) input.current.value = "";

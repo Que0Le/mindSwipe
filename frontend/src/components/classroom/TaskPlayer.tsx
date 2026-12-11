@@ -4,6 +4,7 @@ import { getMyFeedback, getTask, submitAnswers } from "../../api";
 import QuestionPlayer from "./QuestionPlayer";
 import { Unavailable } from "./BackBar";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./format";
+import { errText } from "../../errors";
 
 interface Props {
   taskId: number;
@@ -62,7 +63,7 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
           // the server answers with all feedback for this list
           setFeedback(byPart(await submitAnswers(t.id, answers)));
         } catch (e) {
-          const msg = e instanceof Error ? e.message : "";
+          const msg = errText(e, "");
           if (msg.includes("closed")) {
             setRefused(true);
             // the due date was moved while the list was open: show the real one

@@ -4,6 +4,7 @@ import { createTask, getLibrary, getListUse, groupLabel } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import Dialog from "./Dialog";
 import { KIND_LABEL, toggled, toLocalInput } from "./format";
+import { errText } from "../../errors";
 
 interface Props {
   ctx: ClassCtx;
@@ -108,7 +109,7 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, initial
         });
       onDone(targets.map((g) => g.id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not assign.");
+      setError(errText(e, "Could not assign."));
       setBusy(false);
     }
   }

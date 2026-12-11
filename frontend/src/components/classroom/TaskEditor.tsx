@@ -3,7 +3,8 @@ import type { SetDraft } from "../../types";
 import { editTask, getTaskDraft } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
-import { errText, LIST_CHANNEL, useUnsavedWarning } from "./format";
+import { LIST_CHANNEL, useUnsavedWarning } from "./format";
+import { errText } from "../../errors";
 import EditTips from "./EditTips";
 
 interface Props {

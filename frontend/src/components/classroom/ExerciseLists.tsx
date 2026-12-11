@@ -21,7 +21,8 @@ import { useStoredChoice } from "./useStored";
 import QuestionResults from "./QuestionResults";
 import SearchPick from "./SearchPick";
 import { pathOf } from "./routes";
-import { DAY, dayLabel, errText, KIND_LABEL, LIST_CHANNEL, pct, plural, relDay, toggled, whenLabel } from "./format";
+import { DAY, dayLabel, KIND_LABEL, LIST_CHANNEL, pct, plural, relDay, toggled, whenLabel } from "./format";
+import { errText } from "../../errors";
 
 /** The Exercise lists tab: no names, safe to project. Lists by section, each
  *  expanding to its questions with the class's answers. */

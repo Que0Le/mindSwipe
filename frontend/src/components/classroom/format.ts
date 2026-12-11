@@ -158,11 +158,6 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** An error as a sentence for the teacher. */
-export function errText(e: unknown, fallback: string): string {
-  return e instanceof Error ? e.message : fallback;
-}
-
 /** Ask before leaving the page while there are unsaved changes. */
 export function useUnsavedWarning(dirty: boolean): void {
   useEffect(() => {

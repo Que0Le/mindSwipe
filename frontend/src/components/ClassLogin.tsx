@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { signInClassLogin } from "../auth";
+import { errText } from "../errors";
 
 interface Props {
   onClose: () => void;
@@ -21,7 +22,7 @@ export default function ClassLogin({ onClose, onSignedIn }: Props) {
       await signInClassLogin(user, password);
       onSignedIn();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-in failed.");
+      setError(errText(err, "Sign-in failed."));
       setBusy(false);
     }
   }
