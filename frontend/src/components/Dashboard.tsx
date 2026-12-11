@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Identity } from "../types";
 import { getMyTasks, setMyTaskArchived, type MyTask } from "../api";
-import { type Persona } from "../auth";
 import TopBar from "./TopBar";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./classroom/format";
 import SubjectSwitch, { useSubject } from "./classroom/SubjectSwitch";
@@ -11,13 +10,11 @@ import { useStoredChoice } from "./classroom/useStored";
 
 interface Props {
   identity: Identity;
-  onSwitchPersona: (p: Persona) => void;
   /** The classroom at a page: "/classes" or "/lists". */
   onOpenClass: (path: string) => void;
   onOpenTask: (id: number) => void;
   /** Public sets to search and practise. */
   onOpenExplore: () => void;
-  onClassLogin: () => void;
 }
 
 // How a student orders their exercise lists; kept on the device.
@@ -54,11 +51,9 @@ function sortLists(lists: MyTask[], sort: ListSort): MyTask[] {
  *  exercise lists. */
 export default function Dashboard({
   identity,
-  onSwitchPersona,
   onOpenClass,
   onOpenTask,
   onOpenExplore,
-  onClassLogin,
 }: Props) {
   const isMember = identity.tenantId != null;
   const [tasks, setTasks] = useState<MyTask[]>([]);
@@ -140,7 +135,7 @@ export default function Dashboard({
 
   return (
     <div className="dash">
-      <TopBar onSwitchPersona={onSwitchPersona} onClassLogin={onClassLogin} />
+      <TopBar />
 
       <div className="dash-body">
         <section className="hero">

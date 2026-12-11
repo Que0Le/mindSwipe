@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_FLAGS, type Identity } from "./types";
 import { ensureAuth, getIdentity, signInAs, type Persona } from "./auth";
 import Dashboard from "./components/Dashboard";
@@ -7,6 +7,7 @@ import TaskPlayer from "./components/classroom/TaskPlayer";
 import Explore from "./components/explore/Explore";
 import { isClassPath } from "./components/classroom/routes";
 import ClassLogin from "./components/ClassLogin";
+import { PersonaActionsContext, type PersonaActions } from "./components/personaActions";
 
 // The app: the classroom (classes, exercise lists, tasks) and Explore (public
 // sets). Each view has its own URL path, so pages are linkable, refreshable and
@@ -27,12 +28,34 @@ function pathTaskId(): number | null {
   return m ? Number(m[1]) : null;
 }
 
+async function switchPersona(p: Persona) {
+  try {
+    if (!(await signInAs(p))) return;
+  } catch (e) {
+    window.alert(`Sign-in failed: ${e instanceof Error ? e.message : "unknown error"}`);
+    return;
+  }
+  window.location.reload();
+}
+
+/** The app with what the top bar's person switcher needs: switching and
+ *  the class-login dialog. */
 export default function App() {
+  const [classLogin, setClassLogin] = useState(false);
+  const actions = useMemo<PersonaActions>(() => ({ onSwitch: switchPersona, onClassLogin: () => setClassLogin(true) }), []);
+  return (
+    <PersonaActionsContext.Provider value={actions}>
+      <Pages />
+      {classLogin && <ClassLogin onClose={() => setClassLogin(false)} onSignedIn={() => window.location.reload()} />}
+    </PersonaActionsContext.Provider>
+  );
+}
+
+function Pages() {
   const initialView = useRef<View>(pathView()).current;
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [view, setView] = useState<View>(initialView);
   const [taskId, setTaskId] = useState<number | null>(() => pathTaskId());
-  const [classLogin, setClassLogin] = useState(false);
 
   // Sign in (remembered persona, default Public/anon) and load who that is.
   useEffect(() => {
@@ -104,16 +127,6 @@ export default function App() {
     window.history.pushState({ ms: "dashboard" }, "", "/");
   }, []);
 
-  async function switchPersona(p: Persona) {
-    try {
-      if (!(await signInAs(p))) return;
-    } catch (e) {
-      window.alert(`Sign-in failed: ${e instanceof Error ? e.message : "unknown error"}`);
-      return;
-    }
-    window.location.reload();
-  }
-
   if (!identity) {
     return (
       <div className="app">
@@ -122,20 +135,13 @@ export default function App() {
     );
   }
 
-  const classLoginDialog = classLogin && (
-    <ClassLogin onClose={() => setClassLogin(false)} onSignedIn={() => window.location.reload()} />
-  );
-
   if (view === "class") {
     return (
       <div className="app">
         <Classroom
           identity={identity}
           onClose={upToDashboard}
-          onSwitchPersona={switchPersona}
-          onClassLogin={() => setClassLogin(true)}
         />
-        {classLoginDialog}
       </div>
     );
   }
@@ -143,8 +149,7 @@ export default function App() {
   if (view === "explore") {
     return (
       <div className="app">
-        <Explore onClose={upToDashboard} onSwitchPersona={switchPersona} onClassLogin={() => setClassLogin(true)} />
-        {classLoginDialog}
+        <Explore onClose={upToDashboard} />
       </div>
     );
   }
@@ -161,13 +166,10 @@ export default function App() {
     <div className="app">
       <Dashboard
         identity={identity}
-        onSwitchPersona={switchPersona}
         onOpenClass={openClass}
         onOpenTask={openTask}
         onOpenExplore={openExplore}
-        onClassLogin={() => setClassLogin(true)}
       />
-      {classLoginDialog}
     </div>
   );
 }

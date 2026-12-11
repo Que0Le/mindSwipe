@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClassGroup, Identity } from "../../types";
-import type { Persona } from "../../auth";
 import TopBar from "../TopBar";
 import { getMyGroups, groupLabel } from "../../api";
 import ClassHome from "./ClassHome";
@@ -28,11 +27,9 @@ export interface ClassCtx {
 interface Props {
   identity: Identity;
   onClose: () => void;
-  onSwitchPersona: (p: Persona) => void;
-  onClassLogin: () => void;
 }
 
-export default function Classroom({ identity, onClose, onSwitchPersona, onClassLogin }: Props) {
+export default function Classroom({ identity, onClose }: Props) {
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname, window.location.search));
   const [groups, setGroups] = useState<ClassGroup[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +83,7 @@ export default function Classroom({ identity, onClose, onSwitchPersona, onClassL
   if (tenantId == null) {
     return (
       <div className="cls">
-        <TopBar onHome={onClose} onSwitchPersona={onSwitchPersona} onClassLogin={onClassLogin} />
+        <TopBar onHome={onClose} />
         <div className="cls-body">
           <p className="sec-empty">The classroom needs a school account.</p>
           <button className="btn-ghost" onClick={onClose}>
@@ -107,8 +104,6 @@ export default function Classroom({ identity, onClose, onSwitchPersona, onClassL
     <div className="cls">
       <TopBar
         onHome={onClose}
-        onSwitchPersona={onSwitchPersona}
-        onClassLogin={onClassLogin}
         navLabel="Classroom"
         nav={
           <>

@@ -1,13 +1,10 @@
 import type { ReactNode } from "react";
-import type { Persona } from "../auth";
 import PersonaSwitcher from "./PersonaSwitcher";
 
 interface Props {
   /** Leads to the home page. Left out on the home page itself: the logo then
    *  goes back to the top. */
   onHome?: () => void;
-  onSwitchPersona: (p: Persona) => void;
-  onClassLogin: () => void;
   /** The page's navigation (←, tabs, its main action), between the logo and
    *  the person: set off from the logo by a divider. */
   nav?: ReactNode;
@@ -17,7 +14,7 @@ interface Props {
 /** The bar on top of the home page, the classroom and Explore: the logo (a
  *  link home), the page's navigation, and who is signed in, so that never
  *  goes out of view. */
-export default function TopBar({ onHome, onSwitchPersona, onClassLogin, nav, navLabel }: Props) {
+export default function TopBar({ onHome, nav, navLabel }: Props) {
   return (
     <header className={`topbar ${nav ? "has-nav" : ""}`}>
       <a
@@ -45,7 +42,7 @@ export default function TopBar({ onHome, onSwitchPersona, onClassLogin, nav, nav
         </>
       )}
       <span className="topbar-space" />
-      <PersonaSwitcher onSwitch={onSwitchPersona} onClassLogin={onClassLogin} />
+      <PersonaSwitcher />
     </header>
   );
 }

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PartFeedback, PracticeSet, PublicSet, ReactionKind, Reactions } from "../../types";
-import type { Persona } from "../../auth";
 import { checkPractice, exploreSets, exploreTags, getPracticeSet, reactPart } from "../../api";
 import TopBar from "../TopBar";
 import QuestionPlayer from "../classroom/QuestionPlayer";
@@ -8,8 +7,6 @@ import { shuffleQuestions } from "../../shuffle";
 
 interface Props {
   onClose: () => void;
-  onSwitchPersona: (p: Persona) => void;
-  onClassLogin: () => void;
 }
 
 /** /explore/<id>: practising set <id>; /explore?q=…: the search. */
@@ -22,7 +19,7 @@ const searchUrl = (q: string) => (q.trim() ? `/explore?q=${encodeURIComponent(q.
 
 /** Public sets anyone signed in can find and practise: search a word or a
  *  tag, open a set, swipe through it. Answers are graded on the server. */
-export default function Explore({ onClose, onSwitchPersona, onClassLogin }: Props) {
+export default function Explore({ onClose }: Props) {
   const [setId, setSetId] = useState<number | null>(() => setIdFromPath());
   const [query, setQuery] = useState(queryFromUrl);
   // whether the set was opened from the search here, so "back" can go back
@@ -61,8 +58,6 @@ export default function Explore({ onClose, onSwitchPersona, onClassLogin }: Prop
       }}
       onOpen={openSet}
       onClose={onClose}
-      onSwitchPersona={onSwitchPersona}
-      onClassLogin={onClassLogin}
     />
   );
 }
@@ -72,8 +67,6 @@ function Search(props: {
   onQuery: (q: string) => void;
   onOpen: (id: number) => void;
   onClose: () => void;
-  onSwitchPersona: (p: Persona) => void;
-  onClassLogin: () => void;
 }) {
   const { query } = props;
   const [sets, setSets] = useState<PublicSet[] | null>(null);
@@ -106,8 +99,6 @@ function Search(props: {
     <div className="cls">
       <TopBar
         onHome={props.onClose}
-        onSwitchPersona={props.onSwitchPersona}
-        onClassLogin={props.onClassLogin}
         navLabel="Explore"
         nav={<span className="cls-tab on">Explore</span>}
       />

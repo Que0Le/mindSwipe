@@ -14,14 +14,6 @@
   flex-direction: column;
   height: 100dvh;
 }
-/* the home page's top bar, in the page flow rather than over a feed */
-.cls .topbar {
-  position: static;
-  flex-shrink: 0;
-  pointer-events: auto;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
 .cls-top {
   display: flex;
   align-items: center;
@@ -111,19 +103,6 @@
   gap: 6px;
   align-items: center;
   flex-wrap: wrap;
-}
-.cls-inline {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-.cls-inline select {
-  background: var(--surface-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--r-ctl);
-  padding: 3px 6px;
-  font: inherit;
 }
 .btn-sm {
   padding: 7px 13px;

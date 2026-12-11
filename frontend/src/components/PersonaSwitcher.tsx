@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { PERSONAS, type Persona, currentPersonaKey } from "../auth";
-
-interface Props {
-  onSwitch: (p: Persona) => void;
-  onClassLogin?: () => void;
-}
+import { usePersonaActions } from "./personaActions";
 
 // Demo affordance: jump between the seeded personas to show the same code behave
 // as Public visitor / Student / Teacher. Switching reloads the app.
-export default function PersonaSwitcher({ onSwitch, onClassLogin }: Props) {
+export default function PersonaSwitcher() {
+  const { onSwitch, onClassLogin } = usePersonaActions();
   const [open, setOpen] = useState(false);
   const activeKey = currentPersonaKey();
   // A class login shows its user name.
