@@ -7,10 +7,11 @@ import type { ClassCtx } from "./Classroom";
 import QuestionView from "./QuestionView";
 import AssignDialog from "./AssignDialog";
 import Kebab, { type KebabItem } from "./Kebab";
-import { asTaskQuestion, errText, keyFeedback, pct, relDay } from "./format";
+import { asTaskQuestion, errText, keyFeedback, pct, plural, relDay } from "./format";
 import Dialog from "./Dialog";
 import LibraryTree, { useLibraryTree } from "./LibraryTree";
 import SplitGutter from "./SplitGutter";
+import Switch from "./Switch";
 import { useClassResults } from "./useClassResults";
 
 interface Props {
@@ -185,7 +186,7 @@ export default function Library({ ctx, groupId }: Props) {
       await reload();
       setSelected(setId);
       setQuestions(await getSetQuestions(setId));
-      flash(`${n} question${n === 1 ? "" : "s"} added to “${target?.title ?? "the list"}”.`);
+      flash(`${plural(n, "question")} added to “${target?.title ?? "the list"}”.`);
     });
 
   const togglePick = (q: Question, no: number) => {
@@ -256,7 +257,7 @@ export default function Library({ ctx, groupId }: Props) {
                   : [cur.subject ?? "No subject", cur.folder].filter(Boolean).join(" › ")}
                 {source && " · copy of a template"}
                 {" · "}
-                {questions.length} question{questions.length === 1 ? "" : "s"}, {points} point{points === 1 ? "" : "s"}
+                {plural(questions.length, "question")}, {plural(points, "point")}
                 {cur.tags.length > 0 && ` · tags ${cur.tags.join(", ")}`}
                 {" · "}
                 <HandedOut uses={usesOf(cur)} ctx={ctx} />
@@ -274,16 +275,12 @@ export default function Library({ ctx, groupId }: Props) {
             </div>
 
             <div className="lib-toolbar">
-              <label className="lib-switch">
-                <input type="checkbox" checked={showKeys} onChange={(e) => setShowKeys(e.target.checked)} />
-                <span aria-hidden="true" />
+              <Switch checked={showKeys} onChange={setShowKeys}>
                 Show answers
-              </label>
-              <label className="lib-switch">
-                <input type="checkbox" checked={showStats} onChange={(e) => setShowStats(e.target.checked)} />
-                <span aria-hidden="true" />
+              </Switch>
+              <Switch checked={showStats} onChange={setShowStats}>
                 Show class results
-              </label>
+              </Switch>
               <button className={`btn-ghost btn-sm ${selecting ? "on" : ""}`} aria-pressed={selecting} onClick={() => setSelecting((v) => !v)}>
                 {selecting ? "Done picking" : "Pick questions"}
               </button>
@@ -323,7 +320,7 @@ export default function Library({ ctx, groupId }: Props) {
       {basket.length > 0 && (
         <div className="cls-tray">
           <span>
-            {basket.length} question{basket.length === 1 ? "" : "s"} picked
+            {plural(basket.length, "question")} picked
           </span>
           <span className="cls-actions">
             <button className="btn-ghost btn-sm" onClick={() => setBasket([])}>
@@ -418,7 +415,7 @@ function ClassStats({ rows, labels, loading }: { rows: ClassResult[]; labels: st
                           return `${l} ${pct(p?.right ?? 0, p?.n ?? 0) ?? "–"}`;
                         })
                         .join(" · "),
-                    `${answers} answer${answers === 1 ? "" : "s"}`,
+                    plural(answers, "answer"),
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -443,7 +440,7 @@ function AddToDialog(props: {
   return (
     <Dialog title="Add to list" onClose={props.onClose}>
       <p className="cls-muted">
-        {props.count} question{props.count === 1 ? "" : "s"} go to the end of the list, as copies you can edit.
+        {plural(props.count, "question")} go to the end of the list, as copies you can edit.
       </p>
       <label className="fld">
         <span>List</span>

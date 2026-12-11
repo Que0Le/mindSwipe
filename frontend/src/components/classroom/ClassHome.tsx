@@ -3,6 +3,7 @@ import type { ClassGroup } from "../../types";
 import { createGroup, getListUse } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import { slug } from "./routes";
+import { plural } from "./format";
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -62,7 +63,7 @@ export default function ClassHome({ ctx, period }: { ctx: ClassCtx; period: stri
         </strong>
         <span className="cls-muted">
           {g.subjects.length ? `${g.subjects.join(", ")} · ` : ""}
-          {g.students} student{g.students === 1 ? "" : "s"} · {n} list{n === 1 ? "" : "s"}
+          {plural(g.students, "student")} · {plural(n, "list")}
         </span>
       </button>
     );

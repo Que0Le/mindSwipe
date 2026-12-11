@@ -21,7 +21,7 @@ import { useStoredChoice } from "./useStored";
 import QuestionResults from "./QuestionResults";
 import SearchPick from "./SearchPick";
 import { pathOf } from "./routes";
-import { DAY, dayLabel, errText, KIND_LABEL, LIST_CHANNEL, pct, relDay, toggled, whenLabel } from "./format";
+import { DAY, dayLabel, errText, KIND_LABEL, LIST_CHANNEL, pct, plural, relDay, toggled, whenLabel } from "./format";
 
 /** The Exercise lists tab: no names, safe to project. Lists by section, each
  *  expanding to its questions with the class's answers. */
@@ -268,7 +268,7 @@ export default function ExerciseLists(props: { ctx: ClassCtx; group: ClassGroup;
           text={(s) => s.title}
           extra={(s) => `${s.folder ?? ""} ${s.packTitle ?? ""}`}
           sub={(s) =>
-            `${s.mine ? "my list" : `template${s.packTitle ? `, ${s.packTitle}` : ""}`} · ${s.questionCount} question${s.questionCount === 1 ? "" : "s"}`
+            `${s.mine ? "my list" : `template${s.packTitle ? `, ${s.packTitle}` : ""}`} · ${plural(s.questionCount, "question")}`
           }
           keyOf={(s) => s.id}
           empty="No list matches."
@@ -424,7 +424,7 @@ function ListRow(props: {
             )}
           </span>
           <span className="cls-muted">
-            {[props.origin, `${n} question${n === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}
+            {[props.origin, plural(n, "question")].filter(Boolean).join(" · ")}
           </span>
         </button>
         {t.startsAt ? (

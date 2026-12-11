@@ -8,7 +8,7 @@ import EditTips from "./EditTips";
 import TagsInput from "./TagsInput";
 import { EXAMPLE_TEX } from "./exampleTex";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
-import { copyText, errText, useUnsavedWarning } from "./format";
+import { copyText, errText, plural, useUnsavedWarning } from "./format";
 
 interface Props {
   ctx: ClassCtx;
@@ -288,7 +288,7 @@ function ImportPanel({ onImport }: { onImport: (r: ImportResult) => void }) {
         </span>
         {result && result.questions.length > 0 && (
           <button className="btn-primary btn-sm" onClick={() => onImport(result)}>
-            Add {result.questions.length} question{result.questions.length === 1 ? "" : "s"} ({parts} part{parts === 1 ? "" : "s"})
+            Add {plural(result.questions.length, "question")} ({plural(parts, "part")})
           </button>
         )}
       </div>
@@ -296,8 +296,7 @@ function ImportPanel({ onImport }: { onImport: (r: ImportResult) => void }) {
         <ul className="cls-issues">
           {result.format !== "none" && (
             <li className="info">
-              Read as {result.format === "exam" ? "an exam-class sheet" : "a mindSwipe sheet"}: {result.questions.length} question
-              {result.questions.length === 1 ? "" : "s"}
+              Read as {result.format === "exam" ? "an exam-class sheet" : "a mindSwipe sheet"}: {plural(result.questions.length, "question")}
               {result.title ? `, title “${result.title}”` : ""}.
             </li>
           )}

@@ -153,6 +153,11 @@ export function toLocalInput(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** "1 question", "3 questions": a count with its word, plural when not one. */
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
 /** An error as a sentence for the teacher. */
 export function errText(e: unknown, fallback: string): string {
   return e instanceof Error ? e.message : fallback;

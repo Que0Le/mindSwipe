@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { QSet } from "../../types";
 import { readJson, writeJson } from "../../storage";
-import { toggled } from "./format";
+import { plural, toggled } from "./format";
 import SortSelect from "./SortSelect";
 import { useStoredChoice } from "./useStored";
 
@@ -180,7 +180,7 @@ export default function LibraryTree(props: {
                           <button key={s.id} className={`lib-item ${s.id === selected ? "on" : ""}`} aria-current={s.id === selected} onClick={() => onSelect(s.id)}>
                             <span className="lib-item-title">{s.title}</span>
                             <span className="lib-item-meta">
-                              {s.questionCount} question{s.questionCount === 1 ? "" : "s"}
+                              {plural(s.questionCount, "question")}
                               {s.tags.length > 0 && ` · ${s.tags.join(", ")}`}
                               {classes.length > 0 && ` · ${classes.join(", ")}`}
                             </span>
