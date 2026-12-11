@@ -48,6 +48,25 @@ Rules enforced by `build.mjs`:
 - answer indices in range; `s` has exactly one answer; not every option may be correct.
 - duplicate stems are rejected.
 
+## Code in questions
+
+Stem, options and explanation may hold code the way the app shows it
+([docs/CARDS.md](../../../docs/CARDS.md)): `` `inline` ``, or a block whose
+fences stand on lines of their own. In JSON the line breaks are `\n`:
+
+```json
+{"ch":1,"t":"s",
+ "q":"What does this print?\n```java lines\nString s = \"a$b\";\nSystem.out.println(s.length());\n```",
+ "o":["3","2","It does not compile"],"a":[0],
+ "e":"`s` has three characters; `$` is an ordinary character in a Java string."}
+```
+
+Settings after the language: `lines` / `lines=12`, `mark=3,5-7`, `plain`,
+`title=Main.java`. A `$` inside code is never read as maths.
+
+`build.mjs` also rejects a code block that is never closed, and any text
+containing `$j$` (it would end the SQL quoting).
+
 An `m` question may legitimately have a single correct answer (it just tells the
 candidate to "select all that apply").
 

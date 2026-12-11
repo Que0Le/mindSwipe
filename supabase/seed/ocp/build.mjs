@@ -16,7 +16,9 @@
 // Raw question schema (one object), deliberately compact:
 //   { "ch": 6,              // chapter 1-11 (drives the category + which set)
 //     "t": "s",             // "s" single-answer, "m" multiple-answer
-//     "q": "stem text (may contain code)",
+//     "q": "stem text; code as in the app (docs/CARDS.md):
+//            `inline` or a fenced block on lines of its own,
+//            \"```java lines\\nint x = 1;\\n```\" (\\n in JSON)",
 //     "o": ["option A", "option B", ...],   // 2-6 options
 //     "a": [0],             // index/indices into o that are correct
 //     "e": "explanation shown after answering" }
@@ -26,6 +28,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+// the app's own splitter, so the seed and the app agree on what is code
+import { withoutCode } from "../../../frontend/src/richSplit.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -88,6 +92,14 @@ for (const q of all) {
     if (q.a.length === q.o.length) errors.push(`${where}: all options marked correct`);
   }
   if (typeof q.e !== "string" || !q.e.trim()) errors.push(`${where}: empty explanation`);
+  // every text: a code fence must be closed, and $j$ would end the SQL quote
+  const texts = [["stem", q.q], ["explanation", q.e], ...(Array.isArray(q.o) ? q.o.map((o, i) => [`option ${i + 1}`, o]) : [])];
+  for (const [what, t] of texts) {
+    if (typeof t !== "string") continue;
+    if (/(^|\n)[ \t]{0,3}```/.test(withoutCode(t)))
+      errors.push(`${where}: ${what} has a \`\`\` code block that is never closed (end it with a line of only \`\`\`)`);
+    if (t.includes("$j$")) errors.push(`${where}: ${what} contains $j$, which the SQL quoting cannot hold`);
+  }
   if (q.q) {
     const key = norm(q.q);
     if (seen.has(key)) errors.push(`${where}: duplicate stem of ${seen.get(key)}`);
