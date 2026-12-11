@@ -31,17 +31,17 @@ Studio is at the same URL (basic auth, user `supabase`, password in the box
   teacher and per list, `0030` a student's own archive of lists, `0031` public sets (Explore, practice
   graded on the server), `0032` reveal cards (nothing to answer, a tap shows
   the solution) and reactions to them, `0033` Explore's tag chips spread across
-  authors.
+  authors, `0034` audio and `0035` pictures in questions (private storage
+  bucket; run these two as `supabase_admin`, see the top of each file).
 - `seed/` — `school1.mjs` generates the demo school ([DEMO.md](../docs/DEMO.md)):
   `npm run demo:school1` deletes all app data and accounts and loads it.
-  `gen-seed.mjs` turns `../questions_gymnasium.json` into SQL for the feed's
-  question bank (not loaded in School 1).
+  Public sets: `ocp/build.mjs` (OCP Java bank), `tech-bro-1.mjs`,
+  `dad-joke-1.mjs`, and `bank/` (a general question bank from open sources).
 - `tests/` — SQL tests that end in `rollback` (`npm run test:db`). They bring
   their own schools and people, so they run on any dataset.
 
 ```sh
 ssh dev1-u26 "docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres" < supabase/migrations/<file>.sql
-node supabase/seed/gen-seed.mjs out.sql
 ```
 
 ## Auth model — anonymous sign-in

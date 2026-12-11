@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { readText as read, writeText as write } from "./storage";
 
 // The learner's code settings (docs/CARDS.md), kept on this device and shared
 // by every code block on the page, so changing one block changes them all:
@@ -13,22 +14,6 @@ export const CODE_SIZES = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 const DEFAULT_SIZE = 13;
 
 const listeners = new Set<() => void>();
-
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function write(key: string, v: string | null): void {
-  try {
-    if (v === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, v);
-  } catch {
-    /* private browsing: kept until reload */
-  }
-}
 
 let examLook = read(EXAM_KEY) === "1";
 let size: number = CODE_SIZES.find((s) => String(s) === read(SIZE_KEY)) ?? DEFAULT_SIZE;

@@ -110,23 +110,26 @@ If a container restarts: `docker compose logs --tail 40 <service>`.
 *Laptop*, in the repo root:
 
 ```bash
-node supabase/seed/gen-seed.mjs content.sql
 ssh vps4c8gb 'mkdir -p ~/ms-sql'
-scp supabase/migrations/*.sql content.sql vps4c8gb:~/ms-sql/
-rm content.sql
+scp supabase/migrations/*.sql vps4c8gb:~/ms-sql/
 ```
 
 VPS, on an **empty** database:
 
 ```bash
 cd ~/ms-sql
-run() { echo "== $1"; docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres < "$1"; }
+run() { echo "== $1"; docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U "${2:-postgres}" -d postgres < "$1"; }
 
-# schema, in order; stops at the first failure
-for f in 00??_*.sql; do case $f in *_demo.sql) ;; *) run "$f" || break ;; esac; done
-
-run content.sql                                # the ~1000 cards; run once
+# schema, in order; stops at the first failure. 0034 and 0035 touch storage
+# and need a superuser (they switch to postgres for the app's own objects);
+# a migration says so at its top when it needs supabase_admin.
+for f in 00??_*.sql; do
+  case $f in *_demo.sql) ;; 0034_*|0035_*) run "$f" supabase_admin || break ;; *) run "$f" || break ;; esac
+done
 ```
+
+Public sets come from their seeds (`supabase/seed/ocp/build.mjs`,
+`tech-bro-1.mjs`, `dad-joke-1.mjs`; see [supabase/README.md](../supabase/README.md)).
 
 **Demo data (optional, read the warning first):** School 1 ([DEMO.md](DEMO.md)).
 It deletes all app data and accounts, so only on a fresh database. On the laptop:

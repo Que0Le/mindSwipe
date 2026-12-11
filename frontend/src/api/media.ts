@@ -74,7 +74,7 @@ async function flush(): Promise<void> {
 }
 
 /** One file, from the cache or with the next batch. */
-export function loadMedia(id: string): Promise<MediaFile | null> {
+function loadMedia(id: string): Promise<MediaFile | null> {
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < FRESH_MS) return hit.promise;
   const promise = new Promise<MediaFile | null>((resolve) => {

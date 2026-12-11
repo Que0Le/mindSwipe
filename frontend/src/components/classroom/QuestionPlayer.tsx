@@ -4,6 +4,7 @@ import { partCount } from "../../api";
 import { hasResponse } from "../../answers";
 import QuestionView from "./QuestionView";
 import { useStoredChoice } from "./useStored";
+import { readJson, writeJson } from "../../storage";
 
 /** How the learner goes through the questions. A question is a post: on a
  *  phone they swipe from one to the next like short videos; on a desktop they
@@ -49,14 +50,9 @@ export interface PlayerProps {
  *  verdict and solution from the server, a summary at the end. */
 export default function QuestionPlayer(props: PlayerProps) {
   const { questions, feedback, closed = false, draftKey } = props;
-  const [drafts, setDrafts] = useState<Record<number, PartResponse>>(() => {
-    if (!draftKey) return {};
-    try {
-      return JSON.parse(localStorage.getItem(draftKey) ?? "{}");
-    } catch {
-      return {};
-    }
-  });
+  const [drafts, setDrafts] = useState<Record<number, PartResponse>>(() =>
+    draftKey ? readJson<Record<number, PartResponse>>(draftKey, {}) : {}
+  );
   const firstOpen = () => questions.findIndex((qq) => qq.parts.some((p) => !feedback[p.id]));
   // start at the first question that still has open parts
   const [index, setIndex] = useState(() => {
@@ -71,12 +67,7 @@ export default function QuestionPlayer(props: PlayerProps) {
 
   // Unsent answers survive a reload or a lost connection on this device.
   useEffect(() => {
-    if (!draftKey) return;
-    try {
-      localStorage.setItem(draftKey, JSON.stringify(drafts));
-    } catch {
-      /* ignore */
-    }
+    if (draftKey) writeJson(draftKey, drafts);
   }, [draftKey, drafts]);
 
   const totals = useMemo(() => {

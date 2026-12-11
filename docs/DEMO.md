@@ -128,8 +128,9 @@ node supabase/seed/ocp/build.mjs | ssh dev1-u26 "docker exec -i supabase-db psql
 
 - Only the dev box (`dev1-u26` in `package.json`). **Never run it against real
   user data.**
-- The feed (swiping cards) and the Phase 2 screens have no content in School 1.
-- Bookmarks ("save") live in the browser and are not reset.
+- The old card feed and its Phase 2 screens (topics, playlists, Card Studio,
+  class dashboard) were removed on 2026-12-11; the app is the classroom and
+  Explore.
 - The dev box serves a built copy of the app: code changes need a rebuild and
   copy to `~/mindswipe/web/site`.
 - The old demo (Lincoln High) was deleted on 2026-12-03; backups from before

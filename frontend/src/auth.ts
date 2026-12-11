@@ -1,12 +1,20 @@
 import { supabase } from "./supabase";
-import { rememberPersona } from "./localState";
+import { readText, writeText } from "./storage";
 import { DEFAULT_FLAGS, type Flags, type Identity, type Role } from "./types";
 
 // Anonymous visitors belong to the Public Network (tenant 1) for flag purposes,
-// so they get its config (ads on) without being a member of anything.
+// so they get its config without being a member of anything.
 const PUBLIC_TENANT_ID = 1;
 
-export { currentPersonaKey } from "./localState";
+// The persona this device is signed in as ("public", "teacher-weber",
+// "class:<name>"), kept so the next visit starts as the same one.
+const PERSONA_KEY = "ms_persona";
+export function currentPersonaKey(): string {
+  return readText(PERSONA_KEY) ?? "public";
+}
+function rememberPersona(key: string): void {
+  writeText(PERSONA_KEY, key);
+}
 
 // Build-2 demo auth: the Public persona is an anonymous sign-in (build-1's
 // model); the School personas are seeded email/password accounts so roles,
@@ -119,7 +127,7 @@ export async function getIdentity(): Promise<Identity> {
 // Class logins (Phase 3): a user name and password the teacher hands out. The
 // account is an email account on a domain nobody owns, so no private address
 // is stored. Keep in step with issue_login() in migration 0019.
-export const CLASS_LOGIN_DOMAIN = "students.mindswipe";
+const CLASS_LOGIN_DOMAIN = "students.mindswipe";
 
 export async function signInClassLogin(username: string, password: string): Promise<void> {
   const name = username.trim().toLowerCase();

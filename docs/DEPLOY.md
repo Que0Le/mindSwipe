@@ -17,7 +17,7 @@ Browser ──HTTPS──> Cloudflare ──> VPS: Caddy ──┬─> /srv/mind
 
 - **Frontend** = static files in `dist/`. Served by Caddy at `app.yourdomain.com`.
 - **Backend** = self-hosted Supabase (Docker). Reached at `api.yourdomain.com`.
-- **The parked Java/Spring tier (`backend/`) is NOT deployed.** No phase needs it yet.
+- There is no app server: the old parked Java/Spring tier was removed (2026-12-11).
 
 ## Accounts & least privilege
 

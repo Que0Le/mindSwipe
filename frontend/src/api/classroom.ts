@@ -22,17 +22,11 @@ import type {
 import { asAnswerType } from "../answers";
 import { supabase } from "../supabase";
 import { ensureAuth } from "../auth";
-import { currentUserId } from "./common";
+import { currentUserId, fail } from "./common";
 
 /** Number of answer fields in a list. */
 export function partCount(questions: { parts: unknown[] }[]): number {
   return questions.reduce((n, q) => n + q.parts.length, 0);
-}
-
-/** Turn a Postgres error into a sentence for the teacher. */
-function fail(error: { message: string } | null, what: string): never {
-  const msg = error?.message ?? "unknown error";
-  throw new Error(msg.length < 140 ? msg : `${what} failed`);
 }
 
 // ---------------------------------------------------------------------------

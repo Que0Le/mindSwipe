@@ -4,11 +4,7 @@
 import type { PartFeedback, PartResponse, PracticeSet, PublicSet, ReactionKind, Reactions } from "../types";
 import { supabase } from "../supabase";
 import { ensureAuth } from "../auth";
-
-function fail(error: { message: string } | null, what: string): never {
-  const msg = error?.message ?? "unknown error";
-  throw new Error(msg.length < 140 ? msg : `${what} failed`);
-}
+import { fail } from "./common";
 
 interface DbPublicSet {
   id: number;

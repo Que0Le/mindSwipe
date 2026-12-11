@@ -1,23 +1,7 @@
-import { useState } from "react";
-
 // Choices remembered on this device (localStorage): a sort order, a subject,
 // how to go through a list. Private browsing or a full storage just forgets.
-
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function write(key: string, v: string | null): void {
-  try {
-    if (v == null) localStorage.removeItem(key);
-    else localStorage.setItem(key, v);
-  } catch {
-    /* ignore */
-  }
-}
+import { useState } from "react";
+import { readText as read, writeText as write } from "../../storage";
 
 /** A text kept under `key`; null when nothing is kept. */
 export function useStored(key: string): [string | null, (v: string | null) => void] {

@@ -1,0 +1,309 @@
+/* Rich content in question text (docs/CARDS.md, docs/MEDIA.md): code blocks,
+   the audio player and pictures. Loaded right after styles.css. */
+
+/* --- code in question text (docs/CARDS.md, components/CodeBlock.tsx) ------ */
+
+code.ic {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: #26262b;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 0.3em;
+  overflow-wrap: anywhere;
+}
+.cb {
+  display: block;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #121215;
+  overflow: hidden;
+  white-space: normal;
+  text-align: left;
+  color: #d4d4d8;
+}
+.cb-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+.cb-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.cb-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font: inherit;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.cb-btn[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* Sideways it scrolls; up and down it grows and the card scrolls, so a swipe
+   is never caught inside the code. Only a mouse gets a scroll box. */
+.cb-scroll {
+  display: block;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 8px 0;
+}
+@media (pointer: fine) {
+  .cb-scroll {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+}
+.cb-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.cb-lines {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  tab-size: 4;
+}
+.cb-wrap .cb-lines {
+  width: auto;
+}
+.cb-line {
+  display: flex;
+}
+.cb-c {
+  flex: 1 0 auto;
+  min-height: 1.5em;
+  padding: 0 14px 0 12px;
+  white-space: pre;
+}
+.cb-n + .cb-c {
+  padding-left: 1.2ch;
+}
+.cb-wrap .cb-c {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* the numbers stay in view while the code scrolls sideways */
+.cb-n {
+  position: sticky;
+  left: 0;
+  flex: none;
+  box-sizing: content-box;
+  width: var(--cb-n);
+  padding: 0 0.6ch 0 1.2ch;
+  text-align: right;
+  color: #63636e;
+  background: #121215;
+  border-right: 1px solid var(--border);
+  user-select: none;
+}
+.cb-mark {
+  background: #221f3d;
+}
+.cb-mark .cb-n {
+  color: var(--text);
+  background: #2a2650;
+  box-shadow: inset 3px 0 var(--accent);
+}
+/* in a choice: smaller, no toolbar, always wrapped */
+.cb-compact {
+  margin: 2px 0;
+  background: rgba(0, 0, 0, 0.25);
+}
+.cb-compact .cb-scroll {
+  padding: 5px 0;
+  max-height: none;
+}
+.cb-compact .cb-n {
+  background: transparent;
+}
+
+/* tokens (Prism); not coloured while loading or when plain */
+.cb-hl .tk-keyword,
+.cb-hl .tk-boolean,
+.cb-hl .tk-important {
+  color: #c4a7ff;
+}
+.cb-hl .tk-string,
+.cb-hl .tk-char,
+.cb-hl .tk-template-string,
+.cb-hl .tk-attr-value {
+  color: #a6d98a;
+}
+.cb-hl .tk-number,
+.cb-hl .tk-constant,
+.cb-hl .tk-symbol {
+  color: #f6b37a;
+}
+.cb-hl .tk-comment,
+.cb-hl .tk-prolog,
+.cb-hl .tk-doctype {
+  color: #7c7c88;
+  font-style: italic;
+}
+.cb-hl .tk-class-name,
+.cb-hl .tk-builtin,
+.cb-hl .tk-namespace,
+.cb-hl .tk-tag {
+  color: #7dcfdf;
+}
+.cb-hl .tk-annotation,
+.cb-hl .tk-decorator,
+.cb-hl .tk-attr-name {
+  color: #e5c07b;
+}
+.cb-hl .tk-function {
+  color: #8ab4ff;
+}
+.cb-hl .tk-operator,
+.cb-hl .tk-punctuation {
+  color: #a1a1aa;
+}
+.cb-hl .tk-namespace {
+  opacity: 0.85;
+}
+
+/* text size: − and + */
+.cb-btn-size {
+  min-width: 28px;
+  padding: 2px 6px;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.cb-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* --- audio in question text (components/AudioPlayer.tsx) ------------------ */
+.ap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  white-space: normal;
+  font-size: 13px;
+}
+.ap-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+.ap-play:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ap-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+.ap-label {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.ap-seek {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.ap-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ap-speed {
+  flex: none;
+  min-width: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.ap-speed[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ap-missing {
+  color: var(--muted);
+}
+.ap-name {
+  white-space: nowrap;
+}
+
+/* --- pictures in question text (components/MediaView.tsx) ----------------- */
+.mi {
+  display: block;
+  margin: 10px 0;
+  text-align: center;
+}
+.mi img {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 55vh; /* no stored size: at least not too tall */
+  height: auto;
+  border-radius: 8px;
+  background: #fff; /* a transparent graph stays readable on the dark card */
+  vertical-align: middle;
+}
+/* in a choice: smaller, next to the box */
+.mi-compact {
+  display: inline-block;
+  margin: 2px 0;
+  text-align: left;
+}
+.mi-compact img {
+  max-height: 140px;
+}
+/* while asking what a file is: about the height of a player */
+.mv-wait {
+  display: block;
+  height: 62px;
+  margin: 10px 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  opacity: 0.5;
+}
+.mv-wait-compact {
+  display: inline-block;
+  width: 120px;
+  height: 40px;
+  margin: 2px 0;
+}
