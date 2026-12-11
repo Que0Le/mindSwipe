@@ -1,7 +1,7 @@
 import { renderMath } from "../math";
 import { splitRich } from "../richSplit";
-import AudioPlayer from "./AudioPlayer";
 import CodeBlock from "./CodeBlock";
+import MediaView from "./MediaView";
 
 interface Props {
   text: string;
@@ -9,24 +9,16 @@ interface Props {
   compact?: boolean;
 }
 
-/** Raw text from the database with its maths, code and audio (docs/CARDS.md):
+/** Raw text from the database with its maths, code and files (docs/CARDS.md):
  *  `$...$` and `$$...$$` as maths, `` `x` `` and ``` fences as code,
- *  `![alt](media:id)` as a player. */
+ *  `![alt](media:id)` as a player or a picture. */
 export default function RichText({ text, compact = false }: Props) {
   return (
     <>
       {splitRich(text).map((s, i) => {
         if (s.kind === "text") return s.text;
         if (s.kind === "math") return <span key={i} dangerouslySetInnerHTML={{ __html: renderMath(s.tex, s.display) }} />;
-        // a play button inside a choice would tick it: there, only the name
-        if (s.kind === "media")
-          return compact ? (
-            <span key={i} className="ap-name">
-              🔈 {s.alt || "Recording"}
-            </span>
-          ) : (
-            <AudioPlayer key={i} id={s.id} alt={s.alt} />
-          );
+        if (s.kind === "media") return <MediaView key={i} id={s.id} alt={s.alt} compact={compact} />;
         if (s.block === null)
           return (
             <code key={i} className="ic">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useMedia } from "../api/media";
+import type { MediaFile } from "../api/media";
 
 // The rules (docs/MEDIA.md): tap to play, never on its own; one sound at a
 // time; it pauses when its card leaves the screen (swiped away, or another
@@ -13,9 +13,8 @@ function time(s: number): string {
   return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 }
 
-/** A recording in a question: `![alt](media:id)`. */
-export default function AudioPlayer({ id, alt }: { id: string; alt: string }) {
-  const media = useMedia(id);
+/** A recording in a question: `![alt](media:id)`, once MediaView knows its URL. */
+export default function AudioPlayer({ file, alt }: { file: MediaFile; alt: string }) {
   const audio = useRef<HTMLAudioElement>(null);
   const box = useRef<HTMLSpanElement>(null);
   const [on, setOn] = useState(false);
@@ -24,7 +23,6 @@ export default function AudioPlayer({ id, alt }: { id: string; alt: string }) {
   const [slow, setSlow] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const file = media.status === "ready" ? media.file : null;
   const total = length ?? (file?.durationMs != null ? file.durationMs / 1000 : 0);
 
   // pause when less than half of it is on screen
@@ -70,7 +68,7 @@ export default function AudioPlayer({ id, alt }: { id: string; alt: string }) {
   }
 
   const label = alt || "Recording";
-  if (media.status === "missing" || failed) {
+  if (failed) {
     return (
       <span className="ap ap-missing" role="note">
         <span aria-hidden="true">🔇</span> {label}: the recording cannot be played.
@@ -83,7 +81,6 @@ export default function AudioPlayer({ id, alt }: { id: string; alt: string }) {
       <button
         type="button"
         className="ap-play"
-        disabled={!file}
         aria-label={on ? `Pause ${label}` : `Play ${label}`}
         onClick={toggle}
       >
@@ -98,7 +95,6 @@ export default function AudioPlayer({ id, alt }: { id: string; alt: string }) {
           max={Math.max(total, 0.1)}
           step={0.1}
           value={Math.min(at, total || at)}
-          disabled={!file}
           aria-label="Position"
           onChange={(e) => {
             const a = audio.current;
@@ -120,22 +116,20 @@ export default function AudioPlayer({ id, alt }: { id: string; alt: string }) {
       >
         {slow ? "0.75×" : "1×"}
       </button>
-      {file && (
-        <audio
-          ref={audio}
-          src={file.url}
-          preload="none"
-          onPlay={() => setOn(true)}
-          onPause={() => setOn(false)}
-          onEnded={() => {
-            setOn(false);
-            setAt(0);
-          }}
-          onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
-          onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setLength(e.currentTarget.duration)}
-          onError={() => setFailed(true)}
-        />
-      )}
+      <audio
+        ref={audio}
+        src={file.url}
+        preload="none"
+        onPlay={() => setOn(true)}
+        onPause={() => setOn(false)}
+        onEnded={() => {
+          setOn(false);
+          setAt(0);
+        }}
+        onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setLength(e.currentTarget.duration)}
+        onError={() => setFailed(true)}
+      />
     </span>
   );
 }

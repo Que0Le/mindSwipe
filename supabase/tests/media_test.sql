@@ -191,6 +191,52 @@ begin
     assert (select count(*) from storage.objects where bucket_id = 'media' and name = (select v from ids where k = 'path')) = 1;
 end $$;
 
+-- pictures (0035): limits, size kept, the same token and rules
+reset role;
+select set_config('request.jwt.claims', '{"sub":"ee000000-0000-0000-0000-000000000031","role":"authenticated"}', true) \g /dev/null
+set local role authenticated;
+do $$
+declare
+    tenant bigint := (select id from public.tenant where slug = 'media-test');
+    r jsonb;
+begin
+    begin
+        perform public.add_media(tenant, 'image', 'image/png', 3 * 1024 * 1024, null, 'png', null, 800, 600);
+        assert false, 'over 2 MB';
+    exception when raise_exception then assert sqlerrm like '%2 MB%', sqlerrm;
+    end;
+    begin
+        perform public.add_media(tenant, 'image', 'image/svg+xml', 1000, null, 'svg', null, 10, 10);
+        assert false, 'svg';
+    exception when raise_exception then assert sqlerrm like '%.jpg, .png or .webp%', sqlerrm;
+    end;
+    begin
+        perform public.add_media(tenant, 'video', 'video/mp4', 1000, null, 'mp4');
+        assert false, 'video';
+    exception when raise_exception then null;
+    end;
+    r := public.add_media(tenant, 'image', 'image/webp', 120000, 999, 'WEBP', null, 1600, 900);
+    assert r ->> 'path' like '%.webp', r::text;
+    assert (select row(kind, width, height, duration_ms)::text from public.media_info(array[r ->> 'id']))
+        = '(image,1600,900,)', 'kind and size kept, no length for a picture';
+    -- a picture in a choice counts as used, like any token
+    perform public.save_set(jsonb_build_object('tenant_id', tenant, 'title', 'Graphs',
+        'questions', jsonb_build_array(jsonb_build_object('text', 'Which graph shows $f$?',
+            'parts', jsonb_build_array(jsonb_build_object('prompt', '', 'answer_type', 'choice',
+                'choices', jsonb_build_array(
+                    jsonb_build_object('id', 'c1', 'text', '![graph A](media:' || (r ->> 'id') || ')'),
+                    jsonb_build_object('id', 'c2', 'text', 'none')),
+                'key', '{"correct":["c1"]}'::jsonb))))));
+    insert into ids values ('picture', r ->> 'id');
+end $$;
+reset role;
+do $$
+begin
+    -- question_media is not readable by users: checked as the admin
+    assert exists (select 1 from public.question_media qm join public.media m on m.id = qm.media_id
+                   where m.public_id = (select v from ids where k = 'picture')), 'picture in a choice is recorded';
+end $$;
+
 reset role;
 \echo media_test: all good
 rollback;

@@ -3,7 +3,7 @@ import type { AnswerType, PartFeedback, PartResponse, QPart, Question, SetDraft 
 import { keyIsComplete, parseNumber, PART_LABELS } from "../../answers";
 import QuestionView from "./QuestionView";
 import MathField from "./MathField";
-import AddAudio from "./AddAudio";
+import AddMedia from "./AddMedia";
 import { asTaskQuestion } from "./format";
 
 const TYPE_LABEL: Record<AnswerType, string> = {
@@ -117,7 +117,7 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
               onChange={(v) => setQ(qi, (x) => ({ ...x, text: v }))}
             />
             {tenantId !== undefined && (
-              <AddAudio
+              <AddMedia
                 tenantId={tenantId}
                 // on a line of its own, after the text
                 onToken={(token) => setQ(qi, (x) => ({ ...x, text: x.text.trim() ? `${x.text.replace(/\s+$/, "")}\n${token}` : token }))}

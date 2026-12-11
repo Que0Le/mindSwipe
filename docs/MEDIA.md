@@ -24,7 +24,7 @@ Discussion paper, 2026-12-04, branch `rework-public`. Nothing is built yet.
 6. **First step: about 2–3 days.** Tokens in `MathText`, upload in the set
    editor, a player that pauses on swipe, transcript after answering.
 
-## Built (step 1, 2026-12-11, branch `rich-format-card`)
+## Built (steps 1 and 3, 2026-12-11, branch `rich-format-card`)
 
 - Migration `0034_media.sql`: tables `media` and `question_media`, private
   bucket `media` (audio only, 10 MB), storage policies, `add_media()`,
@@ -38,13 +38,23 @@ Discussion paper, 2026-12-04, branch `rework-public`. Nothing is built yet.
   0.75×, nothing downloaded before play. In a choice only the name shows.
 - Test: `supabase/tests/media_test.sql` (in `npm run test:db`).
 
+Pictures (step 3 below, migration `0035_media_images.sql`, also run as
+`supabase_admin`): JPEG, PNG or WebP up to 2 MB, no SVG (it can carry
+scripts). *Add picture* next to *Add audio*; a photo over 2 MB or 1600 px on
+its long side is scaled down to a JPEG in the browser first. Width and height
+are stored, so the card keeps the picture's space before it loads (at most
+55% of the screen tall, 140 px in a choice). Pictures work in choices too:
+tapping one ticks the choice. Transparent pictures get a white background.
+The same token, access rules and test file (`media_test.sql`).
+
 Not as planned above, for now:
 
 - **Transcript:** no column; the author writes it into a worked solution,
   which students see only after answering.
 - **Not yet:** the player sticking to the top while parts scroll, play
   limits and exam rules per task, the play log, timestamps in solutions,
-  service-worker caching, cleanup of unused files, server-side conversion.
+  service-worker caching, cleanup of unused files, server-side conversion,
+  tapping a picture to see it bigger.
 
 ---
 

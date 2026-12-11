@@ -144,9 +144,11 @@ export default function EditTips() {
               read as maths. Tab inside a block indents.
             </li>
             <li>
-              <em>Add audio</em> under a question's text uploads an .mp3 or .m4a (up to 10 MB and 10 minutes). It appears
-              in the text as <code>![name](media:…)</code>; the name is what students see on the player. Put the
-              transcript into a worked solution: students see it only after answering.
+              <em>Add audio</em> under a question's text uploads an .mp3 or .m4a (up to 10 MB and 10 minutes);{" "}
+              <em>Add picture</em> a .jpg, .png or .webp (big photos are made smaller first). Each appears in the text as{" "}
+              <code>![name](media:…)</code>: the name is on the player, or read out for a picture. Move that line
+              anywhere, also into a choice ("which graph shows f?"). Put a transcript into a worked solution: students
+              see it only after answering.
             </li>
             <li>
               Select some text and press <kbd>Ctrl</kbd>+<kbd>M</kbd> to put it between dollar signs.

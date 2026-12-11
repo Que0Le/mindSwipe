@@ -2818,3 +2818,43 @@ code.ic {
 .ap-name {
   white-space: nowrap;
 }
+
+/* --- pictures in question text (components/MediaView.tsx) ----------------- */
+.mi {
+  display: block;
+  margin: 10px 0;
+  text-align: center;
+}
+.mi img {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 55vh; /* no stored size: at least not too tall */
+  height: auto;
+  border-radius: 8px;
+  background: #fff; /* a transparent graph stays readable on the dark card */
+  vertical-align: middle;
+}
+/* in a choice: smaller, next to the box */
+.mi-compact {
+  display: inline-block;
+  margin: 2px 0;
+  text-align: left;
+}
+.mi-compact img {
+  max-height: 140px;
+}
+/* while asking what a file is: about the height of a player */
+.mv-wait {
+  display: block;
+  height: 62px;
+  margin: 10px 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  opacity: 0.5;
+}
+.mv-wait-compact {
+  display: inline-block;
+  width: 120px;
+  height: 40px;
+  margin: 2px 0;
+}

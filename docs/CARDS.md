@@ -60,7 +60,7 @@ Unknown words are ignored, so later settings do not break old clients.
 | Place | Code | Media |
 | --- | --- | --- |
 | question text, part prompt | blocks and inline | yes |
-| choices | blocks (compact: no toolbar, lines wrap) and inline | no: a play button inside a choice would tick it |
+| choices | blocks (compact: no toolbar, lines wrap) and inline | pictures yes (tapping ticks the choice); audio only by name: a play button inside a choice would tick it |
 | solution | blocks and inline | no (MEDIA.md: timestamps link into the question's audio) |
 
 ### Parsing
@@ -144,7 +144,7 @@ As in [MEDIA.md](MEDIA.md), with these additions for the player:
 | 1. Code | `splitRich`, `RichText` (replaces `MathText`), the code block with Prism, line numbers, marks, wrap, scrolling rules; editor warnings and Tab | 1.5–2 days |
 | 2. Exam look, text size | learner switch "plain code"; − / + for the code's text size | ½ day |
 | 3. Audio | done for the pilot, see MEDIA.md "Built": upload, player, access incl. public sets and tasks | ~3 days |
-| 4. Images | MEDIA.md step 3 | 1 day |
+| 4. Images | done for the pilot, see MEDIA.md "Built": upload with scaling, in text and choices | 1 day |
 
 Before turning on inline code in production, check the live data for stray
 backticks:
