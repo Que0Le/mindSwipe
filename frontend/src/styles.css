@@ -48,7 +48,6 @@ body {
   z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 0 14px;
   background: linear-gradient(to bottom, rgba(11, 11, 12, 0.92), rgba(11, 11, 12, 0));
   pointer-events: none;
@@ -59,11 +58,91 @@ body {
 }
 
 .brand {
+  flex: none;
   font-weight: 600;
   font-size: 17px;
   letter-spacing: -0.3px;
   color: inherit;
   text-decoration: none;
+  white-space: nowrap;
+}
+.brand-short {
+  display: none;
+}
+
+/* Logo │ the page's navigation ············ the person. A gap and a divider
+   set the logo apart; the free space before the person does on the right. */
+.topbar-divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 14px 0 24px;
+  background: var(--border);
+}
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topbar-nav::-webkit-scrollbar {
+  display: none;
+}
+.topbar-nav > * {
+  flex: none;
+  white-space: nowrap;
+}
+.topbar-nav .back {
+  padding: 0 8px 0 2px;
+  font-size: 18px;
+}
+.topbar-nav .topbar-act {
+  margin-left: 10px;
+}
+.topbar-space {
+  flex: 1;
+  min-width: 12px;
+}
+.topbar .persona {
+  flex: none;
+}
+/* Phones: a short logo, the person by their dot, the navigation scrolls
+   sideways and fades out at its right edge. */
+@media (max-width: 600px) {
+  .topbar.has-nav {
+    padding: 0 10px;
+  }
+  .topbar.has-nav .brand-long,
+  .topbar.has-nav .persona-name {
+    display: none;
+  }
+  .topbar.has-nav .brand-short {
+    display: inline;
+  }
+  .topbar.has-nav .topbar-divider {
+    margin: 0 8px 0 12px;
+  }
+  .topbar.has-nav .topbar-nav {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    padding-right: 20px;
+  }
+  .topbar.has-nav .topbar-space {
+    flex: 0 0 8px;
+    min-width: 8px;
+  }
+}
+
+/* For screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ---------- topbar kebab menu ---------- */

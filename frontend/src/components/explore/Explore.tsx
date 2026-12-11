@@ -104,13 +104,13 @@ function Search(props: {
   const words = query.trim().toLowerCase();
   return (
     <div className="cls">
-      <TopBar onHome={props.onClose} onSwitchPersona={props.onSwitchPersona} onClassLogin={props.onClassLogin} />
-      <nav className="cls-top cls-nav" aria-label="Explore">
-        <button className="back" onClick={props.onClose} aria-label="Back to the app">
-          ←
-        </button>
-        <span className="cls-tab on">Explore</span>
-      </nav>
+      <TopBar
+        onHome={props.onClose}
+        onSwitchPersona={props.onSwitchPersona}
+        onClassLogin={props.onClassLogin}
+        navLabel="Explore"
+        nav={<span className="cls-tab on">Explore</span>}
+      />
       <div className="cls-body">
         <div className="ex-page">
           <input

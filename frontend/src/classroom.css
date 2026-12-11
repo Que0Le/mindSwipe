@@ -32,14 +32,6 @@
   flex-shrink: 0;
   min-height: var(--topbar-h);
 }
-.cls-nav {
-  gap: 4px;
-  overflow-x: auto;
-}
-.cls-nav .back {
-  padding: 0 8px 0 0;
-  font-size: 18px;
-}
 .cls-tab {
   padding: 7px 14px;
   border-radius: var(--r-ctl);

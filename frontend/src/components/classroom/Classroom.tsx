@@ -81,13 +81,12 @@ export default function Classroom({ identity, onClose, onSwitchPersona, onClassL
     if (url !== window.location.pathname + window.location.search) window.history.replaceState({ ms: "class" }, "", url);
   }, [route, groups, nameOf]);
 
-  const topbar = <TopBar onHome={onClose} onSwitchPersona={onSwitchPersona} onClassLogin={onClassLogin} />;
 
   const tenantId = identity.tenantId;
   if (tenantId == null) {
     return (
       <div className="cls">
-        {topbar}
+        <TopBar onHome={onClose} onSwitchPersona={onSwitchPersona} onClassLogin={onClassLogin} />
         <div className="cls-body">
           <p className="sec-empty">The classroom needs a school account.</p>
           <button className="btn-ghost" onClick={onClose}>
@@ -101,37 +100,45 @@ export default function Classroom({ identity, onClose, onSwitchPersona, onClassL
   const all = groups ?? [];
   const ctx: ClassCtx = { identity, tenantId, groups: all.filter((g) => !g.archivedAt), allGroups: all, reloadGroups, go, nameOf };
   const current = route.page === "group" ? groups?.find((g) => g.id === route.groupId) ?? null : null;
+  // Top levels (Classes) have no ←: the logo leads back to the app.
+  const up = upOf(route);
 
   return (
     <div className="cls">
-      {topbar}
-      <nav className="cls-top cls-nav" aria-label="Classroom">
-        <button
-          className="back"
-          onClick={() => {
-            const up = upOf(route);
-            if (up) go(up);
-            else onClose();
-          }}
-          aria-label={route.page === "home" ? "Back to the app" : "Up one level"}
-        >
-          ←
-        </button>
-        <button className={`cls-tab ${route.page === "home" ? "on" : ""}`} onClick={() => go({ page: "home" })}>
-          Classes
-        </button>
-        <button
-          className={`cls-tab ${route.page === "library" || route.page === "set" ? "on" : ""}`}
-          onClick={() => go({ page: "library", groupId: null })}
-        >
-          Exercise lists
-        </button>
-        {current && (
-          <button className="cls-tab on" onClick={() => go({ page: "group", groupId: current.id })}>
-            {groupLabel(current)}
-          </button>
-        )}
-      </nav>
+      <TopBar
+        onHome={onClose}
+        onSwitchPersona={onSwitchPersona}
+        onClassLogin={onClassLogin}
+        navLabel="Classroom"
+        nav={
+          <>
+            {up && (
+              <button className="back" onClick={() => go(up)} aria-label="Up one level" title="Up one level">
+                ←
+              </button>
+            )}
+            <button className={`cls-tab ${route.page === "home" ? "on" : ""}`} onClick={() => go({ page: "home" })}>
+              Classes
+            </button>
+            <button
+              className={`cls-tab ${route.page === "library" || route.page === "set" ? "on" : ""}`}
+              onClick={() => go({ page: "library", groupId: null })}
+            >
+              Exercise lists
+            </button>
+            {current && (
+              <button className="cls-tab on" onClick={() => go({ page: "group", groupId: current.id })}>
+                {groupLabel(current)}
+              </button>
+            )}
+            {route.page === "library" && (
+              <button className="btn-primary btn-sm topbar-act" onClick={() => go({ page: "set", setId: null, groupId: route.groupId })}>
+                + New list
+              </button>
+            )}
+          </>
+        }
+      />
 
       {/* Exercise lists is a full-screen app: its columns scroll, not the page */}
       <div className={`cls-body ${route.page === "library" ? "cls-body-fill" : ""}`}>

@@ -219,12 +219,7 @@ export default function Library({ ctx, groupId }: Props) {
 
   return (
     <div className="cls-page lib-page">
-      <div className="cls-row">
-        <h1 className="cls-h1">Exercise lists</h1>
-        <button className="btn-primary btn-sm" onClick={() => go({ page: "set", setId: null, groupId })}>
-          + New list
-        </button>
-      </div>
+      <h1 className="sr-only">Exercise lists</h1>
       {error && <p className="form-error">{error}</p>}
 
       <div className="lib-split" style={{ ["--lib-tree-w" as string]: `${treeW}px` }}>
