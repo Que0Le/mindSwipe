@@ -167,7 +167,8 @@ flags + RLS scoping** — same codebase, same feed.
 - [ ] Progress tracking per card / topic (mastery)
 - [x] Spaced-repetition scheduling: fixed intervals (1 / 3 / 7 / 21 days), derived
       from `attempt` by the `my_review` view (0018); test in
-      `supabase/tests/review_test.sql`. *(later: tune per student, mix in new cards)*
+      `supabase/tests/review_test.sql`. *(Removed with the feed in 0036, 2026-12-11;
+      revisit for sets, see PUBLIC_REWORK.md.)*
 - [x] "Due today" / review session mode (up to 20 cards, most overdue first)
 
 ### Content, authoring & moderation

@@ -32,7 +32,9 @@ Studio is at the same URL (basic auth, user `supabase`, password in the box
   graded on the server), `0032` reveal cards (nothing to answer, a tap shows
   the solution) and reactions to them, `0033` Explore's tag chips spread across
   authors, `0034` audio and `0035` pictures in questions (private storage
-  bucket; run these two as `supabase_admin`, see the top of each file).
+  bucket; run these two as `supabase_admin`, see the top of each file),
+  `0036` drops the old feed (posts, attempts, likes, playlists, review and
+  their views).
 - `seed/` — `school1.mjs` generates the demo school ([DEMO.md](../docs/DEMO.md)):
   `npm run demo:school1` deletes all app data and accounts and loads it.
   Public sets: `ocp/build.mjs` (OCP Java bank), `tech-bro-1.mjs`,
