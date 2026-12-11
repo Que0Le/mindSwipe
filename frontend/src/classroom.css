@@ -459,10 +459,6 @@
   color: var(--muted);
   line-height: 1.5;
 }
-.qv-key {
-  font-size: 13px;
-  color: var(--good);
-}
 
 /* --- student: an exercise list (TaskPlayer) --- */
 .tp-dots {

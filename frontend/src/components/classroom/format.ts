@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { PartKey, Question, Task, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
+import type { PartFeedback, PartKey, Question, Task, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
 import { PART_LABELS } from "../../answers";
 
 export const KIND_LABEL: Record<TaskKind, string> = {
@@ -83,6 +83,30 @@ export function asTaskQuestion(q: Question, no: number): TaskQuestion {
       choices: p.answerType === "choice" ? p.choices : [],
     })),
   };
+}
+
+/** The key as answers a student got right, per part of `tq` (the same
+ *  question through asTaskQuestion): choices ticked, fields filled, the
+ *  worked solution, for a number the tolerance. */
+export function keyFeedback(q: Question, tq: TaskQuestion): Record<number, PartFeedback> {
+  const out: Record<number, PartFeedback> = {};
+  q.parts.forEach((p, i) => {
+    const id = tq.parts[i].id;
+    const accepted = (p.key.accepted ?? []).filter((a) => a.trim());
+    const number = p.answerType === "number";
+    const text = p.answerType === "text";
+    out[id] = {
+      partId: id,
+      response: number ? { value: p.key.value ?? "" } : text ? { value: accepted[0] ?? "" } : { choices: p.key.correct ?? [] },
+      correct: true,
+      earned: p.points,
+      points: p.points,
+      key: number ? (p.key.value ?? null) : text ? accepted : (p.key.correct ?? []),
+      solution: p.solution || null,
+      tolerance: number && p.key.tolerance?.trim() ? p.key.tolerance.trim() : undefined,
+    };
+  });
+  return out;
 }
 
 /** A handed-out part's key, from the keys by part id. */

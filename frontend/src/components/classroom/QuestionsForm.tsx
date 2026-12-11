@@ -1,10 +1,10 @@
 import { useState } from "react";
-import type { AnswerType, PartFeedback, PartResponse, QPart, Question, SetDraft } from "../../types";
+import type { AnswerType, PartResponse, QPart, Question, SetDraft } from "../../types";
 import { keyIsComplete, parseNumber, PART_LABELS } from "../../answers";
 import QuestionView from "./QuestionView";
 import MathField from "./MathField";
 import AddMedia from "./AddMedia";
-import { asTaskQuestion } from "./format";
+import { asTaskQuestion, keyFeedback } from "./format";
 
 const TYPE_LABEL: Record<AnswerType, string> = {
   number: "Number",
@@ -353,31 +353,7 @@ function Preview({ question, no, answered }: { question: Question; no: number; a
   const [tried, setTried] = useState<{ no: number; responses: Record<number, PartResponse> }>({ no, responses: {} });
   const responses = tried.no === no ? tried.responses : {};
   const tq = asTaskQuestion(question, no);
-  const feedback: Record<number, PartFeedback> = {};
-  if (answered)
-    tq.parts.forEach((tp, i) => {
-      const p = question.parts[i];
-      const first = (p.key.accepted ?? []).find((a) => a.trim()) ?? "";
-      feedback[tp.id] = {
-        partId: tp.id,
-        response:
-          p.answerType === "number"
-            ? { value: p.key.value ?? "" }
-            : p.answerType === "text"
-              ? { value: first }
-              : { choices: p.key.correct ?? [] },
-        correct: true,
-        earned: p.points,
-        points: p.points,
-        key:
-          p.answerType === "number"
-            ? (p.key.value ?? null)
-            : p.answerType === "text"
-              ? (p.key.accepted ?? []).filter((a) => a.trim())
-              : (p.key.correct ?? []),
-        solution: p.solution || null,
-      };
-    });
+  const feedback = answered ? keyFeedback(question, tq) : {};
   return (
     <QuestionView
       question={tq}

@@ -6,8 +6,6 @@ interface Props {
   responses: Record<number, PartResponse>;
   feedback: Record<number, PartFeedback>;
   onChange?: (partId: number, r: PartResponse) => void;
-  /** Teacher preview: show the key under each part. */
-  keys?: Record<number, string>;
   /** Teacher view of the key: `feedback` holds the right answers; no verdict,
    *  plain points, the right fields green, other accepted answers named. */
   teacher?: boolean;
@@ -91,7 +89,7 @@ function partlyRight(p: PlayerPart, fb: PartFeedback): boolean {
 /** One question as a student sees it: the shared text, then parts a, b, c,
  *  each with its own answer field. Answered parts are locked and show the
  *  verdict, the right answer and the worked solution. */
-export default function QuestionView({ question, responses, feedback, onChange, keys, onReact, teacher = false }: Props) {
+export default function QuestionView({ question, responses, feedback, onChange, onReact, teacher = false }: Props) {
   return (
     <div className={`qv ${teacher ? "qv-teacher" : ""}`}>
       <div className="qv-text">
@@ -208,11 +206,6 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                     <RichText text={fb.solution} />
                   </p>
                 )}
-              </div>
-            )}
-            {keys && keys[p.id] != null && (
-              <div className="qv-key">
-                Answer: <RichText text={keys[p.id]} />
               </div>
             )}
           </div>
