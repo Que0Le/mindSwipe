@@ -688,6 +688,24 @@ Deliver the original vision and prepare for going international.
       Inspector on a real iPhone. Fallback: no Wrap button on touch screens,
       long lines always wrapped there. Check whether the feedback after *Check*
       (also a height change) has the same effect. See [CARDS.md](CARDS.md).
+- [ ] **Audio: player stays at the top** of a listening question while its
+      parts scroll (swipe mode). See [MEDIA.md](MEDIA.md#2-the-card).
+- [ ] **Audio: exam rules per task:** play limit ("you hear it twice"), no
+      seeking or speed change; a play log so the teacher sees "listened 5 times".
+- [ ] **Audio: timestamps in solutions** ("at 1:12") that play from there.
+- [ ] **Audio: transcript as its own field** instead of in a worked solution
+      (shown after Check; may be allowed earlier for hearing-impaired students).
+- [ ] **Pictures: tap to see bigger** (maps, detailed graphs on a phone).
+- [ ] **Media cleanup:** delete `media` rows and files no question uses any
+      more, a day after upload at the earliest (periodic job).
+- [ ] **Media offline:** the service worker caches recordings and pictures by
+      object path (signed URLs change).
+- [ ] **Media conversion on a server:** every upload to AAC mono ~48 kbit/s
+      with even loudness; pictures to WebP (needs the parked backend or a worker).
+- [ ] **Import LaTeX: code** — `lstlisting`, `verbatim` and `minted` become
+      fences (docs/CARDS.md §4).
+- [ ] **OCP questions with code:** the format and the seed check are ready
+      (`supabase/seed/ocp/README.md`); the 1000 questions have no code blocks yet.
 - [ ] CI (lint, typecheck, test on push)
 - [ ] Error tracking (frontend + backend)
 - [ ] Performance budget + measurement on low-end phones
