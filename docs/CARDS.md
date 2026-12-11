@@ -143,7 +143,7 @@ As in [MEDIA.md](MEDIA.md), with these additions for the player:
 | --- | --- | --- |
 | 1. Code | `splitRich`, `RichText` (replaces `MathText`), the code block with Prism, line numbers, marks, wrap, scrolling rules; editor warnings and Tab | 1.5–2 days |
 | 2. Exam look, text size | learner switch "plain code"; − / + for the code's text size | ½ day |
-| 3. Audio | MEDIA.md step 1 plus `ActiveSlot`, media map, storage access for public sets | ~3 days |
+| 3. Audio | done for the pilot, see MEDIA.md "Built": upload, player, access incl. public sets and tasks | ~3 days |
 | 4. Images | MEDIA.md step 3 | 1 day |
 
 Before turning on inline code in production, check the live data for stray

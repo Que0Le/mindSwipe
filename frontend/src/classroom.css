@@ -1893,3 +1893,11 @@ body.cls-presenting .cls-res-row {
   flex: 1;
   min-width: 0;
 }
+/* "Add audio" under a question's text */
+.cls-add-audio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}

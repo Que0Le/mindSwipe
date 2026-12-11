@@ -141,6 +141,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
       <QuestionsForm
         questions={draft.questions}
         topic={draft.folder}
+        tenantId={tenantId}
         onChange={(fn) => update((d) => ({ ...d, questions: fn(d.questions) }))}
       />
 

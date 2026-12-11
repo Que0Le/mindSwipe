@@ -3,6 +3,7 @@ import type { AnswerType, PartFeedback, PartResponse, QPart, Question, SetDraft 
 import { keyIsComplete, parseNumber, PART_LABELS } from "../../answers";
 import QuestionView from "./QuestionView";
 import MathField from "./MathField";
+import AddAudio from "./AddAudio";
 import { asTaskQuestion } from "./format";
 
 const TYPE_LABEL: Record<AnswerType, string> = {
@@ -49,13 +50,15 @@ interface Props {
   topic?: string;
   /** Students have answered: no questions, parts, types or choices added or removed. */
   locked?: boolean;
+  /** The school uploads go to; without it there is no "Add audio". */
+  tenantId?: number;
 }
 
 /** The questions of a list with their parts a, b, c and answers on the left;
  *  on the right the question being edited, exactly as a student gets it.
  *  Every text field takes maths. Used by the library editor and for a class's
  *  copy of a list. */
-export default function QuestionsForm({ questions, onChange, topic = "", locked = false }: Props) {
+export default function QuestionsForm({ questions, onChange, topic = "", locked = false, tenantId }: Props) {
   const [focused, setFocused] = useState(0);
   const [answered, setAnswered] = useState(false);
   const [narrowView, setNarrowView] = useState<"edit" | "preview">("edit");
@@ -113,6 +116,13 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
               aria-label={`Question ${qi + 1} text`}
               onChange={(v) => setQ(qi, (x) => ({ ...x, text: v }))}
             />
+            {tenantId !== undefined && (
+              <AddAudio
+                tenantId={tenantId}
+                // on a line of its own, after the text
+                onToken={(token) => setQ(qi, (x) => ({ ...x, text: x.text.trim() ? `${x.text.replace(/\s+$/, "")}\n${token}` : token }))}
+              />
+            )}
 
             {q.parts.map((p, pi) => {
               const label = `${qi + 1}${PART_LABELS[pi]}`;

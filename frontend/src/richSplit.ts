@@ -4,8 +4,10 @@
 //   ...
 //   ```                 a block: the fences stand on lines of their own
 //   `x++`  ``a`b``      inline code, within one line
+//   ![alt](media:3f9a1c0b7d2e44)   a file: audio for now (docs/MEDIA.md)
+//   \![                             a literal "![", not a file
 // The text between goes through splitMath. A line break right before or after
-// a block is dropped, as for display maths: the block is a line of its own.
+// a block or a file is dropped, as for display maths: it is a line of its own.
 
 import { looseMath, splitMath } from "./mathSplit.ts";
 
@@ -25,12 +27,15 @@ export type RichSegment =
   | { kind: "text"; text: string }
   | { kind: "math"; tex: string; display: boolean }
   | { kind: "code"; code: string; block: null }
-  | { kind: "code"; code: string; block: CodeBlock };
+  | { kind: "code"; code: string; block: CodeBlock }
+  | { kind: "media"; id: string; alt: string };
 
 // A fence: opening line (up to 3 spaces, ```, the settings), the code, and a
 // closing line of only ```. The line break before it is part of the match.
 const FENCE = /(^|\n)[ \t]{0,3}```([^`\n]*)\n(?:([\s\S]*?)\n)?[ \t]{0,3}```[ \t]*(?=\n|$)/g;
 const INLINE = /``([^\n]+?)``|`([^`\n]+)`/g;
+// A file token, or its escape.
+const MEDIA = /\\!\[|!\[([^\]\n]*)\]\(media:([A-Za-z0-9]{6,40})\)/g;
 
 /** The settings after the opening ```. Unknown words are ignored. */
 export function parseInfo(info: string): CodeBlock {
@@ -75,16 +80,44 @@ function fromMath(text: string): RichSegment[] {
   );
 }
 
-/** Text without blocks: inline code, the rest maths. */
+/** Text without code: files, the rest maths. */
+function fromMedia(text: string): RichSegment[] {
+  const out: RichSegment[] = [];
+  let pending = "";
+  let last = 0;
+  for (const m of text.matchAll(MEDIA)) {
+    pending += text.slice(last, m.index);
+    last = m.index + m[0].length;
+    if (m[0] === "\\![") {
+      pending += "![";
+      continue;
+    }
+    out.push(...fromMath(pending.replace(/\n[ \t]*$/, "")));
+    pending = "";
+    out.push({ kind: "media", alt: m[1].trim(), id: m[2] });
+    if (text[last] === "\n") last++;
+  }
+  out.push(...fromMath(pending + text.slice(last)));
+  return out;
+}
+
+/** Text without blocks: inline code, then files, the rest maths. */
 function splitInline(text: string, out: RichSegment[]) {
   let last = 0;
   for (const m of text.matchAll(INLINE)) {
     const code = m[1] !== undefined ? m[1].replace(/^ (.*) $/, "$1") : m[2];
-    out.push(...fromMath(text.slice(last, m.index)));
+    out.push(...fromMedia(text.slice(last, m.index)));
     out.push({ kind: "code", code, block: null });
     last = m.index + m[0].length;
   }
-  out.push(...fromMath(text.slice(last)));
+  out.push(...fromMedia(text.slice(last)));
+}
+
+/** The ids of the files a text shows, once each, in order. */
+export function mediaIds(raw: string): string[] {
+  const ids: string[] = [];
+  for (const s of splitRich(raw)) if (s.kind === "media" && !ids.includes(s.id)) ids.push(s.id);
+  return ids;
 }
 
 export function splitRich(raw: string): RichSegment[] {

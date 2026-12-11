@@ -144,6 +144,11 @@ export default function EditTips() {
               read as maths. Tab inside a block indents.
             </li>
             <li>
+              <em>Add audio</em> under a question's text uploads an .mp3 or .m4a (up to 10 MB and 10 minutes). It appears
+              in the text as <code>![name](media:…)</code>; the name is what students see on the player. Put the
+              transcript into a worked solution: students see it only after answering.
+            </li>
+            <li>
               Select some text and press <kbd>Ctrl</kbd>+<kbd>M</kbd> to put it between dollar signs.
             </li>
             <li>The preview on the right shows the question as students see it.</li>

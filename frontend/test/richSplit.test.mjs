@@ -80,3 +80,28 @@ test("caret inside a block", () => {
   assert.equal(inCodeBlock(s, s.indexOf("after")), false);
   assert.equal(inCodeBlock(s, 1), false);
 });
+
+const md = (id, alt = "") => ({ kind: "media", id, alt });
+
+test("media tokens, with the line breaks around them", () => {
+  assert.deepEqual(splitRich("Listen.\n![Two friends](media:3f9a1c0b7d2e44)\nWhere are they?"), [
+    t("Listen."),
+    md("3f9a1c0b7d2e44", "Two friends"),
+    t("Where are they?"),
+  ]);
+  assert.deepEqual(splitRich("![](media:abc123)"), [md("abc123")]);
+  assert.deepEqual(splitRich("A ![ x ](media:abc123) and $x$"), [t("A "), md("abc123", "x"), t(" and "), m("x")]);
+});
+
+test("not media: escaped, inside code, wrong scheme or id", () => {
+  assert.deepEqual(splitRich("\\![x](media:abc123)"), [t("![x](media:abc123)")]);
+  assert.deepEqual(splitRich("`![x](media:abc123)`"), [ic("![x](media:abc123)")]);
+  assert.deepEqual(splitRich("![x](http://a.b/c.mp3)"), [t("![x](http://a.b/c.mp3)")]);
+  assert.deepEqual(splitRich("![x](media:ab)"), [t("![x](media:ab)")]);
+  assert.deepEqual(splitRich("```\n![x](media:abc123)\n```"), [cb("![x](media:abc123)")]);
+});
+
+test("the ids a text shows", async () => {
+  const { mediaIds } = await import("../src/richSplit.ts");
+  assert.deepEqual(mediaIds("![a](media:aaa111) ![b](media:bbb222) ![a again](media:aaa111) `![c](media:ccc333)`"), ["aaa111", "bbb222"]);
+});

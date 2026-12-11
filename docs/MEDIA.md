@@ -24,6 +24,28 @@ Discussion paper, 2026-12-04, branch `rework-public`. Nothing is built yet.
 6. **First step: about 2–3 days.** Tokens in `MathText`, upload in the set
    editor, a player that pauses on swipe, transcript after answering.
 
+## Built (step 1, 2026-12-11, branch `rich-format-card`)
+
+- Migration `0034_media.sql`: tables `media` and `question_media`, private
+  bucket `media` (audio only, 10 MB), storage policies, `add_media()`,
+  `media_info()`, `can_read_media()`. Run it as `supabase_admin` (storage
+  policies need a superuser); it creates the app's objects as `postgres`.
+- Who may load: the owner; anyone who can see a question using it; anyone,
+  for a public or unlisted set (Explore); the teachers and students of a group
+  with a task whose copied text shows the token.
+- Set editor: *Add audio* under each question's text. Player: tap to play,
+  one sound at a time, pauses when less than half of it is on screen, 1× or
+  0.75×, nothing downloaded before play. In a choice only the name shows.
+- Test: `supabase/tests/media_test.sql` (in `npm run test:db`).
+
+Not as planned above, for now:
+
+- **Transcript:** no column; the author writes it into a worked solution,
+  which students see only after answering.
+- **Not yet:** the player sticking to the top while parts scroll, play
+  limits and exam rules per task, the play log, timestamps in solutions,
+  service-worker caching, cleanup of unused files, server-side conversion.
+
 ---
 
 ## 1. Why, and for whom

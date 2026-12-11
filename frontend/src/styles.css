@@ -2742,3 +2742,79 @@ code.ic {
   opacity: 0.4;
   cursor: default;
 }
+
+/* --- audio in question text (components/AudioPlayer.tsx) ------------------ */
+.ap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  white-space: normal;
+  font-size: 13px;
+}
+.ap-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+.ap-play:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ap-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+.ap-label {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.ap-seek {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.ap-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ap-speed {
+  flex: none;
+  min-width: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.ap-speed[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ap-missing {
+  color: var(--muted);
+}
+.ap-name {
+  white-space: nowrap;
+}

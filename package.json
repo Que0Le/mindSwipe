@@ -11,7 +11,7 @@
     "build": "npm -w frontend run build",
     "preview": "npm -w frontend run preview",
     "test": "node --test \"frontend/test/*.test.mjs\" && python deploy/watch/test_watch.py",
-    "test:db": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/review_test.sql && ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/classroom_test.sql && ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/explore_test.sql && ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/reveal_test.sql",
+    "test:db": "ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/review_test.sql && ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/classroom_test.sql && ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/explore_test.sql && ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/reveal_test.sql && ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres\" < supabase/tests/media_test.sql",
     "demo:school1": "node supabase/seed/school1.mjs | ssh dev1-u26 \"docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U supabase_admin -d postgres\""
   }
 }
