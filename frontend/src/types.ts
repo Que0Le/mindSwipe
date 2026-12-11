@@ -197,6 +197,8 @@ export interface PartFeedback {
   trap?: string | null;
   /** Practice, reveal parts: how everyone reacted, and one's own reaction. */
   reactions?: Reactions;
+  /** Teacher's view of the key only: a number's tolerance. */
+  tolerance?: string;
 }
 
 export type ReactionKind = "groan" | "lol" | "heard";

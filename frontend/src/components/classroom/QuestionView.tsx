@@ -8,6 +8,9 @@ interface Props {
   onChange?: (partId: number, r: PartResponse) => void;
   /** Teacher preview: show the key under each part. */
   keys?: Record<number, string>;
+  /** Teacher view of the key: `feedback` holds the right answers; no verdict,
+   *  plain points, the right fields green, other accepted answers named. */
+  teacher?: boolean;
   /** Reveal parts: the learner reacts to what was revealed (null: take it back). */
   onReact?: (partId: number, kind: ReactionKind | null) => void;
 }
@@ -57,6 +60,27 @@ function keyText(p: PlayerPart, key: string | string[] | null): string {
   return ids.map((id) => p.choices.find((c) => c.id === id)?.text ?? id).join(", ");
 }
 
+/** Under a part in the teacher's view: other accepted answers, the
+ *  tolerance, a missing key, and the worked solution. */
+function TeacherNote({ p, fb }: { p: PlayerPart; fb: PartFeedback }) {
+  const key = fb.key;
+  const missing = key == null || (Array.isArray(key) ? key.length === 0 : String(key).trim() === "");
+  const others = p.type === "text" && Array.isArray(key) ? key.slice(1) : [];
+  if (!missing && others.length === 0 && !fb.tolerance && !fb.solution) return null;
+  return (
+    <div className="qv-tnote">
+      {missing && <span className="cls-warn">No answer set yet</span>}
+      {others.length > 0 && <span className="qv-also">Also accepted: {others.join(" · ")}</span>}
+      {fb.tolerance && <span className="qv-also">Tolerance ± {fb.tolerance}</span>}
+      {fb.solution && (
+        <p className="qv-solution">
+          <RichText text={fb.solution} />
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** A wrong choice answer that still picked at least one right choice. */
 function partlyRight(p: PlayerPart, fb: PartFeedback): boolean {
   if (p.type !== "choice" || fb.correct || !Array.isArray(fb.key)) return false;
@@ -67,9 +91,9 @@ function partlyRight(p: PlayerPart, fb: PartFeedback): boolean {
 /** One question as a student sees it: the shared text, then parts a, b, c,
  *  each with its own answer field. Answered parts are locked and show the
  *  verdict, the right answer and the worked solution. */
-export default function QuestionView({ question, responses, feedback, onChange, keys, onReact }: Props) {
+export default function QuestionView({ question, responses, feedback, onChange, keys, onReact, teacher = false }: Props) {
   return (
-    <div className="qv">
+    <div className={`qv ${teacher ? "qv-teacher" : ""}`}>
       <div className="qv-text">
         <span className="qv-no">{question.no}.</span> <RichText text={question.text} />
       </div>
@@ -103,7 +127,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                 <RichText text={p.prompt} />
               </span>
               <span className="qv-points">
-                {fb ? `${fb.earned}/${fb.points}` : p.points} {p.points === 1 && !fb ? "pt" : "pts"}
+                {fb && !teacher ? `${fb.earned}/${fb.points}` : p.points} {p.points === 1 && (!fb || teacher) ? "pt" : "pts"}
               </span>
             </div>
 
@@ -158,7 +182,8 @@ export default function QuestionView({ question, responses, feedback, onChange, 
               </div>
             )}
 
-            {fb && (
+            {fb && teacher && <TeacherNote p={p} fb={fb} />}
+            {fb && !teacher && (
               <div className="qv-feedback">
                 <strong>{fb.correct ? "Right ✓" : partlyRight(p, fb) ? "Partly right ✗ (no points)" : "Not right ✗"}</strong>
                 {!fb.correct && fb.key != null && (

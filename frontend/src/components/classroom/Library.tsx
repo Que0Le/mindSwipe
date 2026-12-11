@@ -1,26 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { QSet, Question } from "../../types";
-import {
-  addToSet,
-  cloneSet,
-  deleteSet,
-  getGroupTasks,
-  getLibrary,
-  getSetQuestions,
-  groupLabel,
-  refreshClone,
-  setFromQuestions,
-} from "../../api";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { PartFeedback, QSet, Question, Task, TaskQuestion } from "../../types";
+import { addToSet, cloneSet, deleteSet, getGroupTasks, getLibrary, getSetQuestions, getTaskAnswers, refreshClone, setFromQuestions } from "../../api";
+import { readJson, readText, writeJson, writeText } from "../../storage";
 import type { ClassCtx } from "./Classroom";
 import QuestionView from "./QuestionView";
 import AssignDialog from "./AssignDialog";
-import { asTaskQuestion, keyLabel, relDay, toggled } from "./format";
+import Kebab, { type KebabItem } from "./Kebab";
+import { asTaskQuestion, relDay, toggled } from "./format";
 import Dialog from "./Dialog";
-import SubjectSwitch, { useSubject } from "./SubjectSwitch";
 import SortSelect from "./SortSelect";
 import { useStoredChoice } from "./useStored";
-
-type Shelf = "all" | "templates" | "mine";
 
 interface Props {
   ctx: ClassCtx;
@@ -33,10 +22,19 @@ interface Use {
   startsAt: string | null;
 }
 
-/** Exercise lists: our templates and my lists, for all my classes at once.
- *  Each list shows which classes have it; preview exactly what students see,
- *  pick questions into a new list, copy, edit, hand out to several classes. */
-// How the lists are ordered inside each section; kept on the device.
+/** How one class did on one question of the open list. */
+interface ClassResult {
+  groupId: number;
+  name: string;
+  /** Edited for this class after handing out: parts may not line up. */
+  modified: boolean;
+  earned: number;
+  possible: number;
+  /** Per part: right answers of all answers. */
+  parts: { right: number; n: number }[];
+}
+
+// How the lists are ordered inside each folder; kept on the device.
 type LibSort = "title" | "changed" | "used" | "size";
 const SORTS: readonly LibSort[] = ["title", "changed", "used", "size"];
 const SORT_LABEL: Record<LibSort, string> = {
@@ -46,20 +44,44 @@ const SORT_LABEL: Record<LibSort, string> = {
   size: "most questions",
 };
 
+const TREE_W_KEY = "ms_lists_tree_w";
+const CLOSED_KEY = "ms_lists_closed";
+const TREE_MIN = 200;
+const TEMPLATES = "Templates";
+
+/** A branch of the tree: a subject (or the templates), its folders, their lists. */
+interface Branch {
+  key: string;
+  label: string;
+  folders: { key: string; label: string; sets: QSet[] }[];
+}
+
+/** Exercise lists: a folder tree of my lists and our templates on the left
+ *  (subject › folder › list), the open list on the right as students get it,
+ *  one card at a time or all in a row, with the answers and how my classes
+ *  did on each question. Pick questions into a new list, copy, edit, hand out. */
 export default function Library({ ctx, groupId }: Props) {
   const { groups, go, tenantId } = ctx;
   const [sets, setSets] = useState<QSet[] | null>(null);
-  const [shelf, setShelf] = useState<Shelf>("all");
+  const [query, setQuery] = useState("");
   const [tagFilter, setTagFilter] = useState<Set<string>>(new Set()); // lower case
+  const [showTags, setShowTags] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [showKeys, setShowKeys] = useState(false);
+  // Class results are only fetched while this is on.
+  const [showStats, setShowStats] = useState(false);
+  const [selecting, setSelecting] = useState(false);
   const [basket, setBasket] = useState<{ id: number; label: string }[]>([]);
-  const [used, setUsed] = useState<Map<number, Use[]>>(new Map());
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [results, setResults] = useState<ClassResult[][]>([]);
+  const [statsLoading, setStatsLoading] = useState(false);
   const [assign, setAssign] = useState<number | null>(null);
   const [addingTo, setAddingTo] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [closed, setClosed] = useState<Set<string>>(() => new Set(readJson<string[]>(CLOSED_KEY, [TEMPLATES])));
+  const [treeW, setTreeW] = useState(() => Number(readText(TREE_W_KEY)) || 300);
 
   const flash = (t: string) => {
     setToast(t);
@@ -78,83 +100,64 @@ export default function Library({ ctx, groupId }: Props) {
     void reload();
   }, [reload]);
 
-  // Which of my (active) classes have each list.
+  // The tasks of my (active) classes: which classes have each list, and their results.
   const groupIds = groups.map((g) => g.id).join(",");
-  const loadUse = useCallback(async () => {
+  const loadTasks = useCallback(async () => {
     const ids = groupIds ? groupIds.split(",").map(Number) : [];
+    setTasks(ids.length ? await getGroupTasks(ids) : []);
+  }, [groupIds]);
+  useEffect(() => {
+    loadTasks().catch(() => setTasks([]));
+  }, [loadTasks]);
+
+  const used = useMemo(() => {
     const m = new Map<number, Use[]>();
-    for (const t of ids.length ? await getGroupTasks(ids) : []) {
+    for (const t of tasks) {
       if (!t.setId || t.archivedAt) continue;
       const list = m.get(t.setId) ?? [];
       if (!list.some((u) => u.groupId === t.groupId)) list.push({ groupId: t.groupId, startsAt: t.startsAt });
       m.set(t.setId, list);
     }
-    setUsed(m);
-  }, [groupIds]);
-  useEffect(() => {
-    loadUse().catch(() => setUsed(new Map()));
-  }, [loadUse]);
+    return m;
+  }, [tasks]);
 
-  // A template counts as used through my copies of it.
-  const usesOf = useCallback(
-    (s: QSet): Use[] => {
-      const out = [...(used.get(s.id) ?? [])];
-      if (s.packId && sets) for (const c of sets) if (c.clonedFrom === s.id) out.push(...(used.get(c.id) ?? []));
-      return out;
-    },
-    [used, sets]
+  /** The list and, for a template, my copies of it: a template counts as used through them. */
+  const familyOf = useCallback(
+    (s: QSet): number[] => [s.id, ...(s.packId && sets ? sets.filter((c) => c.clonedFrom === s.id).map((c) => c.id) : [])],
+    [sets]
   );
+  const usesOf = useCallback((s: QSet): Use[] => familyOf(s).flatMap((id) => used.get(id) ?? []), [familyOf, used]);
   const nameOf = (gid: number) => groups.find((g) => g.id === gid)?.name ?? "";
 
-  const shelfSets = useMemo(
-    () =>
-      (sets ?? []).filter((s) => shelf === "all" || (shelf === "templates" ? s.packId != null : s.mine)),
-    [sets, shelf]
-  );
-  // Subjects: mine in my classes (in my order), then any other a list on this
-  // shelf has. Several: a switch.
-  const subjects = useMemo(
-    () => [...new Set([...groups.flatMap((g) => g.subjects), ...shelfSets.flatMap((s) => (s.subject ? [s.subject] : []))])],
-    [groups, shelfSets]
-  );
-  const [subject, setSubject] = useSubject("lists", subjects);
-  const onShelf = useMemo(() => (subject ? shelfSets.filter((s) => s.subject === subject) : shelfSets), [shelfSets, subject]);
-  // The tags on this shelf, A to Z, each once whatever its case, with how many lists have it.
+  // Filter: every word of the search somewhere in title, folder, subject or
+  // tags, and every picked tag.
+  const shown = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return (sets ?? []).filter((s) => {
+      const tags = s.tags.map((t) => t.toLowerCase());
+      if (![...tagFilter].every((k) => tags.includes(k))) return false;
+      const hay = [s.title, s.folder ?? "", s.subject ?? "", s.packTitle ?? "", ...s.tags].join(" ").toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+  }, [sets, query, tagFilter]);
+  const filtering = query.trim() !== "" || tagFilter.size > 0;
+
+  // Every tag, A to Z, each once whatever its case, with how many lists have it.
   const allTags = useMemo(() => {
     const m = new Map<string, { tag: string; n: number }>();
-    for (const s of onShelf)
+    for (const s of sets ?? [])
       for (const t of s.tags) {
         const k = t.toLowerCase();
         m.set(k, { tag: m.get(k)?.tag ?? t, n: (m.get(k)?.n ?? 0) + 1 });
       }
     return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [onShelf]);
-  // Picked tags narrow the lists: a list must have every one of them.
-  const shown = useMemo(
-    () =>
-      tagFilter.size === 0
-        ? onShelf
-        : onShelf.filter((s) => {
-            const has = new Set(s.tags.map((t) => t.toLowerCase()));
-            return [...tagFilter].every((k) => has.has(k));
-          }),
-    [onShelf, tagFilter]
-  );
+  }, [sets]);
   const toggleTag = (t: string) => setTagFilter((f) => toggled(f, t.toLowerCase()));
 
-  // Group the list: templates by pack and folder, mine by subject (if I have
-  // several) and folder.
-  const bySubject = subjects.length > 1;
-  /** Where a list belongs: its template pack, or my subject (if I have several) and topic. */
-  const placeOf = useCallback(
-    (s: QSet) =>
-      s.packId
-        ? `${s.packTitle ?? "Template"}${s.folder ? ` · ${s.folder}` : ""}`
-        : [bySubject ? (s.subject ?? "No subject") : null, s.folder].filter(Boolean).join(" · ") || "No topic",
-    [bySubject]
-  );
   const [sort, setSort] = useStoredChoice<LibSort>("ms_lists_sort", SORTS, "title");
-  const sections = useMemo(() => {
+  // The tree: my subjects (in my classes' order, then A to Z, "No subject"
+  // last), then the templates by pack; inside, folders A to Z.
+  const tree = useMemo((): Branch[] => {
     const byTitle = (a: QSet, b: QSet) => a.title.localeCompare(b.title);
     const cmp = {
       title: byTitle,
@@ -162,27 +165,43 @@ export default function Library({ ctx, groupId }: Props) {
       used: (a: QSet, b: QSet) => usesOf(b).length - usesOf(a).length || byTitle(a, b),
       size: (a: QSet, b: QSet) => b.questionCount - a.questionCount || byTitle(a, b),
     }[sort];
-    // By title: in sections. Any other order only means something across all
-    // lists, so then one list, each saying where it belongs.
-    if (sort !== "title") return [[`${SORT_LABEL[sort]} first`, [...shown].sort(cmp)]] as [string, QSet[]][];
-    const m = new Map<string, QSet[]>();
+    const branches = new Map<string, Map<string, QSet[]>>();
     for (const s of shown) {
-      const head = s.packId ? `${s.packTitle ?? "Template"} · ${s.folder ?? "Other"}` : `My library · ${placeOf(s)}`;
-      m.set(head, [...(m.get(head) ?? []), s]);
+      const b = s.packId ? TEMPLATES : (s.subject ?? "No subject");
+      const f = s.packId ? [s.packTitle ?? "Template", s.folder].filter(Boolean).join(" · ") : (s.folder ?? "No folder");
+      const folders = branches.get(b) ?? new Map<string, QSet[]>();
+      folders.set(f, [...(folders.get(f) ?? []), s]);
+      branches.set(b, folders);
     }
-    for (const list of m.values()) list.sort(cmp);
-    return [...m.entries()].sort(([a], [b]) => {
-      const am = a.startsWith("My library") ? 0 : 1;
-      const bm = b.startsWith("My library") ? 0 : 1;
-      return am - bm || a.localeCompare(b);
+    const order = [...new Set(groups.flatMap((g) => g.subjects))];
+    const rank = (b: string) => (b === TEMPLATES ? 3 : b === "No subject" ? 2 : order.includes(b) ? 0 : 1);
+    const pos = (b: string) => (order.includes(b) ? order.indexOf(b) : 0);
+    return [...branches.entries()]
+      .sort(([a], [b]) => rank(a) - rank(b) || pos(a) - pos(b) || a.localeCompare(b))
+      .map(([b, folders]) => ({
+        key: b,
+        label: b,
+        folders: [...folders.entries()]
+          .sort(([x], [y]) => (x === "No folder" ? 1 : y === "No folder" ? -1 : x.localeCompare(y)))
+          .map(([f, list]) => ({ key: `${b}/${f}`, label: f, sets: [...list].sort(cmp) })),
+      }));
+  }, [shown, sort, usesOf, groups]);
+  const visible = useMemo(() => tree.flatMap((b) => b.folders.flatMap((f) => f.sets)), [tree]);
+
+  const toggleOpen = (key: string) =>
+    setClosed((c) => {
+      const next = toggled(c, key);
+      writeJson(CLOSED_KEY, [...next]);
+      return next;
     });
-  }, [shown, sort, usesOf, placeOf]);
+  // While filtering every branch is open: the matches must show.
+  const isOpen = (key: string) => filtering || !closed.has(key);
 
   const cur = sets?.find((s) => s.id === selected) ?? null;
   useEffect(() => {
     // the first list, also when a filter hides the one that was open
-    if (shown.length && !shown.some((s) => s.id === selected)) setSelected(shown[0].id);
-  }, [selected, shown]);
+    if (visible.length && !visible.some((s) => s.id === selected)) setSelected(visible[0].id);
+  }, [selected, visible]);
   useEffect(() => {
     if (!selected) return;
     let alive = true;
@@ -194,6 +213,69 @@ export default function Library({ ctx, groupId }: Props) {
       alive = false;
     };
   }, [selected]);
+
+  // How each class did, per question of the open list (by position: a
+  // class's copy has its own question ids).
+  useEffect(() => {
+    setResults([]);
+    setStatsLoading(false);
+    if (!cur || !showStats) return;
+    const family = new Set(familyOf(cur));
+    const handed = tasks.filter((t) => t.setId != null && family.has(t.setId) && t.startsAt && !t.archivedAt);
+    if (handed.length === 0) return;
+    let alive = true;
+    setStatsLoading(true);
+    Promise.all(handed.map((t) => getTaskAnswers(t.id).then((a) => [t, a] as const)))
+      .then((all) => {
+        if (!alive) return;
+        const perQ: ClassResult[][] = [];
+        for (const [t, answers] of all) {
+          const at = new Map<number, [number, number]>();
+          t.questions.forEach((q, qi) => q.parts.forEach((p, pi) => at.set(p.id, [qi, pi])));
+          for (const a of answers) {
+            const pos = at.get(a.partId);
+            if (!pos) continue;
+            const [qi, pi] = pos;
+            const row = (perQ[qi] ??= []);
+            let r = row.find((x) => x.groupId === t.groupId);
+            if (!r) {
+              r = { groupId: t.groupId, name: t.groupName ?? nameOf(t.groupId), modified: t.modified, earned: 0, possible: 0, parts: [] };
+              row.push(r);
+            }
+            r.modified ||= t.modified;
+            r.earned += a.earned;
+            r.possible += a.points;
+            const part = (r.parts[pi] ??= { right: 0, n: 0 });
+            part.n += 1;
+            if (a.correct) part.right += 1;
+          }
+        }
+        // every class the list went to, also those with no answers yet
+        const classes = [...new Map(handed.map((t) => [t.groupId, t])).values()];
+        const filled = Array.from({ length: Math.max(cur.questionCount, perQ.length) }, (_, qi) => {
+          const row = perQ[qi] ?? [];
+          return classes.map(
+            (t) =>
+              row.find((r) => r.groupId === t.groupId) ?? {
+                groupId: t.groupId,
+                name: t.groupName ?? nameOf(t.groupId),
+                modified: t.modified,
+                earned: 0,
+                possible: 0,
+                parts: [],
+              }
+          );
+        });
+        setResults(filled);
+      })
+      .catch(() => alive && setResults([]))
+      .finally(() => alive && setStatsLoading(false));
+    return () => {
+      alive = false;
+    };
+    // nameOf only reads groups, which loadTasks already follows
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cur?.id, tasks, familyOf, showStats]);
 
   const source = cur?.clonedFrom ? sets?.find((s) => s.id === cur.clonedFrom) : null;
   const updateAvailable = Boolean(cur && source && cur.clonedVersion != null && source.version > cur.clonedVersion);
@@ -212,7 +294,6 @@ export default function Library({ ctx, groupId }: Props) {
       const id = await cloneSet(s.id, tenantId);
       await reload();
       setSelected(id);
-      setShelf((sh) => (sh === "templates" ? "all" : sh));
       flash("Copied to your library. Your changes stay yours.");
     });
 
@@ -240,8 +321,8 @@ export default function Library({ ctx, groupId }: Props) {
       if (!title?.trim()) return;
       const id = await setFromQuestions(tenantId, title.trim(), basket.map((b) => b.id));
       setBasket([]);
+      setSelecting(false);
       await reload();
-      setShelf("all");
       setSelected(id);
       flash("List saved in your library.");
     });
@@ -252,6 +333,7 @@ export default function Library({ ctx, groupId }: Props) {
       const n = await addToSet(setId, basket.map((b) => b.id));
       setBasket([]);
       setAddingTo(false);
+      setSelecting(false);
       await reload();
       setSelected(setId);
       setQuestions(await getSetQuestions(setId));
@@ -265,178 +347,186 @@ export default function Library({ ctx, groupId }: Props) {
     );
   };
 
+  const n = questions.length;
+
   if (sets === null) return <p className="sec-empty">Loading…</p>;
 
+  const points = questions.reduce((s, q) => s + q.parts.reduce((t, p) => t + p.points, 0), 0);
+  const menu: KebabItem[] = cur?.mine ? [{ label: "Delete list", danger: true, onClick: () => remove(cur) }] : [];
+
+  const card = (q: Question, i: number) => {
+    const tq = asTaskQuestion(q, i + 1);
+    const picked = basket.some((b) => b.id === q.id);
+    return (
+      <article className={`lib-card ${picked ? "picked" : ""}`} key={q.id ?? i}>
+        {selecting && (
+          <label className="lib-pick">
+            <input type="checkbox" checked={picked} onChange={() => togglePick(q, i + 1)} /> Pick
+          </label>
+        )}
+        <QuestionView question={tq} responses={{}} feedback={showKeys ? keyFeedback(q, tq) : {}} teacher={showKeys} />
+        {showStats && <ClassStats rows={results[i] ?? []} loading={statsLoading} labels={tq.parts.map((p) => p.label)} />}
+      </article>
+    );
+  };
+
   return (
-    <div className="cls-page cls-wide">
+    <div className="cls-page lib-page">
       <div className="cls-row">
-        <div>
-          <h1 className="cls-h1">Exercise lists</h1>
-          <p className="cls-muted">Your lists and our templates, for all your classes.</p>
-        </div>
+        <h1 className="cls-h1">Exercise lists</h1>
         <button className="btn-primary btn-sm" onClick={() => go({ page: "set", setId: null, groupId })}>
           + New list
         </button>
       </div>
-
-      <div className="cls-chips">
-        {(
-          [
-            ["all", "All"],
-            ["templates", "Templates"],
-            ["mine", "My library"],
-          ] as [Shelf, string][]
-        ).map(([k, l]) => (
-          <button key={k} className={`seg-chip ${shelf === k ? "on" : ""}`} onClick={() => setShelf(k)}>
-            {l}
-          </button>
-        ))}
-        <span className="cls-grow" />
-        <SortSelect value={sort} options={SORTS} labels={SORT_LABEL} onChange={setSort} />
-      </div>
-      <SubjectSwitch subjects={subjects} value={subject} onChange={setSubject} />
-      {allTags.length > 0 && (
-        <div className="cls-tag-filter" role="group" aria-label="Filter by tag">
-          <span className="cls-muted">Tags</span>
-          {allTags.map(([k, { tag, n }]) => (
-            <button
-              key={k}
-              className={`cls-tag-chip cls-tag-btn ${tagFilter.has(k) ? "on" : ""}`}
-              aria-pressed={tagFilter.has(k)}
-              onClick={() => toggleTag(tag)}
-            >
-              {tag} <small>{n}</small>
-            </button>
-          ))}
-          {tagFilter.size > 0 && (
-            <button className="link" onClick={() => setTagFilter(new Set())}>
-              clear
-            </button>
-          )}
-        </div>
-      )}
       {error && <p className="form-error">{error}</p>}
 
-      <div className="cls-split">
-        <div className="cls-list">
-          {sections.length === 0 && (
-            <p className="sec-empty">{tagFilter.size ? "No list has all the picked tags." : "Nothing here yet."}</p>
-          )}
-          {sections.map(([head, list]) => (
-            <div key={head}>
-              <div className="cls-list-head">{head}</div>
-              {list.map((s) => {
-                const u = usesOf(s);
-                return (
-                  <button
-                    key={s.id}
-                    className={`cls-list-item ${s.id === selected ? "on" : ""}`}
-                    onClick={() => setSelected(s.id)}
-                  >
-                    <span>
-                      {s.title}
-                      <small>
-                        {s.questionCount} question{s.questionCount === 1 ? "" : "s"}
-                        {sort !== "title" && ` · ${placeOf(s)}`}
-                        {s.tags.length > 0 && ` · ${s.tags.join(", ")}`}
-                      </small>
-                    </span>
-                    {u.length > 0 && (
-                      <span className="cls-used" title={`Handed out to ${u.map((x) => nameOf(x.groupId)).join(", ")}`}>
-                        {u.map((x) => nameOf(x.groupId)).join(" · ")}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+      <div className="lib-split" style={{ ["--lib-tree-w" as string]: `${treeW}px` }}>
+        {/* the folder tree */}
+        <nav className="lib-tree" aria-label="Exercise lists">
+          <div className="lib-tools">
+            <input
+              className="lib-search"
+              type="search"
+              value={query}
+              placeholder="Search lists, tags …"
+              aria-label="Search lists"
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {allTags.length > 0 && (
+              <button
+                className={`btn-ghost btn-sm ${showTags || tagFilter.size ? "on" : ""}`}
+                aria-pressed={showTags}
+                onClick={() => setShowTags((v) => !v)}
+                title="Filter by tag"
+              >
+                Tags{tagFilter.size ? ` (${tagFilter.size})` : ""}
+              </button>
+            )}
+          </div>
+          {(showTags || tagFilter.size > 0) && (
+            <div className="lib-tags" role="group" aria-label="Filter by tag">
+              {allTags.map(([k, { tag, n: c }]) => (
+                <button key={k} className={`cls-tag-chip cls-tag-btn ${tagFilter.has(k) ? "on" : ""}`} aria-pressed={tagFilter.has(k)} onClick={() => toggleTag(tag)}>
+                  {tag} <small>{c}</small>
+                </button>
+              ))}
+              {tagFilter.size > 0 && (
+                <button className="link" onClick={() => setTagFilter(new Set())}>
+                  clear
+                </button>
+              )}
             </div>
-          ))}
-        </div>
+          )}
+          <SortSelect value={sort} options={SORTS} labels={SORT_LABEL} onChange={setSort} />
 
-        {cur && (
-          <div className="cls-preview">
-            <div className="cls-box">
-              <div className="cls-row">
-                <div>
-                  <strong className="cls-set-title">{cur.title}</strong>
-                  {cur.tags.length > 0 && (
-                    <span className="cls-set-tags">
-                      {cur.tags.map((t) => (
-                        <button
-                          className={`cls-tag-chip cls-tag-btn ${tagFilter.has(t.toLowerCase()) ? "on" : ""}`}
-                          key={t}
-                          title={tagFilter.has(t.toLowerCase()) ? "Stop filtering by this tag" : "Show only lists with this tag"}
-                          onClick={() => toggleTag(t)}
-                        >
-                          {t}
-                        </button>
-                      ))}
-                    </span>
-                  )}
-                  <div className="cls-muted">
-                    {cur.packId ? `Template · ${cur.packTitle}` : source ? `Copy of a template` : "My library"}
-                    {cur.folder ? ` · ${cur.folder}` : ""} · {questions.length} questions
-                  </div>
-                  <UsedIn uses={usesOf(cur)} ctx={ctx} />
-                </div>
-                <div className="cls-actions">
-                  {cur.packId ? (
-                    <button className="btn-ghost btn-sm" onClick={() => clone(cur)}>
-                      Copy to my library
-                    </button>
-                  ) : (
-                    <>
-                      <button className="btn-ghost btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId })}>
-                        Edit
-                      </button>
-                      <button className="btn-ghost btn-sm" onClick={() => remove(cur)}>
-                        Delete
-                      </button>
-                    </>
-                  )}
-                  {groups.length > 0 && (
-                    <button className="btn-primary btn-sm" onClick={() => setAssign(cur.id)}>
-                      Hand out
-                    </button>
-                  )}
-                </div>
+          <div className="lib-branches">
+            {tree.length === 0 && <p className="sec-empty">{filtering ? "No list matches." : "No lists yet."}</p>}
+            {tree.map((b) => (
+              <div key={b.key} className="lib-branch">
+                <Fold open={isOpen(b.key)} onToggle={() => toggleOpen(b.key)} label={b.label} count={b.folders.reduce((c, f) => c + f.sets.length, 0)} top />
+                {isOpen(b.key) &&
+                  b.folders.map((f) => (
+                    <div key={f.key} className="lib-folder">
+                      <Fold open={isOpen(f.key)} onToggle={() => toggleOpen(f.key)} label={f.label} count={f.sets.length} />
+                      {isOpen(f.key) && (
+                        <div className="lib-items">
+                          {f.sets.map((s) => {
+                            const u = usesOf(s);
+                            return (
+                              <button key={s.id} className={`lib-item ${s.id === selected ? "on" : ""}`} aria-current={s.id === selected} onClick={() => setSelected(s.id)}>
+                                <span className="lib-item-title">{s.title}</span>
+                                <span className="lib-item-meta">
+                                  {s.questionCount} question{s.questionCount === 1 ? "" : "s"}
+                                  {s.tags.length > 0 && ` · ${s.tags.join(", ")}`}
+                                  {u.length > 0 && ` · ${[...new Set(u.map((x) => nameOf(x.groupId)))].join(", ")}`}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  ))}
               </div>
+            ))}
+          </div>
+        </nav>
+
+        <Gutter width={treeW} onWidth={setTreeW} />
+
+        {/* the open list */}
+        {cur ? (
+          <section className="lib-viewer" aria-label={cur.title}>
+            <div className="lib-head">
+              <p>
+                <b>{cur.title}</b>
+                {" · "}
+                {cur.packId
+                  ? `Template · ${[cur.packTitle, cur.folder].filter(Boolean).join(" › ")}`
+                  : [cur.subject ?? "No subject", cur.folder].filter(Boolean).join(" › ")}
+                {source && " · copy of a template"}
+                {" · "}
+                {questions.length} question{questions.length === 1 ? "" : "s"}, {points} point{points === 1 ? "" : "s"}
+                {cur.tags.length > 0 && ` · tags ${cur.tags.join(", ")}`}
+                {" · "}
+                <HandedOut uses={usesOf(cur)} ctx={ctx} />
+                {cur.description && ` · your note: ${cur.description}`}
+              </p>
               {updateAvailable && cur.mine && (
-                <div className="cls-notice">
+                <p className="cls-notice">
                   The template has changed since you copied it.{" "}
                   <button className="link" onClick={() => takeUpdate(cur)}>
                     Take the new version
                   </button>{" "}
                   or keep yours.
-                </div>
+                </p>
               )}
-              {cur.description && <p className="cls-muted">{cur.description}</p>}
-              <label className="cls-inline cls-muted">
-                <input type="checkbox" checked={showKeys} onChange={(e) => setShowKeys(e.target.checked)} /> Show answers
-              </label>
             </div>
 
-            <p className="cls-muted">This is what students see. Tick questions to put them into a new list.</p>
-            {questions.map((q, i) => {
-              const tq = asTaskQuestion(q, i + 1);
-              const keys: Record<number, string> = {};
-              if (showKeys) q.parts.forEach((p, j) => (keys[tq.parts[j].id] = keyLabel(p, p.key) || "— missing"));
-              const picked = basket.some((b) => b.id === q.id);
-              return (
-                <div className={`cls-box cls-q ${picked ? "cls-picked" : ""}`} key={q.id ?? i}>
-                  <input
-                    type="checkbox"
-                    className="cls-pick"
-                    checked={picked}
-                    onChange={() => togglePick(q, i + 1)}
-                    aria-label={`Pick question ${i + 1} for a new list`}
-                    title="Pick for a new list"
-                  />
-                  <QuestionView question={tq} responses={{}} feedback={{}} keys={showKeys ? keys : undefined} />
-                </div>
-              );
-            })}
-          </div>
+            <div className="lib-toolbar">
+              <label className="lib-switch">
+                <input type="checkbox" checked={showKeys} onChange={(e) => setShowKeys(e.target.checked)} />
+                <span aria-hidden="true" />
+                Show answers
+              </label>
+              <label className="lib-switch">
+                <input type="checkbox" checked={showStats} onChange={(e) => setShowStats(e.target.checked)} />
+                <span aria-hidden="true" />
+                Show class results
+              </label>
+              <button className={`btn-ghost btn-sm ${selecting ? "on" : ""}`} aria-pressed={selecting} onClick={() => setSelecting((v) => !v)}>
+                {selecting ? "Done picking" : "Pick questions"}
+              </button>
+              <span className="cls-grow" />
+              {cur.packId ? (
+                <button className="btn-ghost btn-sm" onClick={() => clone(cur)}>
+                  Copy to my library
+                </button>
+              ) : (
+                <button className="btn-ghost btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId })}>
+                  Edit
+                </button>
+              )}
+              {groups.length > 0 && (
+                <button className="btn-primary btn-sm" onClick={() => setAssign(cur.id)}>
+                  Hand out
+                </button>
+              )}
+              {menu.length > 0 && <Kebab label="More" items={menu} />}
+            </div>
+
+            <div className="lib-stage">
+              {n === 0 ? (
+                <p className="sec-empty">This list has no questions yet.</p>
+              ) : (
+                <div className="lib-col">{questions.map(card)}</div>
+              )}
+            </div>
+          </section>
+        ) : (
+          <section className="lib-viewer lib-empty">
+            <p className="cls-muted">Pick a list on the left to see it here.</p>
+          </section>
         )}
       </div>
 
@@ -470,7 +560,7 @@ export default function Library({ ctx, groupId }: Props) {
           onDone={(ids) => {
             setAssign(null);
             flash(`Handed out to ${ids.map(nameOf).join(", ")}.`);
-            void loadUse();
+            void loadTasks();
           }}
         />
       )}
@@ -488,22 +578,151 @@ export default function Library({ ctx, groupId }: Props) {
   );
 }
 
-/** "Handed out to 7A · 2026/27 2 days ago, 7B not yet", each a link to the class. */
-function UsedIn({ uses, ctx }: { uses: Use[]; ctx: ClassCtx }) {
-  if (uses.length === 0) return <div className="cls-muted cls-used-in">Not handed out yet.</div>;
+/** The key as answers a student got right: choices ticked, fields filled. */
+function keyFeedback(q: Question, tq: TaskQuestion): Record<number, PartFeedback> {
+  const out: Record<number, PartFeedback> = {};
+  q.parts.forEach((p, i) => {
+    const accepted = (p.key.accepted ?? []).filter((a) => a.trim());
+    out[tq.parts[i].id] = {
+      partId: tq.parts[i].id,
+      response:
+        p.answerType === "number" ? { value: p.key.value ?? "" } : p.answerType === "text" ? { value: accepted[0] ?? "" } : { choices: p.key.correct ?? [] },
+      correct: true,
+      earned: p.points,
+      points: p.points,
+      key: p.answerType === "number" ? (p.key.value ?? null) : p.answerType === "text" ? accepted : (p.key.correct ?? []),
+      solution: p.solution || null,
+      tolerance: p.answerType === "number" && p.key.tolerance?.trim() ? p.key.tolerance.trim() : undefined,
+    };
+  });
+  return out;
+}
+
+/** A row of the tree that opens and closes: a subject or a folder. */
+function Fold(props: { open: boolean; onToggle: () => void; label: string; count: number; top?: boolean }) {
   return (
-    <div className="cls-muted cls-used-in">
-      Handed out to{" "}
-      {uses.map((u, i) => {
-        const g = ctx.groups.find((x) => x.id === u.groupId);
+    <button className={`lib-fold ${props.top ? "top" : ""}`} aria-expanded={props.open} onClick={props.onToggle}>
+      <span className="lib-chev" aria-hidden="true">
+        ▸
+      </span>
+      <span className="lib-fold-label">{props.label}</span>
+      <span className="lib-count">{props.count}</span>
+    </button>
+  );
+}
+
+/** The line between tree and viewer: drag it to widen either; double-click resets. */
+function Gutter({ width, onWidth }: { width: number; onWidth: (w: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState(false);
+  const clamp = (w: number) => {
+    const total = ref.current?.parentElement?.clientWidth ?? 1200;
+    return Math.round(Math.max(TREE_MIN, Math.min(total * 0.6, w)));
+  };
+  const save = (w: number) => {
+    onWidth(w);
+    writeText(TREE_W_KEY, String(w));
+  };
+  return (
+    <div
+      ref={ref}
+      className={`lib-gutter ${drag ? "drag" : ""}`}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize the list column"
+      aria-valuenow={width}
+      tabIndex={0}
+      title="Drag to resize · double-click to reset"
+      onPointerDown={(e) => {
+        e.preventDefault();
+        const x0 = e.clientX;
+        const w0 = width;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setDrag(true);
+        const el = e.currentTarget;
+        const move = (ev: PointerEvent) => onWidth(clamp(w0 + ev.clientX - x0));
+        const up = (ev: PointerEvent) => {
+          save(clamp(w0 + ev.clientX - x0));
+          setDrag(false);
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerup", up);
+        };
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerup", up);
+      }}
+      onDoubleClick={() => save(300)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") save(clamp(width - 20));
+        if (e.key === "ArrowRight") save(clamp(width + 20));
+      }}
+    >
+      <i />
+    </div>
+  );
+}
+
+/** "handed out to 9C (2 days ago), 9B (not yet)", each a link to the class. */
+function HandedOut({ uses, ctx }: { uses: Use[]; ctx: ClassCtx }) {
+  if (uses.length === 0) return <>not handed out yet</>;
+  const parts: ReactNode[] = [];
+  uses.forEach((u, i) => {
+    const g = ctx.groups.find((x) => x.id === u.groupId);
+    if (i > 0) parts.push(i === uses.length - 1 ? " and " : ", ");
+    parts.push(
+      <span key={u.groupId}>
+        <button className="cls-link" onClick={() => ctx.go({ page: "group", groupId: u.groupId })}>
+          {g?.name ?? "a class"}
+        </button>{" "}
+        ({u.startsAt ? relDay(u.startsAt) : "not yet"})
+      </span>
+    );
+  });
+  return <>handed out to {parts}</>;
+}
+
+/** Under a card: how each class did on this question, overall and per part. */
+function ClassStats({ rows, labels, loading }: { rows: ClassResult[]; labels: string[]; loading: boolean }) {
+  if (rows.length === 0)
+    return (
+      <div className="lib-stats">
+        <div className="lib-stats-head">How your classes did</div>
+        {loading ? "Loading…" : "Not handed out to any of your classes yet."}
+      </div>
+    );
+  const many = labels.length > 1;
+  return (
+    <div className="lib-stats">
+      <div className="lib-stats-head">How your classes did</div>
+      {rows.map((r) => {
+        const pct = r.possible ? Math.round((100 * r.earned) / r.possible) : null;
+        const answers = Math.max(0, ...r.parts.map((p) => p?.n ?? 0));
         return (
-          <span key={u.groupId}>
-            {i > 0 && ", "}
-            <button className="cls-link" onClick={() => ctx.go({ page: "group", groupId: u.groupId })}>
-              {g ? groupLabel(g) : "a class"}
-            </button>{" "}
-            {u.startsAt ? relDay(u.startsAt) : "(not yet)"}
-          </span>
+          <div className="lib-stat" key={r.groupId} title={r.modified ? "Edited for this class after handing out: parts may differ" : undefined}>
+            <span className="lib-stat-name">
+              {r.name}
+              {r.modified && " *"}
+            </span>
+            <span className="lib-bar">
+              <i style={{ width: `${pct ?? 0}%` }} />
+            </span>
+            <span className="lib-stat-pct">{pct == null ? "—" : `${pct} %`}</span>
+            <span className="lib-stat-parts">
+              {pct == null
+                ? "no answers yet"
+                : [
+                    many &&
+                      labels
+                        .map((l, i) => {
+                          const p = r.parts[i];
+                          return `${l} ${p && p.n ? Math.round((100 * p.right) / p.n) : "–"}`;
+                        })
+                        .join(" · "),
+                    `${answers} answer${answers === 1 ? "" : "s"}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+            </span>
+          </div>
         );
       })}
     </div>

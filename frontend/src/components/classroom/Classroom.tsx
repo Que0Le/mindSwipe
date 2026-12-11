@@ -133,7 +133,8 @@ export default function Classroom({ identity, onClose, onSwitchPersona, onClassL
         )}
       </nav>
 
-      <div className="cls-body">
+      {/* Exercise lists is a full-screen app: its columns scroll, not the page */}
+      <div className={`cls-body ${route.page === "library" ? "cls-body-fill" : ""}`}>
         {error && <p className="form-error">{error}</p>}
         {groups === null ? (
           <p className="sec-empty">Loading…</p>
