@@ -1,5 +1,5 @@
 import type { PartFeedback, PartResponse, PlayerPart, PlayerQuestion, ReactionKind, Reactions } from "../../types";
-import MathText from "../MathText";
+import RichText from "../RichText";
 
 interface Props {
   question: PlayerQuestion;
@@ -24,7 +24,7 @@ function Revealed({ fb, onReact }: { fb: PartFeedback; onReact?: (kind: Reaction
   return (
     <div className="qv-revealed">
       <p className="qv-punchline">
-        <MathText text={fb.solution ?? ""} />
+        <RichText text={fb.solution ?? ""} />
       </p>
       {onReact && (
         <div className="qv-reactions" role="group" aria-label="Your reaction">
@@ -71,7 +71,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
   return (
     <div className="qv">
       <div className="qv-text">
-        <span className="qv-no">{question.no}.</span> <MathText text={question.text} />
+        <span className="qv-no">{question.no}.</span> <RichText text={question.text} />
       </div>
       {question.parts.map((p) => {
         const fb = feedback[p.id];
@@ -87,7 +87,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                 <div className="qv-head">
                   {!single && <span className="qv-label">{p.label})</span>}
                   <span className="qv-prompt">
-                    <MathText text={p.prompt} />
+                    <RichText text={p.prompt} />
                   </span>
                 </div>
               )}
@@ -100,7 +100,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
             <div className="qv-head">
               {!single && <span className="qv-label">{p.label})</span>}
               <span className="qv-prompt">
-                <MathText text={p.prompt} />
+                <RichText text={p.prompt} />
               </span>
               <span className="qv-points">
                 {fb ? `${fb.earned}/${fb.points}` : p.points} {p.points === 1 && !fb ? "pt" : "pts"}
@@ -148,7 +148,9 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                       <span className="qv-box" aria-hidden="true">
                         {picked ? "☑" : "☐"}
                       </span>
-                      <MathText text={c.text} />
+                      <span className="qv-ctext">
+                        <RichText text={c.text} compact />
+                      </span>
                       {verdict === "missed" && <span className="qv-missed">missed</span>}
                     </button>
                   );
@@ -162,7 +164,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                 {!fb.correct && fb.key != null && (
                   <span>
                     {" "}
-                    · Answer: <MathText text={keyText(p, fb.key)} />
+                    · Answer: <RichText text={keyText(p, fb.key)} />
                   </span>
                 )}
                 {fb.trap != null && (
@@ -171,21 +173,21 @@ export default function QuestionView({ question, responses, feedback, onChange, 
                     {fb.trap && (
                       <>
                         {" "}
-                        <MathText text={fb.trap} />
+                        <RichText text={fb.trap} />
                       </>
                     )}
                   </p>
                 )}
                 {fb.solution && (
                   <p className="qv-solution">
-                    <MathText text={fb.solution} />
+                    <RichText text={fb.solution} />
                   </p>
                 )}
               </div>
             )}
             {keys && keys[p.id] != null && (
               <div className="qv-key">
-                Answer: <MathText text={keys[p.id]} />
+                Answer: <RichText text={keys[p.id]} />
               </div>
             )}
           </div>

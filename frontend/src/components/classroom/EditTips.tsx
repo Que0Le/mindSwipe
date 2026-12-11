@@ -1,5 +1,5 @@
 import { useState } from "react";
-import MathText from "../MathText";
+import RichText from "../RichText";
 import Dialog from "./Dialog";
 import { copyText } from "./format";
 import { EXAMPLE_TEX } from "./exampleTex";
@@ -84,6 +84,23 @@ $$`,
   },
 ];
 
+/** Code (docs/CARDS.md): copied whole, fences included. */
+const CODE: { what: string; tex: string }[] = [
+  { what: "Code in a line", tex: "Is `x++` the same as `x += 1`?" },
+  {
+    what: "Code block, Java colours",
+    tex: "```java\nString s = \"a$b\";\nSystem.out.println(s.length());\n```",
+  },
+  {
+    what: "Line numbers, line 3 marked, file name",
+    tex: "```java lines mark=3 title=Main.java\npublic class Main {\n    public static void main(String[] args) {\n        int x = 08;\n    }\n}\n```",
+  },
+  {
+    what: "Numbers from 12, no colours (exam look)",
+    tex: "```java lines=12 plain\nvar list = List.of(1, 2, 3);\nlist.add(4);\n```",
+  },
+];
+
 /** One tip: what it is, what to type (a click copies it), and how it looks.
  *  The worksheet has neither a name nor a look, only the text. */
 function Tip(props: { what?: string; tex: string; shown?: string; kind?: "block" | "sample"; copied: boolean; onCopy: () => void }) {
@@ -94,7 +111,7 @@ function Tip(props: { what?: string; tex: string; shown?: string; kind?: "block"
       <code className="cls-tip-tex">{props.tex}</code>
       {props.shown && (
         <span className="cls-tip-out">
-          <MathText text={props.shown} />
+          <RichText text={props.shown} />
         </span>
       )}
       <span className={`cls-tip-copied ${props.copied ? "on" : ""}`}>{props.copied ? "copied ✓" : "copy"}</span>
@@ -121,6 +138,12 @@ export default function EditTips() {
               <code>\[…\]</code> on a line of its own.
             </li>
             <li>
+              Code goes between backticks: <code>`x++`</code> in a line, or a block between lines of three backticks{" "}
+              <code>```java</code> … <code>```</code>. After the language: <code>lines</code> (or <code>lines=12</code>),{" "}
+              <code>mark=3,5-7</code>, <code>plain</code> (no colours), <code>title=Main.java</code>. Nothing in code is
+              read as maths. Tab inside a block indents.
+            </li>
+            <li>
               Select some text and press <kbd>Ctrl</kbd>+<kbd>M</kbd> to put it between dollar signs.
             </li>
             <li>The preview on the right shows the question as students see it.</li>
@@ -139,6 +162,13 @@ export default function EditTips() {
           </p>
           <div className="cls-tips">
             {BLOCKS.map((m) => (
+              <Tip key={m.what} what={m.what} shown={m.tex} kind="block" {...tip(m.tex)} />
+            ))}
+          </div>
+          <h3 className="cls-tips-h">Code</h3>
+          <p className="cls-muted">Click to copy, fences included.</p>
+          <div className="cls-tips">
+            {CODE.map((m) => (
               <Tip key={m.what} what={m.what} shown={m.tex} kind="block" {...tip(m.tex)} />
             ))}
           </div>

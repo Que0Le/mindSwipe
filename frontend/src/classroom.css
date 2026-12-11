@@ -1888,3 +1888,8 @@ body.cls-presenting .cls-res-row {
 .tp-q {
   display: contents;
 }
+/* a choice's text: may hold a code block, so it takes the free width */
+.qv-ctext {
+  flex: 1;
+  min-width: 0;
+}

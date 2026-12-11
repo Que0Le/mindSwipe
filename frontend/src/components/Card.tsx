@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Post } from "../types";
 import { richHtml } from "../math";
-import MathText from "./MathText";
+import RichText from "./RichText";
 
 /** Correct only when the chosen set exactly matches the correct set. */
 export function isCorrectAnswer(post: Post, picks: string[]): boolean {
@@ -93,7 +93,7 @@ export default function Card({
         </div>
 
         <h2 className="prompt">
-          <MathText text={post.prompt} />
+          <RichText text={post.prompt} />
         </h2>
 
         {/* Authored content, rendered as HTML by design and run through DOMPurify
@@ -117,7 +117,7 @@ export default function Card({
                 >
                   <span className="choice-key">{c.id.toUpperCase()}</span>
                   <span className="choice-text">
-                    <MathText text={c.text} />
+                    <RichText text={c.text} compact />
                   </span>
                   <i className="mark" aria-hidden="true">
                     {answered ? (correctSet.has(c.id) ? "✓" : pickedSet.has(c.id) ? "✗" : "") : ""}
@@ -142,7 +142,7 @@ export default function Card({
         {/* Always rendered so its space is reserved up front; it only fades in
             on evaluation — no layout shift. */}
         {post.answer.explanation && (
-          <p className={`explanation ${answered ? "show" : ""}`}><MathText text={post.answer.explanation} />
+          <p className={`explanation ${answered ? "show" : ""}`}><RichText text={post.answer.explanation} />
           </p>
         )}
 

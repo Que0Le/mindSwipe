@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { AnswerType, PartKey, TaskAnswer, TaskPart, TaskQuestion } from "../../types";
 import { countChoices, groupAnswers } from "../../answerStats";
-import MathText from "../MathText";
+import RichText from "../RichText";
 import { partKeyText } from "./format";
 
 export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -43,18 +43,18 @@ export default function QuestionResults({ question: q, answers, keys, students, 
       <div className="cls-res-body">
         <div className="cls-res-line">
           <span>
-            <span className="cls-qno">{q.no}.</span> <MathText text={q.text} />
+            <span className="cls-qno">{q.no}.</span> <RichText text={q.text} />
           </span>
           {single && button(q.parts[0])}
         </div>
         {q.parts.map((p) => (
           <div className="cls-res-part" key={p.id}>
             {single ? (
-              p.prompt && <MathText text={p.prompt} />
+              p.prompt && <RichText text={p.prompt} />
             ) : (
               <div className="cls-res-line">
                 <span>
-                  <span className="cls-muted">{p.label})</span> <MathText text={p.prompt} />
+                  <span className="cls-muted">{p.label})</span> <RichText text={p.prompt} />
                 </span>
                 {button(p)}
               </div>
@@ -86,7 +86,7 @@ function AnswersButton(props: { count: number; students: number; shown: boolean;
       {count === 0 && (
         <span className="cls-reveal">
           {" "}
-          · <MathText text={keyText} />
+          · <RichText text={keyText} />
         </span>
       )}
       <Eye />
@@ -128,7 +128,7 @@ function TypedRows({ type, answers }: { type: AnswerType; answers: TaskAnswer[] 
     <div className="cls-res-rows">
       {visible.map((g) => (
         <Row key={g.text} correct={g.correct} count={g.count}>
-          <MathText text={g.text} />
+          <RichText text={g.text} compact />
         </Row>
       ))}
       {groups.length > SHOW_ROWS && (
@@ -151,7 +151,7 @@ function ChoiceRows(props: { part: TaskPart; answers: TaskAnswer[]; correct: str
       {part.choices.map((c, i) => (
         <Row key={c.id} correct={correct.includes(c.id)} count={none ? undefined : counts.choices[i].count}>
           <span className="cls-res-letter">{LETTERS[i]}</span>
-          <MathText text={c.text} />
+          <RichText text={c.text} compact />
         </Row>
       ))}
       {!none && (

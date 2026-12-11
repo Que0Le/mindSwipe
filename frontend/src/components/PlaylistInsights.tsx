@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CardInsight } from "../types";
 import { getPlaylistInsights } from "../api";
-import MathText from "./MathText";
+import RichText from "./RichText";
 
 interface Props {
   playlistId: number;
@@ -74,7 +74,7 @@ export default function PlaylistInsights({ playlistId, title, onClose }: Props) 
                   <div className="insight-top">
                     <span className="insight-pos">#{c.position}</span>
                     <span className="insight-prompt">
-                      <MathText text={c.prompt} />
+                      <RichText text={c.prompt} compact />
                     </span>
                   </div>
 
@@ -105,7 +105,7 @@ export default function PlaylistInsights({ playlistId, title, onClose }: Props) 
                               >
                                 <span className="dkey">{d.choiceId.toUpperCase()}</span>
                                 <span className="dtext">
-                                  <MathText text={d.text} />
+                                  <RichText text={d.text} compact />
                                 </span>
                                 <span className="dbar">
                                   <span style={{ width: `${d.pickRate}%` }} />

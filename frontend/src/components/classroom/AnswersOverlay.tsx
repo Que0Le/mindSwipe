@@ -3,7 +3,7 @@ import type { ClassGroup, GroupPerson, PartKey, Task, TaskAnswer, TaskQuestion }
 import { getGroupPeople } from "../../api";
 import { byPart, groupAnswers } from "../../answerStats";
 import { LETTERS } from "./QuestionResults";
-import MathText from "../MathText";
+import RichText from "../RichText";
 import { useEscape } from "./useEscape";
 import { errText, NAMES_WARNING, partKeyText, pct } from "./format";
 
@@ -79,7 +79,7 @@ function WhoAnswered({
   return (
     <div className="cls-who">
       <div className="cls-qtext">
-        <MathText text={q.text} />
+        <RichText text={q.text} />
       </div>
       {q.parts.map((p) => {
         const mine = answers.get(p.id) ?? [];
@@ -90,18 +90,18 @@ function WhoAnswered({
           <div key={p.id} className="cls-who-part">
             <strong>
               {q.parts.length > 1 ? `${p.label}) ` : ""}
-              <MathText text={p.prompt} />
+              <RichText text={p.prompt} />
             </strong>
             <span className="cls-muted">
               {" "}
-              answer: <MathText text={partKeyText(p, details.keys)} />
+              answer: <RichText text={partKeyText(p, details.keys)} />
             </span>
             <table className="cls-table">
               <tbody>
                 {groupAnswers(p.type, p.choices, mine).map((g, i) => (
                   <tr key={i}>
                     <td className={g.correct ? "cls-right" : ""}>
-                      {g.correct ? "✓" : `${LETTERS[letter++]}.`} <MathText text={g.text} />
+                      {g.correct ? "✓" : `${LETTERS[letter++]}.`} <RichText text={g.text} compact />
                     </td>
                     <td className="cls-num">{g.count}</td>
                     <td>{g.userIds.map(name).sort().join(", ")}</td>

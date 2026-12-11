@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Comment, Identity, Post } from "../types";
 import { getComments, moderateComment, postComment } from "../api";
 import { richHtml } from "../math";
-import MathText from "./MathText";
+import RichText from "./RichText";
 
 interface Props {
   post: Post;
@@ -88,7 +88,7 @@ export default function Detail({ post, identity, onClose }: Props) {
 
         <div className="detail-content">
           <h2 className="prompt">
-            <MathText text={post.prompt} />
+            <RichText text={post.prompt} />
           </h2>
           {post.bodyHtml && (
             <div className="post-html" dangerouslySetInnerHTML={{ __html: richHtml(post.bodyHtml) }} />
@@ -98,7 +98,7 @@ export default function Detail({ post, identity, onClose }: Props) {
             <div className="answer-box">
               <h3>Answer</h3>
               <p>
-                <MathText text={post.answer.explanation} />
+                <RichText text={post.answer.explanation} />
               </p>
             </div>
           )}

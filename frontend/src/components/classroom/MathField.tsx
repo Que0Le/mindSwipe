@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { texError } from "../../math";
-import { looseMath } from "../../mathSplit";
+import { inCodeBlock, looseRich, withoutCode } from "../../richSplit";
 
 interface Props {
   value: string;
@@ -13,9 +13,10 @@ interface Props {
 }
 
 /** A plain text field for text with maths: `$x$` or `\(x\)` inline, `$$x$$` or
- *  `\[x\]` as a block. It grows with its text; Ctrl+M wraps the selection in
- *  `$…$`. Nothing renders here, the preview beside it does; this only says
- *  when some maths will not render. */
+ *  `\[x\]` as a block; and code: `` `x` `` inline, ``` fences as a block
+ *  (docs/CARDS.md). It grows with its text; Ctrl+M wraps the selection in
+ *  `$…$`, Tab inside a code block indents. Nothing renders here, the preview
+ *  beside it does; this only says when some maths or code will not render. */
 export default function MathField({ value, onChange, placeholder, className = "", rows = 1, ...rest }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const caret = useRef<[number, number] | null>(null);
@@ -31,9 +32,22 @@ export default function MathField({ value, onChange, placeholder, className = ""
     }
   }, [value]);
 
-  const problem = useMemo(() => (value.includes("$") || value.includes("\\") ? looseMath(value) ?? texError(value) : null), [value]);
+  const problem = useMemo(
+    () => (/[$\\`]/.test(value) ? looseRich(value) ?? texError(withoutCode(value)) : null),
+    [value]
+  );
 
   function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      // inside a code block Tab indents; elsewhere it moves on as usual
+      const el = e.currentTarget;
+      const { selectionStart: a, selectionEnd: b } = el;
+      if (a !== b || !inCodeBlock(value, a)) return;
+      e.preventDefault();
+      caret.current = [a + 4, a + 4];
+      onChange(`${value.slice(0, a)}    ${value.slice(a)}`);
+      return;
+    }
     if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "m") return;
     e.preventDefault();
     const el = e.currentTarget;

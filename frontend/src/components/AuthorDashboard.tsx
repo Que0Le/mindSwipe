@@ -8,7 +8,7 @@ import {
   updateDraft,
 } from "../api";
 import CardStudio from "./CardStudio";
-import MathText from "./MathText";
+import RichText from "./RichText";
 
 interface Props {
   identity: Identity;
@@ -376,7 +376,7 @@ export default function AuthorDashboard({ identity, onClose }: Props) {
                       </span>
                     </div>
                     <p className="draft-prompt">
-                      <MathText text={d.prompt} />
+                      <RichText text={d.prompt} />
                     </p>
                     {d.status === "rejected" && d.reviewNote && (
                       <p className="draft-note">Reviewer: {d.reviewNote}</p>
@@ -419,19 +419,19 @@ export default function AuthorDashboard({ identity, onClose }: Props) {
                   <span className="review-vis">{d.visibility === "public" ? "Public" : "School"}</span>
                 </div>
                 <p className="review-prompt">
-                  <MathText text={d.prompt} />
+                  <RichText text={d.prompt} />
                 </p>
                 <ul className="review-choices">
                   {d.choices.map((c) => (
                     <li key={c.id} className={d.correct.includes(c.id) ? "correct" : ""}>
                       {d.correct.includes(c.id) ? "✓ " : ""}
-                      <MathText text={c.text} />
+                      <RichText text={c.text} compact />
                     </li>
                   ))}
                 </ul>
                 {d.explanation && (
                   <p className="review-expl">
-                    <MathText text={d.explanation} />
+                    <RichText text={d.explanation} />
                   </p>
                 )}
 

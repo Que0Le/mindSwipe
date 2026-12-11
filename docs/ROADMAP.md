@@ -678,6 +678,16 @@ Deliver the original vision and prepare for going international.
       (whether content may leave the device, no answer keys for graded cards).
       The button needs a **timeout + "Cancel"** state, because it hangs with no
       connection (from `notes.md`).
+- [ ] **iPhone: Wrap in a code block stops the swipe.** On iOS Safari, after
+      tapping *Wrap* in a code block (`CodeBlock.tsx`), the question card still
+      scrolls but a swipe never moves on to the next question, from anywhere on
+      the card, even after turning Wrap off again. Not reproducible in Chromium
+      touch emulation. Suspected: iOS scroll snapping in `.tp-swipe` after a
+      card changes height. Re-arming the snapping (`scroll-snap-type` off/on on
+      resize) made it worse and was reverted (2026-12-11). Needs Safari Web
+      Inspector on a real iPhone. Fallback: no Wrap button on touch screens,
+      long lines always wrapped there. Check whether the feedback after *Check*
+      (also a height change) has the same effect. See [CARDS.md](CARDS.md).
 - [ ] CI (lint, typecheck, test on push)
 - [ ] Error tracking (frontend + backend)
 - [ ] Performance budget + measurement on low-end phones
