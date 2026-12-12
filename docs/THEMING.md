@@ -1,0 +1,199 @@
+# Theming: palette, roles, components
+
+Status: proposal, December 2026. Nothing in here is built yet beyond what
+"Today" describes.
+
+## Why
+
+A theme today (`frontend/src/theme.ts`) is 7 base colours plus about a dozen
+worked out from them (`--surface-2`, `--border`, `--muted`, `--accent-soft`, …).
+Each CSS rule then picks whichever variable fits. The links between parts of
+the page exist only by habit:
+
+- **Frame parts are unrelated.** The top bar, the Library folder tree, tab
+  strips and dialogs each chose `--surface` or `--surface-2` on their own. If
+  one rule switches to `--bg`, nothing notices.
+- **Buttons have no kinds.** `.btn-primary` (16 uses), `.btn-ghost` (29) and
+  `.btn-go` (1) exist, but a delete or warning button is built per page
+  (`.cls-warn` 8 times, `.cls-mfield-warn`), and `background: var(--accent)`
+  is written in 10 rules across 5 files. Hover, pressed and disabled are
+  defined per rule, or not at all.
+- **The busiest variables mean "kind of" things.** `--border` (87 uses),
+  `--muted` (75) and `--text` (63) carry most of the look, as "a line" and
+  "quiet text", not as part of any element.
+
+So a custom theme can change a colour, but not say "the sidebar goes with the
+header" or "a delete button is always the wrong colour, with readable text".
+
+## The idea: three layers
+
+```
+Palette  (a theme or the user edits these)
+   │  fixed rules, in theme.ts, tested
+   ▼
+Roles    (what kind of place on the page)
+   │  fixed mapping, in CSS
+   ▼
+Components (buttons, chips, tabs, inputs …)
+```
+
+CSS only ever uses **role** and **component** variables. Only `theme.ts` reads
+the palette. The theme panel edits only the palette, so no custom theme can put
+two parts out of step.
+
+### 1. Palette
+
+What a preset defines and what the theme panel shows:
+
+| Colour | Today's name | Note |
+|---|---|---|
+| Background | `bg` | |
+| Cards | `surface` | |
+| Text | `text` | |
+| Brand | `accent` | buttons, links, the current tab, focus |
+| Right | `good` | |
+| Wrong | `bad` | |
+| Warning | `warn` | |
+| Frame *(new, optional)* | — | header, sidebar, footer; "follow cards" when unset |
+
+### 2. Roles
+
+Every part of the page belongs to exactly one role.
+
+| Role | Variables | Parts | Rule |
+|---|---|---|---|
+| Canvas | `--canvas`, `--canvas-text` | page behind content | background; text |
+| Frame | `--frame`, `--frame-text`, `--frame-muted`, `--frame-line` | top bar, Library folder tree, tab strips, any footer | Frame colour, or Cards when unset. Text is Text if it reads at 7:1, else black or white. The sidebar uses exactly the header's values, never its own. |
+| Raised | `--raised`, `--raised-2`, `--line` | cards, list rows, dialogs, the theme panel, menus | Cards; `--raised-2` is one step toward Text (6 % dark, 7 % light). |
+| Sunken | `--sunken` | text inputs, search fields, code-like insets | between Background and Cards (dark: 40 % toward Cards; light: 60 % toward Background). |
+| Text tiers | `--text`, `--muted` | everywhere | muted is the existing `readableMuted`: always ≥ 4.5:1 on Raised. |
+
+"One step" is the only way surfaces differ, so surfaces in every theme sit in
+the same relation to each other.
+
+### 3. Components
+
+Each component kind has one fixed set of states: **rest, hover, pressed,
+disabled, focus**.
+
+**Buttons**
+
+| Kind | For | Background | Text | Hover |
+|---|---|---|---|---|
+| Primary | Save, Start, Hand out | Brand | black or white, whichever reads better | 12 % away from the text colour |
+| Secondary | Cancel, most actions | Raised | Text | `--raised-2` |
+| Ghost | quiet actions, toolbars | none | Brand-text (`--accent-text`) | Brand-soft |
+| Danger | Delete, Remove, Leave | Wrong | black or white | 12 % away from the text |
+| Success | Done, Mark right | Right | black or white | 12 % away from the text |
+| Warning | Reset password, overwrite | Warning | black or white | 12 % away from the text |
+
+Shared by all kinds:
+- **Pressed:** hover, plus 1px inset.
+- **Disabled:** 45 % opacity, no hover.
+- **Focus:** 2px ring in Brand, offset 2px.
+
+"Away from the text colour" means darker under white text and lighter under
+dark text, so hover never loses contrast. The first draft mixed toward the text
+colour, and that failed in 10 places; see "Checks" below.
+
+**Other components** follow the same tone families (soft background, strong
+text):
+- **Chips and tags:** neutral, brand, right, wrong, warning.
+- **Tabs:** current tab gets Brand text and a Brand underline, the rest Muted; the strip uses Frame.
+- **Inputs:** Sunken, a `--line` edge, and a Brand focus ring.
+
+The question-kind labels (multiple choice, free text …) become one colour set
+with a dark and a light variant. Today they have separate light-mode overrides.
+
+## Values for the 8 presets
+
+Worked out with the rules above from today's palettes, with the frame left at
+"follow cards".
+
+| Theme | Canvas | Frame = Raised | Raised-2 | Line | Sunken |
+|---|---|---|---|---|---|
+| Midnight | `#0b0b0c` | `#161618` | `#202023` | `#2c2c30` | `#0f0f11` |
+| Daylight | `#f4f4f2` | `#ffffff` | `#efefef` | `#cbcbcc` | `#f8f8f7` |
+| Deep ocean | `#08131f` | `#0f1d2e` | `#1c2a3a` | `#2d3a4a` | `#0b1725` |
+| Forest | `#0c1410` | `#14201a` | `#212c26` | `#323d37` | `#0f1914` |
+| Coast | `#0e1b21` | `#16282f` | `#23343a` | `#354448` | `#112027` |
+| Paper | `#f5efe3` | `#fffcf5` | `#f0ede6` | `#d0ccc5` | `#f9f4ea` |
+| Blossom | `#fbf3f6` | `#ffffff` | `#f0eff0` | `#d0cdcf` | `#fdf8fa` |
+| High contrast | `#000000` | `#0b0b0b` | `#1a1a1a` | `#2d2d2d` | `#040404` |
+
+Text on the solid buttons (W = white, D = dark), with the contrast at rest and
+on hover:
+
+| Theme | Primary | Danger | Success | Warning |
+|---|---|---|---|---|
+| Midnight | W 4.5 / 5.6 | D 5.7 / 6.5 | D 8.6 / 9.4 | D 11.1 / 11.9 |
+| Daylight | W 6.9 / 8.2 | W 5.6 / 6.9 | W 5.0 / 6.1 | W 5.0 / 6.2 |
+| Deep ocean | W 4.7 / 5.8 | D 6.8 / 7.6 | D 9.5 / 10.2 | D 10.5 / 11.4 |
+| Forest | W 5.3 / 6.5 | D 6.4 / 7.2 | D 9.8 / 10.6 | D 11.3 / 12.0 |
+| Coast | D 9.2 / 10.0 | D 6.8 / 7.6 | D 8.7 / 9.6 | D 11.3 / 12.0 |
+| Paper | W 5.4 / 6.5 | W 6.5 / 7.8 | W 5.3 / 6.4 | W 5.4 / 6.6 |
+| Blossom | W 6.7 / 8.1 | W 6.6 / 7.9 | W 5.4 / 6.6 | W 5.5 / 6.6 |
+| High contrast | D 13.4 / 13.8 | D 7.0 / 7.8 | D 10.8 / 11.5 | D 10.3 / 11.0 |
+
+Every value is at least 4.5. Ghost-button text is at least 6.9 on both Canvas
+and Raised in every theme.
+
+**Midnight** keeps today's exact values through its `exact` overrides, so the
+default look does not change.
+
+**Midnight's primary button** has the least margin, at 4.53. If a later tweak to
+its accent drops it under 4.5, the test will catch it.
+
+## Checks
+
+The test in `test/theme.test.mjs` grows from 8 pairs to one per role and
+component state, for every preset:
+- Text on Canvas, Frame and Raised: ≥ 7.
+- Muted on Raised and Frame: ≥ 4.5.
+- Each solid button's text on its rest and hover background: ≥ 4.5.
+- Ghost text on Canvas and Raised: ≥ 4.5.
+- Brand focus ring on Canvas: ≥ 3.
+- Each solid button's colour against Raised: ≥ 3, so it stands out on a card.
+
+The theme panel's contrast line reads the same list.
+
+## Known gap: lines
+
+`--line` on its surface is only 1.3–1.6:1 in every theme. That is fine for
+dividers, which are decoration. An **input's edge** is different: WCAG 1.4.11
+asks 3:1 when the edge is the only thing that shows where the field is. Two
+options:
+
+1. Inputs get a stronger edge, `--line-strong`, at 3:1 on Raised.
+2. Inputs keep the faint line, and the Sunken fill must differ enough from Raised to show the field.
+
+Proposal: option 1. It is one more derived colour, and the test enforces it.
+
+## Migration
+
+Done one step at a time; each step is a commit that looks the same in Midnight.
+
+1. **`theme.ts`:**
+   - `tokens()` also returns the role and component variables.
+   - The old names stay as aliases (`--surface` → `--raised` …), so no CSS breaks yet.
+   - Extend the tests.
+2. **Buttons:**
+   - one set of classes `.btn` + `.btn-primary | -secondary | -ghost | -danger | -success | -warning`, `.btn-sm`;
+   - move `.btn-go`, `.cls-warn`, `.cls-mfield-warn`, `.topbar-act`, `.th-reset` and the 10 rules that paint `--accent` backgrounds onto them.
+   - This has the most copies and is the most visible.
+3. **Frame:** the top bar, Library folder tree and tab strips (`.cls-tab`, `.topbar-nav`) go onto the Frame variables.
+4. **Inputs and chips** go onto Sunken, `--line-strong` and the chip tones.
+5. **Theme panel:** add the optional Frame colour, with "Follow cards" as the default.
+6. **Cleanup:**
+   - drop the old aliases once nothing uses them;
+   - the hard-coded hex values left in CSS each get a role, or a comment saying why not. Most of the 69 are already justified: the `:root` defaults in `styles.css`, the code-block colours in `rich.css`, and the print and presenting styles in `class-page.css`.
+
+**Outside the theme on purpose:**
+- **Code blocks** stay dark in every theme.
+- **Presenting mode** (`body.cls-presenting`) stays light for projectors. It becomes a fixed set of role values, not a theme.
+
+## Open questions
+
+1. **Frame colour:** should it be free (a dark header over a light page), or only "follow cards" / "one step darker"? This note assumes free and optional.
+2. **Question-kind labels:** are they part of the theme, or a fixed set of colours teachers learn to recognise? This note assumes fixed hues with a light and a dark variant: recognisable, but always readable.
+3. **Brand on chrome:** should the current tab and top-bar actions use Brand, or stay neutral so the frame is calm? This note assumes Brand for the current place only.
