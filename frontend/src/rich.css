@@ -17,16 +17,32 @@ code.ic {
   margin: 10px 0;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #121215;
+  background: var(--cb-bg);
   overflow: hidden;
   white-space: normal;
   text-align: left;
-  color: #d4d4d8;
-  /* code stays dark in every theme: its own colours inside */
+  color: var(--cb-text);
+  /* Code stays dark in every theme: its own fixed colours, declared here
+     only (test/theme.test.mjs checks them at 4.5:1 on --cb-bg, --cb-mark
+     and --cb-compact), and the usual names mapped onto them inside. */
+  --cb-bg: #121215;
+  --cb-compact: #111113;
+  --cb-mark: #221f3d;
+  --cb-mark-n: #2a2650;
+  --cb-text: #d4d4d8;
+  --cb-gutter: #84848f;
+  --tk-keyword: #c4a7ff;
+  --tk-string: #a6d98a;
+  --tk-number: #f6b37a;
+  --tk-comment: #8e8e9a;
+  --tk-type: #7dcfdf;
+  --tk-annotation: #e5c07b;
+  --tk-function: #8ab4ff;
+  --tk-punctuation: #a1a1aa;
   --text: #f4f4f5;
   --muted: #a1a1aa;
   --border: #2c2c30;
-  --accent-soft: color-mix(in srgb, var(--accent) 30%, #121215);
+  --accent-soft: color-mix(in srgb, var(--accent) 30%, var(--cb-bg));
 }
 .cb-bar {
   display: flex;
@@ -114,23 +130,23 @@ code.ic {
   width: var(--cb-n);
   padding: 0 0.6ch 0 1.2ch;
   text-align: right;
-  color: #63636e;
-  background: #121215;
+  color: var(--cb-gutter);
+  background: var(--cb-bg);
   border-right: 1px solid var(--border);
   user-select: none;
 }
 .cb-mark {
-  background: #221f3d;
+  background: var(--cb-mark);
 }
 .cb-mark .cb-n {
   color: var(--text);
-  background: #2a2650;
+  background: var(--cb-mark-n);
   box-shadow: inset 3px 0 var(--accent);
 }
 /* in a choice: smaller, no toolbar, always wrapped */
 .cb-compact {
   margin: 2px 0;
-  background: #111113;
+  background: var(--cb-compact);
 }
 .cb-compact .cb-scroll {
   padding: 5px 0;
@@ -144,42 +160,42 @@ code.ic {
 .cb-hl .tk-keyword,
 .cb-hl .tk-boolean,
 .cb-hl .tk-important {
-  color: #c4a7ff;
+  color: var(--tk-keyword);
 }
 .cb-hl .tk-string,
 .cb-hl .tk-char,
 .cb-hl .tk-template-string,
 .cb-hl .tk-attr-value {
-  color: #a6d98a;
+  color: var(--tk-string);
 }
 .cb-hl .tk-number,
 .cb-hl .tk-constant,
 .cb-hl .tk-symbol {
-  color: #f6b37a;
+  color: var(--tk-number);
 }
 .cb-hl .tk-comment,
 .cb-hl .tk-prolog,
 .cb-hl .tk-doctype {
-  color: #7c7c88;
+  color: var(--tk-comment);
   font-style: italic;
 }
 .cb-hl .tk-class-name,
 .cb-hl .tk-builtin,
 .cb-hl .tk-namespace,
 .cb-hl .tk-tag {
-  color: #7dcfdf;
+  color: var(--tk-type);
 }
 .cb-hl .tk-annotation,
 .cb-hl .tk-decorator,
 .cb-hl .tk-attr-name {
-  color: #e5c07b;
+  color: var(--tk-annotation);
 }
 .cb-hl .tk-function {
-  color: #8ab4ff;
+  color: var(--tk-function);
 }
 .cb-hl .tk-operator,
 .cb-hl .tk-punctuation {
-  color: #a1a1aa;
+  color: var(--tk-punctuation);
 }
 .cb-hl .tk-namespace {
   opacity: 0.85;
@@ -285,7 +301,7 @@ code.ic {
   max-height: 55vh; /* no stored size: at least not too tall */
   height: auto;
   border-radius: 8px;
-  background: #fff; /* a transparent graph stays readable on the dark card */
+  background: #fff; /* fixed: a transparent graph stays readable on any card */
   vertical-align: middle;
 }
 /* in a choice: smaller, next to the box */

@@ -1,7 +1,7 @@
 // Run: npm test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { THEMES, tokens, checks, contrast, mix, normHex, parsePalette, baseFromPalette, themeById, isLight, hoverOf, textOn } from "../src/theme.ts";
 
 test("every preset keeps the contrast rules (WCAG 2.2)", () => {
@@ -99,4 +99,38 @@ test("the frame follows the cards unless a theme gives it its own colour", () =>
   assert.equal(t.surface, "#ffffff", "the page's cards stay as they were");
   const failing = checks(t).filter((c) => !c.ok);
   assert.deepEqual(failing, [], failing.map((c) => `${c.label} ${c.ratio.toFixed(2)}`).join(", "));
+});
+
+test("every colour written into the CSS is a variable, a black shadow or marked fixed", () => {
+  const dir = (d) => readdirSync(new URL(`../src/${d}`, import.meta.url)).filter((f) => f.endsWith(".css")).map((f) => d + f);
+  const files = [...dir(""), ...dir("css/")];
+  assert.ok(files.length >= 12, "found the stylesheets");
+  const loose = [];
+  for (const f of files) {
+    readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8")
+      .split("\n")
+      .forEach((line, i) => {
+        if (!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(line)) return;
+        if (/^\s*--[a-z0-9-]+:/.test(line)) return; // declares a colour
+        if (/\/\* fixed:/.test(line)) return; // says why it stays fixed
+        // shadows, the dimming behind dialogs and fade masks are black in every theme
+        const rest = line.replace(/rgba?\(\s*0[ ,]+0[ ,]+0[^)]*\)|#000\b/g, "");
+        if (!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(rest)) return;
+        loose.push(`${f}:${i + 1}: ${line.trim()}`);
+      });
+  }
+  assert.deepEqual(loose, [], "give it a theme variable, or a /* fixed: why */ comment");
+});
+
+test("code blocks: every colour in them reads at 4.5:1 on their dark backgrounds", () => {
+  const css = readFileSync(new URL("../src/rich.css", import.meta.url), "utf8");
+  const block = css.slice(css.indexOf("\n.cb {"), css.indexOf("}", css.indexOf("\n.cb {")));
+  const v = Object.fromEntries([...block.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]));
+  const backs = ["cb-bg", "cb-compact", "cb-mark"];
+  const fronts = ["cb-text", "text", "muted", ...Object.keys(v).filter((k) => k.startsWith("tk-"))];
+  assert.ok(fronts.length >= 10, "the token colours are declared in .cb");
+  for (const fg of fronts) for (const bg of backs) assert.ok(contrast(v[fg], v[bg]) >= 4.5, `${fg} on ${bg}: ${contrast(v[fg], v[bg]).toFixed(2)}`);
+  // line numbers: on plain lines only; a marked line's number uses --text
+  for (const bg of ["cb-bg", "cb-compact"]) assert.ok(contrast(v["cb-gutter"], v[bg]) >= 4.5, `cb-gutter on ${bg}`);
+  assert.ok(contrast(v.text, v["cb-mark-n"]) >= 4.5, "text on a marked line's number");
 });

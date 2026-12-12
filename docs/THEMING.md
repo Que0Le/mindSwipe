@@ -175,7 +175,7 @@ Done one step at a time; each step is a commit that looks the same in Midnight.
 
 1. **`theme.ts`** (the button part done in step 2):
    - `tokens()` also returns the role and component variables.
-   - The old names stay as aliases (`--surface` → `--raised` …), so no CSS breaks yet.
+   - The CSS kept its names (`--surface`, `--border`, `--bg` …); the roles above are what they mean. No aliases were needed.
    - Extend the tests.
 2. **Buttons — done:**
    - `css/buttons.css` holds every kind: `.btn-primary | -secondary | -ghost | -danger | -success | -warning`, plus `.btn-sm`. Each kind has hover, pressed, focus and disabled styles, and toggles use `aria-pressed`.
@@ -199,9 +199,14 @@ Done one step at a time; each step is a commit that looks the same in Midnight.
    - By default it says "follows cards", and its colour well shows the cards' colour. Picking a colour gives the frame its own, and the row gets a hex field and a ↺ button that goes back to following.
    - Going back with nothing else changed returns to the preset itself, not a "custom" copy of it.
    - The contrast line under the rows covers the frame's checks too.
-6. **Cleanup:**
-   - drop the old aliases once nothing uses them;
-   - the hard-coded hex values left in CSS each get a role, or a comment saying why not. Most of the 69 are already justified: the `:root` defaults in `styles.css`, the code-block colours in `rich.css`, and the print and presenting styles in `class-page.css`.
+6. **Cleanup — done:**
+   - No aliases to drop: the migration kept the old names as the real ones.
+   - Every colour written into the CSS is now one of three things, and a test enforces it:
+     - a variable declaration (the theme's in `:root` and presenting mode, the code block's own in `.cb`);
+     - black, for shadows, the dimming behind dialogs and fade masks, which are black in every theme;
+     - marked `/* fixed: why */`: print styles, the white switch knob, a white backing for transparent graphs, and the kind labels (open question 2).
+   - The code block's colours are named variables on `.cb` (`--cb-bg`, `--tk-keyword` …), and a test checks each at 4.5:1 on the code backgrounds. That found the line numbers at 3.2:1 and comments on a highlighted line at 3.8:1; both are lighter now (`#84848f`, `#8e8e9a`).
+   - Made to follow the theme: the green glow on a right answer (`--right`), the knob on a switched-on toggle (`--on-accent`), the row lines in presenting mode, and the kind labels' edges (their own colour, faded).
 
 **Outside the theme on purpose:**
 - **Code blocks** stay dark in every theme.
