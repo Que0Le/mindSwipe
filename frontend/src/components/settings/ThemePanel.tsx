@@ -35,7 +35,19 @@ export default function ThemePanel() {
     if (hex) setTheme({ id: choice.id, custom: { ...base, [role]: hex } });
   };
 
-  const failing = checks(tokens(theme)).filter((c) => !c.ok);
+  // the frame: unset, it follows the cards; a colour here gives it its own
+  const setFrame = (value: string | null) => {
+    const { frame: _old, ...rest } = base;
+    const hex = value === null ? null : normHex(value);
+    // back to following, with nothing else changed: the preset again
+    const preset = themeById(choice.id).base;
+    const same = BASE_ROLES.every((r) => rest[r] === preset[r]) && !preset.frame;
+    if (value === null) setTheme({ id: choice.id, custom: same ? null : rest });
+    else if (hex) setTheme({ id: choice.id, custom: { ...rest, frame: hex } });
+  };
+
+  const all = tokens(theme);
+  const failing = checks(all).filter((c) => !c.ok);
 
   return (
     <aside className="th-panel" style={{ right: pos.right, bottom: pos.bottom }} aria-label="Theme">
@@ -52,8 +64,16 @@ export default function ThemePanel() {
         <h3 className="th-h3">Own colours</h3>
         <div className="th-roles">
           {BASE_ROLES.map((role) => (
-            <RoleField key={role} role={role} value={base[role]} onChange={(v) => setRole(role, v)} />
+            <RoleField key={role} label={ROLE_LABEL[role]} value={base[role]} onChange={(v) => setRole(role, v)} />
           ))}
+          <RoleField
+            label="Frame"
+            note="header, tabs, sidebar"
+            value={base.frame ?? all.frame}
+            following={!base.frame}
+            onChange={setFrame}
+            onFollow={() => setFrame(null)}
+          />
         </div>
         <p className={`th-checks ${failing.length ? "bad" : ""}`}>
           {failing.length === 0
@@ -73,8 +93,18 @@ export default function ThemePanel() {
   );
 }
 
-/** One base colour: a colour well and its hex, both editable. */
-function RoleField({ role, value, onChange }: { role: BaseRole; value: string; onChange: (v: string) => void }) {
+/** One base colour: a colour well and its hex, both editable. With
+ *  `following`, the colour is not set but taken from the cards: the well
+ *  shows it, and picking a colour sets it; `onFollow` goes back. */
+function RoleField(props: {
+  label: string;
+  note?: string;
+  value: string;
+  onChange: (v: string) => void;
+  following?: boolean;
+  onFollow?: () => void;
+}) {
+  const { label, value, onChange } = props;
   const [text, setText] = useState(value);
   const hex = useRef<HTMLInputElement>(null);
   // follow changes from elsewhere (the colour well, a preset), not while typing here
@@ -82,22 +112,36 @@ function RoleField({ role, value, onChange }: { role: BaseRole; value: string; o
     if (document.activeElement !== hex.current) setText(value);
   }, [value]);
   return (
-    <label className="th-role">
-      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label={`${ROLE_LABEL[role]} colour`} />
-      <span className="th-role-name">{ROLE_LABEL[role]}</span>
-      <input
-        ref={hex}
-        className="th-hex"
-        value={text}
-        spellCheck={false}
-        aria-label={`${ROLE_LABEL[role]} hex`}
-        onChange={(e) => {
-          setText(e.target.value);
-          if (normHex(e.target.value)) onChange(e.target.value);
-        }}
-        onBlur={() => setText(value)}
-      />
-    </label>
+    <div className="th-role">
+      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label={`${label} colour`} />
+      <span className="th-role-name">
+        {label}
+        {props.note && <small>{props.note}</small>}
+      </span>
+      {props.following ? (
+        <span className="th-follow">follows cards</span>
+      ) : (
+        <>
+          {props.onFollow && (
+            <button className="btn-ghost btn-sm th-follow-btn" onClick={props.onFollow} aria-label="Follow cards" title="Follow cards: take the cards' colour again">
+              ↺
+            </button>
+          )}
+          <input
+            ref={hex}
+            className="th-hex"
+            value={text}
+            spellCheck={false}
+            aria-label={`${label} hex`}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (normHex(e.target.value)) onChange(e.target.value);
+            }}
+            onBlur={() => setText(value)}
+          />
+        </>
+      )}
+    </div>
   );
 }
 

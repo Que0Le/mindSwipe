@@ -185,6 +185,21 @@
 .th-role-name {
   flex: 1;
 }
+.th-role-name small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* the frame while it takes the cards' colour */
+.th-follow {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+}
+.th-follow-btn {
+  padding: 2px 7px;
+  font-size: 14px;
+}
 .th-hex {
   width: 84px;
   padding: 4px 8px;

@@ -195,7 +195,10 @@ Done one step at a time; each step is a commit that looks the same in Midnight.
    - `css/fields.css` holds one look for every text field, search box and select in the app: Sunken fill, strong edge, accent border plus a 1px accent ring on focus, Muted placeholders. It loads after the page styles; the page rules keep sizes and corners only. Their own focus rules are gone.
    - Chips: "due today" is now a warning chip (it was warning-coloured text on the plain chip, which a light theme could not keep readable). Picked Explore tags and tag chips in the editor take the brand text.
    - Not yet: the question-kind labels (open question 2).
-5. **Theme panel:** add the optional Frame colour, with "Follow cards" as the default.
+5. **Theme panel — done:** an eighth row, **Frame** ("header, tabs, sidebar"), under the seven colours.
+   - By default it says "follows cards", and its colour well shows the cards' colour. Picking a colour gives the frame its own, and the row gets a hex field and a ↺ button that goes back to following.
+   - Going back with nothing else changed returns to the preset itself, not a "custom" copy of it.
+   - The contrast line under the rows covers the frame's checks too.
 6. **Cleanup:**
    - drop the old aliases once nothing uses them;
    - the hard-coded hex values left in CSS each get a role, or a comment saying why not. Most of the 69 are already justified: the `:root` defaults in `styles.css`, the code-block colours in `rich.css`, and the print and presenting styles in `class-page.css`.
