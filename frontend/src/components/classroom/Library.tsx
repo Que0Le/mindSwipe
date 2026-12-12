@@ -1,30 +1,25 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { QSet, Question, Task } from "../../types";
 import { addToSet, cloneSet, deleteSet, getGroupTasks, getLibrary, getSetQuestions, refreshClone, setFromQuestions } from "../../api";
-import type { ClassResult } from "../../classResults";
 import { readText, writeText } from "../../storage";
 import type { ClassCtx } from "./Classroom";
 import QuestionView from "./QuestionView";
 import AssignDialog from "./AssignDialog";
 import Kebab, { type KebabItem } from "./Kebab";
-import { asTaskQuestion, keyFeedback, pct, plural, relDay } from "./format";
+import { asTaskQuestion, keyFeedback, plural } from "./format";
 import { errText } from "../../errors";
 import { useLoad } from "../useLoad";
-import Dialog from "./Dialog";
 import LibraryTree, { useLibraryTree } from "./LibraryTree";
 import SplitGutter from "./SplitGutter";
 import Switch from "./Switch";
 import { useClassResults } from "./useClassResults";
+import HandedOut, { type Use } from "./HandedOut";
+import ClassStats from "./ClassStats";
+import AddToDialog from "./AddToDialog";
 
 interface Props {
   ctx: ClassCtx;
   groupId: number | null;
-}
-
-/** Where a list went: one class, when (null: copied, not handed out yet). */
-interface Use {
-  groupId: number;
-  startsAt: string | null;
 }
 
 const TREE_W_KEY = "ms_lists_tree_w";
@@ -350,105 +345,5 @@ export default function Library({ ctx, groupId }: Props) {
       )}
       {toast && <div className="cls-toast">{toast}</div>}
     </div>
-  );
-}
-
-/** "handed out to 9C (2 days ago), 9B (not yet)", each a link to the class. */
-function HandedOut({ uses, ctx }: { uses: Use[]; ctx: ClassCtx }) {
-  if (uses.length === 0) return <>not handed out yet</>;
-  const parts: ReactNode[] = [];
-  uses.forEach((u, i) => {
-    const g = ctx.groups.find((x) => x.id === u.groupId);
-    if (i > 0) parts.push(i === uses.length - 1 ? " and " : ", ");
-    parts.push(
-      <span key={u.groupId}>
-        <button className="cls-link" onClick={() => ctx.go({ page: "group", groupId: u.groupId })}>
-          {g?.name ?? "a class"}
-        </button>{" "}
-        ({u.startsAt ? relDay(u.startsAt) : "not yet"})
-      </span>
-    );
-  });
-  return <>handed out to {parts}</>;
-}
-
-/** Under a card: how each class did on this question, overall and per part. */
-function ClassStats({ rows, labels, loading }: { rows: ClassResult[]; labels: string[]; loading: boolean }) {
-  const many = labels.length > 1;
-  return (
-    <div className="lib-stats">
-      <div className="lib-stats-head">How your classes did</div>
-      {rows.length === 0 && (loading ? "Loading…" : "Not handed out to any of your classes yet.")}
-      {rows.map((r) => {
-        const share = pct(r.earned, r.possible);
-        const answers = Math.max(0, ...r.parts.map((p) => p?.n ?? 0));
-        return (
-          <div className="lib-stat" key={r.groupId} title={r.modified ? "Edited for this class after handing out: parts may differ" : undefined}>
-            <span className="lib-stat-name">
-              {r.name}
-              {r.modified && " *"}
-            </span>
-            <span className="lib-bar">
-              <i style={{ width: `${share ?? 0}%` }} />
-            </span>
-            <span className="lib-stat-pct">{share == null ? "—" : `${share} %`}</span>
-            <span className="lib-stat-parts">
-              {share == null
-                ? "no answers yet"
-                : [
-                    many &&
-                      labels
-                        .map((l, i) => {
-                          const p = r.parts[i];
-                          return `${l} ${pct(p?.right ?? 0, p?.n ?? 0) ?? "–"}`;
-                        })
-                        .join(" · "),
-                    plural(answers, "answer"),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Which of my lists the picked questions go to (at the end). */
-function AddToDialog(props: {
-  lists: QSet[];
-  initial: number | null;
-  count: number;
-  onAdd: (setId: number) => void;
-  onClose: () => void;
-}) {
-  const ordered = [...props.lists].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const [to, setTo] = useState<number | null>(props.initial ?? ordered[0]?.id ?? null);
-  return (
-    <Dialog title="Add to list" onClose={props.onClose}>
-      <p className="cls-muted">
-        {plural(props.count, "question")} go to the end of the list, as copies you can edit.
-      </p>
-      <label className="fld">
-        <span>List</span>
-        <select value={to ?? ""} onChange={(e) => setTo(Number(e.target.value))} autoFocus>
-          {ordered.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.title}
-              {s.folder ? ` · ${s.folder}` : ""} ({s.questionCount})
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="author-actions">
-        <button className="btn-primary" disabled={to == null} onClick={() => to != null && props.onAdd(to)}>
-          Add
-        </button>
-        <button className="btn-ghost" onClick={props.onClose}>
-          Cancel
-        </button>
-      </div>
-    </Dialog>
   );
 }
