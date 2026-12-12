@@ -20,19 +20,26 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
   const [feedback, setFeedback] = useState<Record<number, PartFeedback> | null>(null);
   // The database refused an answer: the list closed while it was open here.
   const [refused, setRefused] = useState(false);
+  // Loading failed (no connection, …): say so instead of loading forever.
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    Promise.all([getTask(taskId), getMyFeedback(taskId).catch(() => [])]).then(([t, fb]) => {
-      if (!alive) return;
-      setTask(t);
-      setFeedback(byPart(fb));
-    });
+    Promise.all([getTask(taskId), getMyFeedback(taskId).catch(() => [])]).then(
+      ([t, fb]) => {
+        if (!alive) return;
+        setTask(t);
+        setFeedback(byPart(fb));
+      },
+      () => alive && setFailed(true)
+    );
     return () => {
       alive = false;
     };
   }, [taskId]);
 
+  if (failed)
+    return <Unavailable backLabel="← Home" onBack={onClose} message="Could not load this exercise list. Check the connection and try again." />;
   if (task === undefined || feedback === null) return <div className="splash">Loading…</div>;
   if (task === null) return <Unavailable backLabel="← Home" onBack={onClose} message="This exercise list is not available." />;
 
