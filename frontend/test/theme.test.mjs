@@ -81,3 +81,22 @@ test("styles.css declares every theme colour, with the default theme's value", (
     assert.equal(m[1], value, `--${name}`);
   }
 });
+
+test("the frame follows the cards unless a theme gives it its own colour", () => {
+  for (const th of THEMES) {
+    const t = tokens(th);
+    assert.equal(t.frame, t.surface, th.name);
+    assert.equal(t["frame-2"], t["surface-2"], th.name);
+    assert.equal(t["frame-line"], t.border, th.name);
+    assert.equal(t["frame-text"], t.text, th.name);
+    assert.equal(t["frame-muted"], t.muted, th.name);
+  }
+  // a dark header over a light page: the frame's text turns light and every rule holds
+  const base = { ...themeById("daylight").base, frame: "#1d1b3a" };
+  const t = tokens({ id: "x", name: "x", base });
+  assert.equal(t.frame, "#1d1b3a");
+  assert.ok(isLight(t["frame-text"]), "light text on the dark frame");
+  assert.equal(t.surface, "#ffffff", "the page's cards stay as they were");
+  const failing = checks(t).filter((c) => !c.ok);
+  assert.deepEqual(failing, [], failing.map((c) => `${c.label} ${c.ratio.toFixed(2)}`).join(", "));
+});

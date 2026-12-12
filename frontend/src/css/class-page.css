@@ -417,6 +417,16 @@ body.cls-presenting {
   --bad-text: #8a1c1c;
   --warn: #b45309;
   --due: #b45309;
+  --frame: #ffffff;
+  --frame-2: #ebebe8;
+  --frame-line: #c9c9c4;
+  --frame-text: #111113;
+  --frame-muted: #4b4b52;
+  --frame-accent: #4f46c8;
+  --frame-on-accent: #ffffff;
+  --frame-primary-hover: #463eb0;
+  --frame-accent-text: #3b34a0;
+  --frame-accent-soft: #e4e2f8;
   --primary-hover: #463eb0;
   --danger: #c62828;
   --on-danger: #ffffff;

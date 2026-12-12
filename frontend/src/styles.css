@@ -31,6 +31,17 @@
   --warning: #ffb871;
   --on-warning: #111113;
   --warning-hover: #ffc182;
+  /* the frame: top bar, classroom header, tab strips (see .topbar below) */
+  --frame: #161618;
+  --frame-2: #202023;
+  --frame-line: #2c2c30;
+  --frame-text: #f4f4f5;
+  --frame-muted: #a1a1aa;
+  --frame-accent: #6d64e8;
+  --frame-on-accent: #ffffff;
+  --frame-primary-hover: #6058cc;
+  --frame-accent-text: #bcb6ff;
+  --frame-accent-soft: #2a2550;
   /* The theme (themeStore.ts) sets all of these on <html>; these are the
      default theme's, for the moment before it runs. */
   --topbar-h: 52px;
@@ -63,6 +74,29 @@ body {
   position: relative;
 }
 
+/* ---------- the frame ----------
+   The top bar, the classroom header and the tab strip under a class share
+   one set of colours (docs/THEMING.md). Inside them the usual names mean
+   the frame's, so whatever sits there (buttons, the person menu, tabs)
+   follows the frame without colours of its own. */
+.topbar,
+.cls-top,
+.cls-tabs,
+.lib-tree {
+  --surface: var(--frame);
+  --surface-2: var(--frame-2);
+  --border: var(--frame-line);
+  --text: var(--frame-text);
+  --muted: var(--frame-muted);
+  --accent: var(--frame-accent);
+  --on-accent: var(--frame-on-accent);
+  --primary-hover: var(--frame-primary-hover);
+  --accent-text: var(--frame-accent-text);
+  --accent-soft: var(--frame-accent-soft);
+  background: var(--frame);
+  color: var(--frame-text);
+}
+
 /* ---------- top bar ---------- */
 .topbar {
   flex-shrink: 0;
@@ -70,8 +104,7 @@ body {
   display: flex;
   align-items: center;
   padding: 0 14px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--frame-line);
 }
 
 .brand {

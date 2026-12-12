@@ -1,5 +1,6 @@
-/* Exercise lists (Library): folder tree | resizable line | viewer. */
-/* --- Exercise lists (Library.tsx): folder tree | resizable line | viewer --- */
+/* Exercise lists (Library.tsx): folder tree | resizable line | viewer.
+   The tree is a sidebar in the frame's colours (styles.css maps the usual
+   names onto them inside it); its lists are plain rows, not cards. */
 .cls-body.cls-body-fill {
   position: relative;
   overflow: hidden;
@@ -13,7 +14,7 @@
   max-width: none;
   width: 100%;
   margin: 0;
-  padding: 12px 16px;
+  padding: 0;
   box-sizing: border-box;
   --lib-tint: color-mix(in srgb, var(--accent) 7%, var(--bg));
   --lib-line: color-mix(in srgb, var(--accent) 45%, var(--border));
@@ -32,10 +33,14 @@
   gap: 8px;
   min-width: 0;
   min-height: 0;
+  padding: 12px 0 0 12px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--frame-line);
 }
 .lib-tools {
   display: flex;
   gap: 6px;
+  padding-right: 12px;
 }
 .lib-search {
   flex: 1;
@@ -52,14 +57,11 @@
   outline: none;
   border-color: var(--accent);
 }
-.lib-tools .on {
-  border-color: var(--accent);
-  color: var(--text);
-}
 .lib-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+  padding-right: 12px;
 }
 .lib-tree .sort-select {
   align-self: flex-start;
@@ -69,7 +71,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0 6px 24px 0;
+  padding: 0 8px 24px 0;
   min-height: 0;
 }
 .lib-fold {
@@ -88,8 +90,13 @@
   cursor: pointer;
 }
 .lib-fold:hover {
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
+}
+.lib-fold:focus-visible,
+.lib-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .lib-fold.top {
   color: var(--text);
@@ -124,27 +131,27 @@
 .lib-items {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 2px 0 8px 18px;
+  gap: 1px;
+  padding: 0 0 6px 18px;
 }
+/* a list is a row; hover and the picked one take the current-tab colour */
 .lib-item {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1px;
   width: 100%;
   text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-box);
-  padding: 8px 12px;
+  background: none;
+  border: 0;
+  border-radius: var(--r-ctl);
+  padding: 6px 10px;
   color: var(--text);
   font: inherit;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 .lib-item:hover {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--surface-2) 60%, var(--surface));
 }
 .lib-item-title {
   font-size: 14px;
@@ -154,35 +161,30 @@
   font-size: 12px;
   color: var(--muted);
 }
+/* the picked list: the current-tab colour and an accent bar */
 .lib-item.on {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
-/* the selected list points at the viewer */
-.lib-item.on::after {
-  content: "";
-  position: absolute;
-  right: -1px;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 3px 0 0 3px;
-  background: var(--accent);
+.lib-item.on .lib-item-title {
+  font-weight: 600;
 }
 
 .lib-gutter {
   flex: none;
   width: 16px;
   display: flex;
-  justify-content: center;
   cursor: col-resize;
   touch-action: none;
   outline: none;
+  margin-left: -2px; /* its line over the tree's right border */
+  justify-content: flex-start;
 }
+/* the tree's border is the line; the gutter shows only while used */
 .lib-gutter i {
   width: 2px;
   border-radius: 2px;
-  background: var(--border);
+  background: transparent;
 }
 .lib-gutter:hover i,
 .lib-gutter:focus-visible i,
@@ -198,6 +200,7 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
+  margin: 12px 16px 12px 0;
   display: flex;
   flex-direction: column;
   background: var(--lib-tint);
@@ -406,14 +409,16 @@
 @media (max-width: 720px) {
   .lib-split {
     flex-direction: column;
-    gap: 12px;
   }
   .lib-tree {
     width: auto;
     max-height: 40%;
+    padding: 10px 0 0 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--frame-line);
   }
-  .lib-page {
-    padding: 10px;
+  .lib-viewer {
+    margin: 10px;
   }
   .lib-gutter {
     display: none;

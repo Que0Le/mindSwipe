@@ -63,7 +63,7 @@ Every part of the page belongs to exactly one role.
 | Role | Variables | Parts | Rule |
 |---|---|---|---|
 | Canvas | `--canvas`, `--canvas-text` | page behind content | background; text |
-| Frame | `--frame`, `--frame-text`, `--frame-muted`, `--frame-line` | top bar, Library folder tree, tab strips, any footer | Frame colour, or Cards when unset. Text is Text if it reads at 7:1, else black or white. The sidebar uses exactly the header's values, never its own. |
+| Frame | `--frame`, `--frame-2`, `--frame-line`, `--frame-text`, `--frame-muted`, `--frame-accent` (+ its button text, hover, soft and text shades) | top bar, classroom header, tab strip under a class, any footer or sidebar | Frame colour, or exactly the Cards values when unset. With its own colour: worked out like the page with the frame as background and cards. Text is Text if it reads at 7:1, else black or white. The accent is moved toward that text until it reaches 3:1. Inside a frame part the usual names (`--surface`, `--text`, `--accent` …) mean the frame's, so buttons and menus in it follow. |
 | Raised | `--raised`, `--raised-2`, `--line` | cards, list rows, dialogs, the theme panel, menus | Cards; `--raised-2` is one step toward Text (6 % dark, 7 % light). |
 | Sunken | `--sunken` | text inputs, search fields, code-like insets | between Background and Cards (dark: 40 % toward Cards; light: 60 % toward Background). |
 | Text tiers | `--text`, `--muted` | everywhere | muted is the existing `readableMuted`: always ≥ 4.5:1 on Raised. |
@@ -184,7 +184,11 @@ Done one step at a time; each step is a commit that looks the same in Midnight.
    - `.btn-go` is a size on `.btn-primary`, and the `.on` / `.cls-on` toggle classes are gone.
    - The Settings page shows a sample of every kind in the current theme.
    - The other `--accent` backgrounds are not buttons: a progress bar, a dot, a selection mark, a tag chip and the presenting switch. They belong to steps 3–4.
-3. **Frame:** the top bar, Library folder tree and tab strips (`.cls-tab`, `.topbar-nav`) go onto the Frame variables.
+3. **Frame — done:**
+   - `theme.ts` gives `ThemeBase` an optional `frame` and works out the frame colours. Tests cover two things: with no Frame colour set, the frame equals the cards in every preset, and a dark frame over Daylight keeps every contrast rule.
+   - That test found the brand colour at 2.4:1 on a dark frame, too faint, so a coloured frame gets its own accent, with matching button text and hover.
+   - In `styles.css`, `.topbar`, `.cls-top`, `.cls-tabs` and `.lib-tree` take the frame colours and map the usual names onto them. Presenting mode sets light frame colours.
+   - **The Library folder tree is a sidebar now.** It was a column of cards on the page background; it is a frame-coloured panel down the left edge with a frame line on its right, and its lists are plain rows. Hover gives a row a tint of the current-tab colour (`--frame-2`); the picked list takes that colour, an accent bar on its left and a bold title. The resize handle sits on the sidebar's edge and shows only while used. On a phone the sidebar sits above the viewer with a line under it. Two more checks cover it: muted text on `--frame-2` (the meta line of the picked list) and text on `--frame-accent-soft` (a tag chip in the sidebar), both 4.5:1.
 4. **Inputs and chips** go onto Sunken, `--line-strong` and the chip tones.
 5. **Theme panel:** add the optional Frame colour, with "Follow cards" as the default.
 6. **Cleanup:**

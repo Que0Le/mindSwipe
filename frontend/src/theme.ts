@@ -18,8 +18,12 @@ export interface ThemeBase {
   bad: string;
   /** Due soon, warnings. */
   warn: string;
+  /** The frame: top bar, classroom header, tab strips. Unset, it follows
+   *  the cards exactly. */
+  frame?: string;
 }
-export type BaseRole = keyof ThemeBase;
+/** The colours every theme sets (the frame is optional; the panel adds it later). */
+export type BaseRole = Exclude<keyof ThemeBase, "frame">;
 export const BASE_ROLES: readonly BaseRole[] = ["bg", "surface", "text", "accent", "good", "bad", "warn"];
 export const ROLE_LABEL: Record<BaseRole, string> = {
   bg: "Background",
@@ -71,6 +75,18 @@ export interface Tokens {
   warning: string;
   "on-warning": string;
   "warning-hover": string;
+  // the frame (top bar, classroom header, tab strips): inside it CSS maps
+  // the usual names onto these, so whatever sits in the frame follows it
+  frame: string;
+  "frame-2": string;
+  "frame-line": string;
+  "frame-text": string;
+  "frame-muted": string;
+  "frame-accent": string;
+  "frame-on-accent": string;
+  "frame-primary-hover": string;
+  "frame-accent-text": string;
+  "frame-accent-soft": string;
 }
 
 // ---------- colour maths ----------
@@ -139,9 +155,53 @@ function readableMuted(text: string, bg: string, surface: string, share: number)
 
 /** All of a theme's colours, the derived ones worked out from the base. */
 export function tokens(theme: Theme): Tokens {
+  const page = pageTokens(theme);
+  return { ...page, ...frameTokens(theme.base, page) };
+}
+
+type FrameKey =
+  | "frame"
+  | "frame-2"
+  | "frame-line"
+  | "frame-text"
+  | "frame-muted"
+  | "frame-accent"
+  | "frame-on-accent"
+  | "frame-primary-hover"
+  | "frame-accent-text"
+  | "frame-accent-soft";
+
+/** The frame's colours: the cards' own when the theme sets no frame colour;
+ *  else worked out the same way as the page's, with the frame as both
+ *  background and cards, text that reads on it, and the accent moved toward
+ *  that text until it stands out (3:1) for focus rings and button edges. */
+function frameTokens(base: ThemeBase, page: Omit<Tokens, FrameKey>): Pick<Tokens, FrameKey> {
+  let t = page;
+  if (base.frame) {
+    const frame = base.frame;
+    const text = contrast(base.text, frame) >= 7 ? base.text : textOn(frame);
+    let accent = base.accent;
+    for (let s = 0.1; contrast(accent, frame) < 3 && s <= 1; s += 0.1) accent = mix(base.accent, text, s);
+    t = pageTokens({ id: "frame", name: "frame", base: { ...base, bg: frame, surface: frame, text, accent } });
+  }
+  return {
+    frame: t.surface,
+    "frame-2": t["surface-2"],
+    "frame-line": t.border,
+    "frame-text": t.text,
+    "frame-muted": t.muted,
+    "frame-accent": t.accent,
+    "frame-on-accent": t["on-accent"],
+    "frame-primary-hover": t["primary-hover"],
+    "frame-accent-text": t["accent-text"],
+    "frame-accent-soft": t["accent-soft"],
+  };
+}
+
+function pageTokens(theme: Theme): Omit<Tokens, FrameKey> {
   const { bg, surface, text, accent, good, bad, warn } = theme.base;
   const light = isLight(bg);
-  const derived: Tokens = {
+  const derived: Omit<Tokens, FrameKey> = {
     bg,
     surface,
     "surface-2": mix(surface, text, light ? 0.07 : 0.06),
@@ -206,6 +266,15 @@ export function checks(t: Tokens): Check[] {
     rule("Right on cards", t.good, t.surface, 3),
     rule("Wrong on cards", t.bad, t.surface, 3),
     rule("Warning on cards", t.warn, t.surface, 3),
+    rule("Text on the frame", t["frame-text"], t.frame, 7),
+    rule("Text on the frame's current tab", t["frame-text"], t["frame-2"], 4.5),
+    rule("Muted text on the frame", t["frame-muted"], t.frame, 4.5),
+    rule("Muted text on the frame's current row", t["frame-muted"], t["frame-2"], 4.5),
+    rule("Text on a picked chip in the frame", t["frame-text"], t["frame-accent-soft"], 4.5),
+    rule("Accent text on the frame", t["frame-accent-text"], t.frame, 4.5),
+    rule("Accent on the frame", t["frame-accent"], t.frame, 3),
+    rule("Button text on the frame's accent", t["frame-on-accent"], t["frame-accent"], 4.5),
+    rule("Button text on the frame's accent, hover", t["frame-on-accent"], t["frame-primary-hover"], 4.5),
   ];
 }
 
