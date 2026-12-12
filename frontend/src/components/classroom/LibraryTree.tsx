@@ -205,8 +205,22 @@ function Fold(props: { open: boolean; onToggle: () => void; label: string; count
       <span className="lib-chev" aria-hidden="true">
         ▸
       </span>
+      {!props.top && <FolderIcon open={props.open} />}
       <span className="lib-fold-label">{props.label}</span>
       <span className="lib-count">{props.count}</span>
     </button>
+  );
+}
+
+/** A folder, open or shut; drawn in the text's colour. */
+function FolderIcon(props: { open: boolean }) {
+  return (
+    <svg className="lib-ficon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
+      {props.open ? (
+        <path d="M1.5 4.5v8h11l2-5.5H4.5l-2 5.5M1.5 4.5V3h4l1.5 1.5h5V7" />
+      ) : (
+        <path d="M1.5 3h4l1.5 1.5h7.5v8h-13z" />
+      )}
+    </svg>
   );
 }
