@@ -64,7 +64,7 @@ export default function ThemePanel() {
         <PaletteImport light={isLight(base.bg)} onUse={(hexes, light) => setTheme({ id: choice.id, custom: baseFromPalette(hexes, light, light === isLight(base.bg) ? base : themeById(light ? "daylight" : "midnight").base) })} />
 
         {choice.custom && (
-          <button className="btn-ghost btn-sm th-reset" onClick={() => setTheme({ id: choice.id, custom: null })}>
+          <button className="btn-secondary btn-sm th-reset" onClick={() => setTheme({ id: choice.id, custom: null })}>
             Back to {themeById(choice.id).name}
           </button>
         )}

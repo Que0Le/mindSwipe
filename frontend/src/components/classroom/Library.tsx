@@ -264,16 +264,16 @@ export default function Library({ ctx, groupId }: Props) {
               <Switch checked={showStats} onChange={setShowStats}>
                 Show class results
               </Switch>
-              <button className={`btn-ghost btn-sm ${selecting ? "on" : ""}`} aria-pressed={selecting} onClick={() => setSelecting((v) => !v)}>
+              <button className="btn-secondary btn-sm" aria-pressed={selecting} onClick={() => setSelecting((v) => !v)}>
                 {selecting ? "Done picking" : "Pick questions"}
               </button>
               <span className="cls-grow" />
               {cur.packId ? (
-                <button className="btn-ghost btn-sm" onClick={() => clone(cur)}>
+                <button className="btn-secondary btn-sm" onClick={() => clone(cur)}>
                   Copy to my library
                 </button>
               ) : (
-                <button className="btn-ghost btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId })}>
+                <button className="btn-secondary btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId })}>
                   Edit
                 </button>
               )}
@@ -306,10 +306,10 @@ export default function Library({ ctx, groupId }: Props) {
             {plural(basket.length, "question")} picked
           </span>
           <span className="cls-actions">
-            <button className="btn-ghost btn-sm" onClick={() => setBasket([])}>
+            <button className="btn-secondary btn-sm" onClick={() => setBasket([])}>
               Clear
             </button>
-            <button className="btn-ghost btn-sm" onClick={() => setAddingTo(true)} disabled={!sets?.some((s) => s.mine)}>
+            <button className="btn-secondary btn-sm" onClick={() => setAddingTo(true)} disabled={!sets?.some((s) => s.mine)}>
               Add to list …
             </button>
             <button className="btn-primary btn-sm" onClick={saveBasket}>

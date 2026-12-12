@@ -98,7 +98,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         />
         <TagsInput tags={draft.tags} onChange={(tags) => update((d) => ({ ...d, tags }))} />
         <span className="cls-edtools">
-          <button className="btn-ghost btn-sm" onClick={() => setShowImport((v) => !v)}>
+          <button className="btn-secondary btn-sm" onClick={() => setShowImport((v) => !v)}>
             {showImport ? "Hide import" : "Import LaTeX"}
           </button>
           <EditTips />
@@ -158,12 +158,12 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
           {saving ? "Saving…" : "Save"}
         </button>
         {ctx.groups.length > 0 && (
-          <button className="btn-ghost" disabled={saving || missing.length > 0} onClick={() => save(true)}>
+          <button className="btn-secondary" disabled={saving || missing.length > 0} onClick={() => save(true)}>
             Save and hand out
           </button>
         )}
         <button
-          className="btn-ghost"
+          className="btn-secondary"
           onClick={() => {
             if (!dirty || window.confirm("Leave without saving?")) go({ page: "library", groupId });
           }}
@@ -284,7 +284,7 @@ function ImportPanel({ onImport }: { onImport: (r: ImportResult) => void }) {
       <div className="cls-row">
         <span>
           <input ref={fileRef} type="file" accept=".tex,text/x-tex,text/plain" hidden onChange={(e) => readFile(e.target.files?.[0])} />
-          <button className="btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
+          <button className="btn-secondary btn-sm" onClick={() => fileRef.current?.click()}>
             Choose file…
           </button>
         </span>

@@ -17,6 +17,20 @@
   /* error text */
   --bad-text: #ffd0d0;
   --warn: #ffb871;
+  /* due soon / extra; a right answer once shown */
+  --due: #e0a13a;
+  --right: #27a463;
+  /* buttons (css/buttons.css): background, text on it, hover */
+  --primary-hover: #6058cc;
+  --danger: #f05a5a;
+  --on-danger: #111113;
+  --danger-hover: #f26e6e;
+  --success: #34c77b;
+  --on-success: #111113;
+  --success-hover: #4cce8b;
+  --warning: #ffb871;
+  --on-warning: #111113;
+  --warning-hover: #ffc182;
   /* The theme (themeStore.ts) sets all of these on <html>; these are the
      default theme's, for the moment before it runs. */
   --topbar-h: 52px;
@@ -339,16 +353,12 @@ body {
   font-size: 11px;
   color: var(--muted);
 }
+/* the "Go" next to the topic search: a primary button, a bit smaller */
 .btn-go {
   flex-shrink: 0;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  border-radius: 11px;
   padding: 10px 14px;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
 }
 
 /* ---------- topic search + chips ---------- */
@@ -664,30 +674,6 @@ body {
   display: flex;
   gap: 10px;
   margin-top: 4px;
-}
-.btn-primary {
-  background: var(--accent);
-  border: none;
-  border-radius: var(--r-box);
-  padding: 11px 20px;
-  color: var(--on-accent);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-.btn-ghost {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-box);
-  padding: 11px 18px;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
 }
 .form-error {
   color: var(--bad-text);

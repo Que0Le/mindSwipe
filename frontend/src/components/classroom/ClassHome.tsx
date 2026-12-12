@@ -121,7 +121,7 @@ export default function ClassHome({ ctx, period }: { ctx: ClassCtx; period: stri
             <button className="btn-primary" disabled={!name.trim()} onClick={add}>
               Create
             </button>
-            <button className="btn-ghost" onClick={() => setAdding(false)}>
+            <button className="btn-secondary" onClick={() => setAdding(false)}>
               Cancel
             </button>
           </div>

@@ -110,7 +110,7 @@ export default function TaskEditor({ ctx, taskId, groupId }: Props) {
           {saving ? "Saving…" : "Save"}
         </button>
         <button
-          className="btn-ghost"
+          className="btn-secondary"
           onClick={() => {
             if (dirty && !window.confirm("Leave without saving?")) return;
             window.close(); // works when opened with "Edit in new tab"

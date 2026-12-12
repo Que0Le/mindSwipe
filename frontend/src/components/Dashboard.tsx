@@ -105,7 +105,7 @@ export default function Dashboard({
             {t.groupName ? ` · ${t.groupName}` : ""}
           </span>
         </div>
-        <button className="btn-go" onClick={() => onOpenTask(t.id)}>
+        <button className="btn-primary btn-go" onClick={() => onOpenTask(t.id)}>
           {closed || answered === parts ? "Review" : answered === 0 ? "Start" : "Resume"}
         </button>
         <Kebab

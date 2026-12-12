@@ -155,7 +155,7 @@ export default function ExerciseLists(props: { ctx: ClassCtx; group: ClassGroup;
           onChange={(e) => setFilter(e.target.value)}
         />
         <button
-          className={`btn-ghost btn-sm ${all ? "cls-on" : ""}`}
+          className="btn-secondary btn-sm"
           aria-pressed={all}
           onClick={() => (all ? hideAnswers() : setAll(true))}
         >

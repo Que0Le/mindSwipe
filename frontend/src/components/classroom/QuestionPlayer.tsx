@@ -225,7 +225,7 @@ export default function QuestionPlayer(props: PlayerProps) {
         </button>
       )}
       {props.summaryActions}
-      <button className="btn-ghost" onClick={props.onClose}>
+      <button className="btn-secondary" onClick={props.onClose}>
         {props.closeLabel}
       </button>
     </div>
@@ -298,7 +298,7 @@ export default function QuestionPlayer(props: PlayerProps) {
               {props.closedNote}
               {questionBlock(questions[index])}
               <div className="tp-actions">
-                <button className="btn-ghost" disabled={index === 0} onClick={() => goTo(index - 1)}>
+                <button className="btn-secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>
                   ← Back
                 </button>
                 {openParts(questions[index]).length > 0 ? (

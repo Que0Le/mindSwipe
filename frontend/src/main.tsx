@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "katex/dist/katex.min.css";
 import "./styles.css";
+import "./css/buttons.css";
 import "./rich.css";
 import "./css/classroom.css";
 import "./css/class-home.css";

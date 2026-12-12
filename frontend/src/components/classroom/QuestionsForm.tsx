@@ -97,13 +97,13 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
               <strong>Question {qi + 1}</strong>
               {!locked && (
                 <span className="cls-actions">
-                  <button className="btn-ghost btn-sm" disabled={qi === 0} onClick={() => moveQ(qi, -1)} aria-label="Move up">
+                  <button className="btn-secondary btn-sm" disabled={qi === 0} onClick={() => moveQ(qi, -1)} aria-label="Move up">
                     ↑
                   </button>
-                  <button className="btn-ghost btn-sm" disabled={qi === questions.length - 1} onClick={() => moveQ(qi, 1)} aria-label="Move down">
+                  <button className="btn-secondary btn-sm" disabled={qi === questions.length - 1} onClick={() => moveQ(qi, 1)} aria-label="Move down">
                     ↓
                   </button>
-                  <button className="btn-ghost btn-sm" onClick={() => onChange((qs) => qs.filter((_, i) => i !== qi))}>
+                  <button className="btn-secondary btn-sm" onClick={() => onChange((qs) => qs.filter((_, i) => i !== qi))}>
                     Remove
                   </button>
                 </span>
@@ -309,7 +309,7 @@ export default function QuestionsForm({ questions, onChange, topic = "", locked 
 
         {!locked && (
           <button
-            className="btn-ghost"
+            className="btn-secondary"
             onClick={() => {
               onChange((qs) => [...qs, blankQuestion(topic)]);
               setFocused(questions.length);

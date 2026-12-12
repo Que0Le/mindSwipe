@@ -252,7 +252,7 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
       summaryActions={
         Object.keys(feedback).length > 0 && (
           <button
-            className="btn-ghost"
+            className="btn-secondary"
             onClick={() => {
               setFeedback({});
               setRound((r) => r + 1);

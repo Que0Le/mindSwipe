@@ -127,7 +127,7 @@ export default function EditTips() {
   const tip = (tex: string) => ({ tex, copied: copied === tex, onCopy: () => copy(tex) });
   return (
     <>
-      <button className="btn-ghost btn-sm" onClick={() => setOpen(true)}>
+      <button className="btn-secondary btn-sm" onClick={() => setOpen(true)}>
         Edit tips
       </button>
       {open && (
@@ -188,7 +188,7 @@ export default function EditTips() {
             <Tip kind="sample" {...tip(EXAMPLE_TEX)} />
           </div>
           <div className="author-actions">
-            <button className="btn-ghost" onClick={() => setOpen(false)}>
+            <button className="btn-secondary" onClick={() => setOpen(false)}>
               Close
             </button>
           </div>

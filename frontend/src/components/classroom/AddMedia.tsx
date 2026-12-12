@@ -55,7 +55,7 @@ export default function AddMedia({ tenantId, onToken }: { tenantId: number; onTo
         <button
           key={k}
           type="button"
-          className="btn-ghost btn-sm"
+          className="btn-secondary btn-sm"
           disabled={busy !== null}
           title={KINDS[k].title}
           onClick={() => open(k)}

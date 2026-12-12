@@ -147,7 +147,7 @@ export default function GroupPage({ ctx, group, tab }: Props) {
         ) : (
           <div className="cls-hidden">
             <p className="cls-muted">Hidden, because this tab shows who is behind.</p>
-            <button className="btn-ghost" onClick={() => setShown(true)}>
+            <button className="btn-secondary" onClick={() => setShown(true)}>
               Show
             </button>
             <p className="cls-muted">Tip: double-click the tab to open it shown.</p>

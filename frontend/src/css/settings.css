@@ -265,6 +265,11 @@
 .st-head .cls-h2 {
   margin: 0;
 }
+.st-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .st-note {
   margin: 0;
   font-size: 13px;

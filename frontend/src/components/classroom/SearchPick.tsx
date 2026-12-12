@@ -82,7 +82,7 @@ export default function SearchPick<T>({ items, label, text, extra, sub, keyOf, e
           </div>
         )}
       </div>
-      <button className="btn-ghost" disabled={disabled || !target} onClick={add}>
+      <button className="btn-secondary" disabled={disabled || !target} onClick={add}>
         Add
       </button>
     </>

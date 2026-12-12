@@ -36,11 +36,22 @@ export default function Settings({ onClose }: { onClose: () => void }) {
               </h2>
               <span className="cls-muted">{theme.name}</span>
               <span className="cls-grow" />
-              <button className="btn-ghost btn-sm" onClick={() => setThemePanel(true)}>
+              <button className="btn-secondary btn-sm" onClick={() => setThemePanel(true)}>
                 Own colours…
               </button>
             </div>
             <ThemePicker large />
+            {/* how the theme paints each kind of button; a sample, so it does nothing */}
+            <div className="st-buttons" aria-label="Buttons in this theme" role="group">
+              <button className="btn-primary btn-sm" tabIndex={-1}>Save</button>
+              <button className="btn-secondary btn-sm" tabIndex={-1}>Cancel</button>
+              <button className="btn-ghost btn-sm" tabIndex={-1}>More</button>
+              <button className="btn-danger btn-sm" tabIndex={-1}>Delete</button>
+              <button className="btn-success btn-sm" tabIndex={-1}>Done</button>
+              <button className="btn-warning btn-sm" tabIndex={-1}>Overwrite</button>
+              <button className="btn-secondary btn-sm" tabIndex={-1} aria-pressed="true">On</button>
+              <button className="btn-primary btn-sm" tabIndex={-1} disabled>Not yet</button>
+            </div>
             <p className="cls-muted st-note">
               Every theme keeps text easy to read (WCAG contrast). With own colours the floating box tells you when it isn't. You
               can also open it from the menu under your name, on any page.

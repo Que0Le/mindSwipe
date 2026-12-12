@@ -138,7 +138,7 @@ export default function LibraryTree(props: {
         />
         {t.allTags.length > 0 && (
           <button
-            className={`btn-ghost btn-sm ${t.showTags || t.tagFilter.size ? "on" : ""}`}
+            className="btn-secondary btn-sm"
             aria-pressed={t.showTags}
             onClick={() => t.setShowTags((v) => !v)}
             title="Filter by tag"

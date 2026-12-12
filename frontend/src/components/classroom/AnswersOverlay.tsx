@@ -47,7 +47,7 @@ export default function AnswersOverlay({
       <div className="tool-modal cls-overlay" role="dialog" aria-label="Answers" onClick={(e) => e.stopPropagation()}>
         <div className="cls-row">
           <h2>{overlay.kind === "who" ? `${t.title}: question ${overlay.question.no}` : `${t.title}: progress`}</h2>
-          <button className="btn-ghost btn-sm" onClick={onClose}>
+          <button className="btn-secondary btn-sm" onClick={onClose}>
             Close
           </button>
         </div>

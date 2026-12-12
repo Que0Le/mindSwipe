@@ -14,7 +14,7 @@ function Buttons(props: { busy: boolean; label: string; onSave: () => void; onCl
       <button className="btn-primary" disabled={props.busy || props.disabled} onClick={props.onSave}>
         {props.busy ? "Saving…" : props.label}
       </button>
-      <button className="btn-ghost" onClick={props.onClose}>
+      <button className="btn-secondary" onClick={props.onClose}>
         Cancel
       </button>
     </div>

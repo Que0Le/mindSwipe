@@ -1,7 +1,8 @@
 // Run: npm test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { THEMES, tokens, checks, contrast, mix, normHex, parsePalette, baseFromPalette, themeById, isLight } from "../src/theme.ts";
+import { readFileSync } from "node:fs";
+import { THEMES, tokens, checks, contrast, mix, normHex, parsePalette, baseFromPalette, themeById, isLight, hoverOf, textOn } from "../src/theme.ts";
 
 test("every preset keeps the contrast rules (WCAG 2.2)", () => {
   for (const t of THEMES) {
@@ -57,4 +58,26 @@ test("a theme from a palette: darkest or lightest behind, readable text, a colou
   const light = baseFromPalette(hexes, true, themeById("daylight").base);
   assert.ok(isLight(light.bg));
   assert.ok(contrast(light.text, light.bg) >= 7);
+});
+
+test("a button's hover shade never reads worse than the button itself", () => {
+  // a spread of colours across hue and lightness
+  for (let r = 0; r < 256; r += 51)
+    for (let g = 0; g < 256; g += 51)
+      for (let b = 0; b < 256; b += 51) {
+        const bg = `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+        const fg = textOn(bg);
+        assert.ok(contrast(fg, hoverOf(bg, fg)) >= contrast(fg, bg) - 1e-9, bg);
+      }
+});
+
+test("styles.css declares every theme colour, with the default theme's value", () => {
+  // the values the page shows before themeStore runs, and the list of names CSS may use
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const root = css.slice(css.indexOf(":root"), css.indexOf("}"));
+  for (const [name, value] of Object.entries(tokens(themeById("midnight")))) {
+    const m = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`).exec(root);
+    assert.ok(m, `--${name} missing from :root`);
+    assert.equal(m[1], value, `--${name}`);
+  }
 });

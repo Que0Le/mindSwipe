@@ -117,7 +117,7 @@ export default function GroupStudents({ ctx, group }: Props) {
           disabled={busy}
           onAdd={add}
         />
-        <button className="btn-ghost" disabled={busy} onClick={() => setNewOpen((v) => !v)}>
+        <button className="btn-secondary" disabled={busy} onClick={() => setNewOpen((v) => !v)}>
           New student
         </button>
       </div>
@@ -129,10 +129,10 @@ export default function GroupStudents({ ctx, group }: Props) {
           <div className="cls-row">
             <strong>New logins: hand these out</strong>
             <span className="cls-actions">
-              <button className="btn-ghost btn-sm" onClick={() => window.print()}>
+              <button className="btn-secondary btn-sm" onClick={() => window.print()}>
                 Print
               </button>
-              <button className="btn-ghost btn-sm" onClick={() => setCreds([])}>
+              <button className="btn-secondary btn-sm" onClick={() => setCreds([])}>
                 Done
               </button>
             </span>
@@ -194,7 +194,7 @@ function NewStudents({ busy, onAdd, onCancel }: { busy: boolean; onAdd: (names: 
         <button className="btn-primary" disabled={busy || list.length === 0} onClick={() => onAdd(list)}>
           {busy ? "Adding…" : list.length > 1 ? `Add ${list.length} with logins` : "Add with login"}
         </button>
-        <button className="btn-ghost" onClick={onCancel}>
+        <button className="btn-secondary" onClick={onCancel}>
           Cancel
         </button>
       </div>

@@ -1,0 +1,122 @@
+/* Buttons: one set of kinds for the whole app (docs/THEMING.md).
+
+   .btn-primary    the main action: Save, Start, Check
+   .btn-secondary  every other action: Cancel, Edit, filters
+   .btn-ghost      quiet actions: no box until hovered
+   .btn-danger     Delete, Remove, Leave
+   .btn-success    Done, Mark right
+   .btn-warning    Reset password, Overwrite
+
+   Sizes: .btn-sm (toolbars, rows). Toggles set aria-pressed.
+
+   Colours come only from the theme (theme.ts works out the hover shades
+   and the text on each kind, and tests their contrast), so a page never
+   colours a button itself: it picks a kind. */
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-danger,
+.btn-success,
+.btn-warning {
+  border: 1px solid transparent;
+  border-radius: var(--r-box);
+  padding: 11px 18px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2; /* the page font's own is taller than the old Arial's */
+  cursor: pointer;
+}
+
+/* solid kinds: a filled background, the theme's readable text on it */
+.btn-primary,
+.btn-danger,
+.btn-success,
+.btn-warning {
+  padding: 11px 20px;
+  font-weight: 700;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+  border-color: var(--danger-hover);
+}
+.btn-success {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--on-success);
+}
+.btn-success:hover:not(:disabled) {
+  background: var(--success-hover);
+  border-color: var(--success-hover);
+}
+.btn-warning {
+  background: var(--warning);
+  border-color: var(--warning);
+  color: var(--on-warning);
+}
+.btn-warning:hover:not(:disabled) {
+  background: var(--warning-hover);
+  border-color: var(--warning-hover);
+}
+
+/* secondary: a card-coloured box with an edge */
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* ghost: text in the accent, a soft box only on hover */
+.btn-ghost {
+  background: none;
+  color: var(--accent-text);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+/* a toggle that is on */
+.btn-secondary[aria-pressed="true"],
+.btn-ghost[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* every kind: pressed, focus, disabled */
+:is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-success, .btn-warning):active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.3);
+}
+:is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-success, .btn-warning):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-success, .btn-warning):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* sizes */
+.btn-sm {
+  padding: 7px 13px;
+  font-size: 13px;
+}

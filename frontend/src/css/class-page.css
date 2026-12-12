@@ -288,10 +288,6 @@
   font: inherit;
   font-size: 14px;
 }
-.cls-on {
-  color: var(--good);
-  border-color: var(--good);
-}
 .cls-live {
   display: flex;
   align-items: center;
@@ -421,6 +417,16 @@ body.cls-presenting {
   --bad-text: #8a1c1c;
   --warn: #b45309;
   --due: #b45309;
+  --primary-hover: #463eb0;
+  --danger: #c62828;
+  --on-danger: #ffffff;
+  --danger-hover: #ae2323;
+  --success: #13804a;
+  --on-success: #ffffff;
+  --success-hover: #117141;
+  --warning: #b45309;
+  --on-warning: #ffffff;
+  --warning-hover: #9e4908;
   color-scheme: light;
   background: var(--bg);
   color: var(--text);

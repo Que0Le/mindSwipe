@@ -59,6 +59,18 @@ export interface Tokens {
   warn: string;
   due: string;
   right: string;
+  // buttons (styled in css/buttons.css): each solid kind has a background,
+  // its text, and a hover shade
+  "primary-hover": string;
+  danger: string;
+  "on-danger": string;
+  "danger-hover": string;
+  success: string;
+  "on-success": string;
+  "success-hover": string;
+  warning: string;
+  "on-warning": string;
+  "warning-hover": string;
 }
 
 // ---------- colour maths ----------
@@ -109,6 +121,10 @@ export const isLight = (hex: string) => luminance(hex) > 0.4;
 /** Near-white or near-black, whichever reads better on `bg`. */
 export const textOn = (bg: string) => (contrast(bg, "#ffffff") >= contrast(bg, "#111113") ? "#ffffff" : "#111113");
 
+/** A button's hover shade: `bg` moved away from its text colour (darker
+ *  under white text, lighter under dark), so hover never loses contrast. */
+export const hoverOf = (bg: string, fg: string) => mix(bg, isLight(fg) ? "#000000" : "#ffffff", 0.12);
+
 // ---------- tokens ----------
 
 /** Text faded toward the background by `share`, less where that would drop
@@ -144,6 +160,16 @@ export function tokens(theme: Theme): Tokens {
     warn,
     due: warn,
     right: good,
+    "primary-hover": hoverOf(accent, textOn(accent)),
+    danger: bad,
+    "on-danger": textOn(bad),
+    "danger-hover": hoverOf(bad, textOn(bad)),
+    success: good,
+    "on-success": textOn(good),
+    "success-hover": hoverOf(good, textOn(good)),
+    warning: warn,
+    "on-warning": textOn(warn),
+    "warning-hover": hoverOf(warn, textOn(warn)),
   };
   return { ...derived, ...theme.exact };
 }
@@ -169,6 +195,13 @@ export function checks(t: Tokens): Check[] {
     rule("Text on cards", t.text, t.surface, 7),
     rule("Muted text on cards", t.muted, t.surface, 4.5),
     rule("Button text on accent", t["on-accent"], t.accent, 4.5),
+    rule("Button text on accent, hover", t["on-accent"], t["primary-hover"], 4.5),
+    rule("Text on danger buttons", t["on-danger"], t.danger, 4.5),
+    rule("Text on danger buttons, hover", t["on-danger"], t["danger-hover"], 4.5),
+    rule("Text on success buttons", t["on-success"], t.success, 4.5),
+    rule("Text on success buttons, hover", t["on-success"], t["success-hover"], 4.5),
+    rule("Text on warning buttons", t["on-warning"], t.warning, 4.5),
+    rule("Text on warning buttons, hover", t["on-warning"], t["warning-hover"], 4.5),
     rule("Accent on cards", t.accent, t.surface, 3),
     rule("Right on cards", t.good, t.surface, 3),
     rule("Wrong on cards", t.bad, t.surface, 3),

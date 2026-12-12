@@ -68,7 +68,7 @@ export default function DueDialog({ task, onClose, onDone }: Props) {
         <button className="btn-primary" disabled={busy} onClick={save}>
           {busy ? "Saving…" : handOut ? "Hand out" : "Save"}
         </button>
-        <button className="btn-ghost" onClick={onClose}>
+        <button className="btn-secondary" onClick={onClose}>
           Cancel
         </button>
       </div>

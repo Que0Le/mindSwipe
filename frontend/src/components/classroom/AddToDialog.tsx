@@ -33,7 +33,7 @@ export default function AddToDialog(props: {
         <button className="btn-primary" disabled={to == null} onClick={() => to != null && props.onAdd(to)}>
           Add
         </button>
-        <button className="btn-ghost" onClick={props.onClose}>
+        <button className="btn-secondary" onClick={props.onClose}>
           Cancel
         </button>
       </div>

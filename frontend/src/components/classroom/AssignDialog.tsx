@@ -194,7 +194,7 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, initial
         <button className="btn-primary" disabled={busy || !chosen || targets.length === 0} onClick={send}>
           {busy ? "Handing out…" : targets.length > 1 ? `Hand out to ${targets.length} classes` : "Hand out"}
         </button>
-        <button className="btn-ghost" onClick={onClose}>
+        <button className="btn-secondary" onClick={onClose}>
           Cancel
         </button>
       </div>

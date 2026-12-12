@@ -53,7 +53,7 @@ export default function ClassLogin({ onClose, onSignedIn }: Props) {
           <button className="btn-primary" type="submit" disabled={busy || !user || !password}>
             {busy ? "Signing in…" : "Sign in"}
           </button>
-          <button className="btn-ghost" type="button" onClick={onClose}>
+          <button className="btn-secondary" type="button" onClick={onClose}>
             Cancel
           </button>
         </div>

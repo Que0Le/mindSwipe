@@ -14,10 +14,10 @@ the page exist only by habit:
   strips and dialogs each chose `--surface` or `--surface-2` on their own. If
   one rule switches to `--bg`, nothing notices.
 - **Buttons have no kinds.** `.btn-primary` (16 uses), `.btn-ghost` (29) and
-  `.btn-go` (1) exist, but a delete or warning button is built per page
-  (`.cls-warn` 8 times, `.cls-mfield-warn`), and `background: var(--accent)`
-  is written in 10 rules across 5 files. Hover, pressed and disabled are
-  defined per rule, or not at all.
+  `.btn-go` (1) exist. There are no danger, success or warning buttons:
+  destructive actions are red text in menus. Hover and focus are not defined
+  at all, pressed and disabled per rule, and the buttons use the browser's
+  Arial, not the page font. (Done: see Migration, step 2.)
 - **The busiest variables mean "kind of" things.** `--border` (87 uses),
   `--muted` (75) and `--text` (63) carry most of the look, as "a line" and
   "quiet text", not as part of any element.
@@ -81,7 +81,7 @@ disabled, focus**.
 | Kind | For | Background | Text | Hover |
 |---|---|---|---|---|
 | Primary | Save, Start, Hand out | Brand | black or white, whichever reads better | 12 % away from the text colour |
-| Secondary | Cancel, most actions | Raised | Text | `--raised-2` |
+| Secondary | Cancel, most actions | Raised | Muted (as before) | `--raised-2`, text turns Text |
 | Ghost | quiet actions, toolbars | none | Brand-text (`--accent-text`) | Brand-soft |
 | Danger | Delete, Remove, Leave | Wrong | black or white | 12 % away from the text |
 | Success | Done, Mark right | Right | black or white | 12 % away from the text |
@@ -173,14 +173,17 @@ Proposal: option 1. It is one more derived colour, and the test enforces it.
 
 Done one step at a time; each step is a commit that looks the same in Midnight.
 
-1. **`theme.ts`:**
+1. **`theme.ts`** (the button part done in step 2):
    - `tokens()` also returns the role and component variables.
    - The old names stay as aliases (`--surface` → `--raised` …), so no CSS breaks yet.
    - Extend the tests.
-2. **Buttons:**
-   - one set of classes `.btn` + `.btn-primary | -secondary | -ghost | -danger | -success | -warning`, `.btn-sm`;
-   - move `.btn-go`, `.cls-warn`, `.cls-mfield-warn`, `.topbar-act`, `.th-reset` and the 10 rules that paint `--accent` backgrounds onto them.
-   - This has the most copies and is the most visible.
+2. **Buttons — done:**
+   - `css/buttons.css` holds every kind: `.btn-primary | -secondary | -ghost | -danger | -success | -warning`, plus `.btn-sm`. Each kind has hover, pressed, focus and disabled styles, and toggles use `aria-pressed`.
+   - `theme.ts` adds `--primary-hover` and `--danger | --success | --warning` with `--on-*` and `--*-hover`, and the contrast test covers them. A test also checks that `styles.css :root` declares every theme colour with Midnight's value.
+   - The old `.btn-ghost` look was really Secondary, so all 29 uses were renamed. `.btn-ghost` is now the quiet kind from the table.
+   - `.btn-go` is a size on `.btn-primary`, and the `.on` / `.cls-on` toggle classes are gone.
+   - The Settings page shows a sample of every kind in the current theme.
+   - The other `--accent` backgrounds are not buttons: a progress bar, a dot, a selection mark, a tag chip and the presenting switch. They belong to steps 3–4.
 3. **Frame:** the top bar, Library folder tree and tab strips (`.cls-tab`, `.topbar-nav`) go onto the Frame variables.
 4. **Inputs and chips** go onto Sunken, `--line-strong` and the chip tones.
 5. **Theme panel:** add the optional Frame colour, with "Follow cards" as the default.
