@@ -6,6 +6,8 @@ export interface PersonaActions {
   onSwitch: (p: Persona) => void;
   /** Open the class-login dialog. */
   onClassLogin: () => void;
+  /** Go to the Settings page. */
+  onSettings: () => void;
 }
 
 export const PersonaActionsContext = createContext<PersonaActions | null>(null);

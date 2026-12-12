@@ -11,6 +11,11 @@ import "./css/editor.css";
 import "./css/class-page.css";
 import "./css/library.css";
 import "./explore.css";
+import "./css/settings.css";
+import { applyTheme } from "./themeStore";
+
+// the chosen colours before the first paint
+applyTheme();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

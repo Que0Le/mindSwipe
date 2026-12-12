@@ -13,9 +13,11 @@ import { errText } from "../../errors";
  *  page with Back / Next. Kept per device; later a choice per user, with more
  *  ways (one long page, …). */
 export type PlayerMode = "swipe" | "pages";
-const MODES: readonly PlayerMode[] = ["swipe", "pages"];
+/** Where the choice is kept on this device (also set on the Settings page). */
+export const PLAYER_MODE_KEY = "ms_player_mode";
+export const MODES: readonly PlayerMode[] = ["swipe", "pages"];
 /** Until the learner picks one: swipe on phones and touch screens. */
-const deviceMode = (): PlayerMode =>
+export const deviceMode = (): PlayerMode =>
   window.matchMedia("(pointer: coarse), (max-width: 720px)").matches ? "swipe" : "pages";
 
 export interface PlayerProps {
@@ -63,7 +65,7 @@ export default function QuestionPlayer(props: PlayerProps) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ q: number; text: string } | null>(null);
-  const [mode, switchMode] = useStoredChoice<PlayerMode>("ms_player_mode", MODES, deviceMode);
+  const [mode, switchMode] = useStoredChoice<PlayerMode>(PLAYER_MODE_KEY, MODES, deviceMode);
   const scroller = useRef<HTMLDivElement>(null);
   const [typing, setTyping] = useState(false);
 

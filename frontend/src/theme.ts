@@ -1,0 +1,275 @@
+// Colour themes: a few base colours per theme; the rest of the app's colours
+// (borders, muted text, soft backgrounds, text on buttons) are worked out
+// from them, so a custom theme needs only the base. Pure, so it is tested;
+// themeStore.ts applies and keeps the choice.
+
+/** The colours a theme is made of; each is a #rrggbb hex. */
+export interface ThemeBase {
+  /** The page behind everything. */
+  bg: string;
+  /** Cards, bars, dialogs. */
+  surface: string;
+  text: string;
+  /** Buttons, links, the current tab. */
+  accent: string;
+  /** Right answers, success. */
+  good: string;
+  /** Wrong answers, errors. */
+  bad: string;
+  /** Due soon, warnings. */
+  warn: string;
+}
+export type BaseRole = keyof ThemeBase;
+export const BASE_ROLES: readonly BaseRole[] = ["bg", "surface", "text", "accent", "good", "bad", "warn"];
+export const ROLE_LABEL: Record<BaseRole, string> = {
+  bg: "Background",
+  surface: "Cards and bars",
+  text: "Text",
+  accent: "Accent",
+  good: "Right",
+  bad: "Wrong",
+  warn: "Warning",
+};
+
+export interface Theme {
+  id: string;
+  name: string;
+  base: ThemeBase;
+  /** Exact values for some derived colours (the default keeps its look). */
+  exact?: Partial<Tokens>;
+}
+
+/** Every CSS variable a theme sets, without the leading "--". */
+export interface Tokens {
+  bg: string;
+  surface: string;
+  "surface-2": string;
+  border: string;
+  text: string;
+  muted: string;
+  accent: string;
+  "accent-soft": string;
+  "accent-text": string;
+  "on-accent": string;
+  good: string;
+  "good-soft": string;
+  bad: string;
+  "bad-soft": string;
+  "bad-text": string;
+  warn: string;
+  due: string;
+  right: string;
+}
+
+// ---------- colour maths ----------
+
+type Rgb = [number, number, number];
+
+/** "#abc", "abc", "#aabbcc" or "aabbcc" as "#aabbcc"; null when it is not a hex colour. */
+export function normHex(s: string): string | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s.trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+  return `#${h.toLowerCase()}`;
+}
+
+function rgb(hex: string): Rgb {
+  const h = normHex(hex) ?? "#000000";
+  return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
+}
+
+function toHex([r, g, b]: Rgb): string {
+  return `#${[r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** `a` with `share` (0–1) of `b` mixed in. */
+export function mix(a: string, b: string, share: number): string {
+  const x = rgb(a);
+  const y = rgb(b);
+  return toHex([0, 1, 2].map((i) => x[i] + (y[i] - x[i]) * share) as Rgb);
+}
+
+/** Relative luminance (WCAG 2). */
+export function luminance(hex: string): number {
+  const [r, g, b] = rgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio, 1 to 21. */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+export const isLight = (hex: string) => luminance(hex) > 0.4;
+
+/** Near-white or near-black, whichever reads better on `bg`. */
+export const textOn = (bg: string) => (contrast(bg, "#ffffff") >= contrast(bg, "#111113") ? "#ffffff" : "#111113");
+
+// ---------- tokens ----------
+
+/** Text faded toward the background by `share`, less where that would drop
+ *  under 4.5:1 on the cards. */
+function readableMuted(text: string, bg: string, surface: string, share: number): string {
+  for (let s = share; s > 0; s -= 0.05) {
+    const m = mix(text, bg, s);
+    if (contrast(m, surface) >= 4.5) return m;
+  }
+  return text;
+}
+
+/** All of a theme's colours, the derived ones worked out from the base. */
+export function tokens(theme: Theme): Tokens {
+  const { bg, surface, text, accent, good, bad, warn } = theme.base;
+  const light = isLight(bg);
+  const derived: Tokens = {
+    bg,
+    surface,
+    "surface-2": mix(surface, text, light ? 0.07 : 0.06),
+    border: mix(surface, text, light ? 0.22 : 0.14),
+    text,
+    muted: readableMuted(text, bg, surface, light ? 0.3 : 0.35),
+    accent,
+    "accent-soft": mix(bg, accent, light ? 0.14 : 0.25),
+    "accent-text": mix(accent, text, light ? 0.25 : 0.55),
+    "on-accent": textOn(accent),
+    good,
+    "good-soft": mix(bg, good, light ? 0.14 : 0.2),
+    bad,
+    "bad-soft": mix(bg, bad, light ? 0.12 : 0.2),
+    "bad-text": mix(bad, text, light ? 0.25 : 0.7),
+    warn,
+    due: warn,
+    right: good,
+  };
+  return { ...derived, ...theme.exact };
+}
+
+// ---------- rules ----------
+
+/** A rule a theme should keep, from WCAG 2.2: 4.5:1 for text, 3:1 for
+ *  large text and controls. */
+export interface Check {
+  label: string;
+  ratio: number;
+  min: number;
+  ok: boolean;
+}
+
+export function checks(t: Tokens): Check[] {
+  const rule = (label: string, a: string, b: string, min: number): Check => {
+    const ratio = contrast(a, b);
+    return { label, ratio, min, ok: ratio >= min };
+  };
+  return [
+    rule("Text on background", t.text, t.bg, 7),
+    rule("Text on cards", t.text, t.surface, 7),
+    rule("Muted text on cards", t.muted, t.surface, 4.5),
+    rule("Button text on accent", t["on-accent"], t.accent, 4.5),
+    rule("Accent on cards", t.accent, t.surface, 3),
+    rule("Right on cards", t.good, t.surface, 3),
+    rule("Wrong on cards", t.bad, t.surface, 3),
+    rule("Warning on cards", t.warn, t.surface, 3),
+  ];
+}
+
+// ---------- presets ----------
+
+export const DEFAULT_THEME_ID = "midnight";
+
+export const THEMES: readonly Theme[] = [
+  {
+    id: "midnight",
+    name: "Midnight",
+    base: { bg: "#0b0b0c", surface: "#161618", text: "#f4f4f5", accent: "#6d64e8", good: "#34c77b", bad: "#f05a5a", warn: "#ffb871" },
+    // the look the app always had
+    exact: {
+      "surface-2": "#202023",
+      border: "#2c2c30",
+      muted: "#a1a1aa",
+      "accent-soft": "#2a2550",
+      "accent-text": "#bcb6ff",
+      "on-accent": "#ffffff",
+      "good-soft": "#10351f",
+      "bad-soft": "#3a1414",
+      "bad-text": "#ffd0d0",
+      due: "#e0a13a",
+      right: "#27a463",
+    },
+  },
+  {
+    id: "daylight",
+    name: "Daylight",
+    base: { bg: "#f4f4f2", surface: "#ffffff", text: "#141416", accent: "#4f46c8", good: "#13804a", bad: "#c62828", warn: "#b45309" },
+  },
+  {
+    id: "ocean",
+    name: "Deep ocean",
+    base: { bg: "#08131f", surface: "#0f1d2e", text: "#e6eef8", accent: "#2f6fe0", good: "#3ccf91", bad: "#ff6b6b", warn: "#f2b84b" },
+  },
+  {
+    id: "forest",
+    name: "Forest",
+    base: { bg: "#0c1410", surface: "#14201a", text: "#e7f0ea", accent: "#237a50", good: "#5fd08f", bad: "#ef6f5e", warn: "#e9c46a" },
+  },
+  {
+    id: "paper",
+    name: "Paper",
+    base: { bg: "#f5efe3", surface: "#fffcf5", text: "#2b241c", accent: "#b5482a", good: "#2d7a46", bad: "#b3261e", warn: "#9a5b00" },
+  },
+  {
+    id: "blossom",
+    name: "Blossom",
+    base: { bg: "#fbf3f6", surface: "#ffffff", text: "#2a1d24", accent: "#b0175a", good: "#1f7a3e", bad: "#b42318", warn: "#9a5a00" },
+  },
+  {
+    id: "contrast",
+    name: "High contrast",
+    base: { bg: "#000000", surface: "#0b0b0b", text: "#ffffff", accent: "#ffd60a", good: "#4ade80", bad: "#ff7070", warn: "#ffb020" },
+  },
+];
+
+export const themeById = (id: string): Theme => THEMES.find((t) => t.id === id) ?? THEMES[0];
+
+// ---------- a palette from elsewhere ----------
+
+/** The hex colours in pasted text: "#264653, #2a9d8f", a list one per line,
+ *  or a palette link such as https://coolors.co/264653-2a9d8f-e9c46a. */
+export function parsePalette(text: string): string[] {
+  const found = text.match(/#?\b[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) ?? [];
+  // without "#", only with a digit in it: "facade" is a word, not a colour
+  const hexes = found
+    .filter((h) => h.startsWith("#") || /\d/.test(h))
+    .map(normHex)
+    .filter((h): h is string => h != null);
+  return [...new Set(hexes)];
+}
+
+function saturation(hex: string): number {
+  const [r, g, b] = rgb(hex);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  return max === 0 ? 0 : (max - min) / max;
+}
+
+/** A theme base from a palette: the darkest (or, for a light theme, the
+ *  lightest) colour as the background, the most colourful one that stands
+ *  out on the cards as the accent. Text is the palette's colour at the other
+ *  end if it reads well, else near-white or near-black. Right, wrong and
+ *  warning keep `from`'s, as they carry meaning. */
+export function baseFromPalette(hexes: string[], light: boolean, from: ThemeBase): ThemeBase {
+  if (hexes.length === 0) return from;
+  const byLum = [...hexes].sort((a, b) => luminance(a) - luminance(b));
+  const bg = light ? byLum[byLum.length - 1] : byLum[0];
+  const surface = light ? mix(bg, "#ffffff", 0.6) : mix(bg, "#ffffff", 0.05);
+  const far = light ? byLum[0] : byLum[byLum.length - 1];
+  const text = contrast(far, bg) >= 7 ? far : light ? "#141416" : "#f4f4f5";
+  const accents = hexes
+    .filter((h) => h !== bg && h !== text)
+    .sort((a, b) => saturation(b) - saturation(a));
+  const accent = accents.find((h) => contrast(h, surface) >= 3) ?? accents[0] ?? from.accent;
+  return { ...from, bg, surface, text, accent };
+}

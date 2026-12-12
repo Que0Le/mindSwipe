@@ -11,6 +11,14 @@
   --good-soft: #10351f;
   --bad: #f05a5a;
   --bad-soft: #3a1414;
+  /* text in the accent on a soft accent background; text on an accent button */
+  --accent-text: #bcb6ff;
+  --on-accent: #ffffff;
+  /* error text */
+  --bad-text: #ffd0d0;
+  --warn: #ffb871;
+  /* The theme (themeStore.ts) sets all of these on <html>; these are the
+     default theme's, for the moment before it runs. */
   --topbar-h: 52px;
   /* corners: boxes, buttons and fields; small controls */
   --r-box: 10px;
@@ -197,7 +205,7 @@ body {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #bcb6ff;
+  color: var(--accent-text);
   background: var(--accent-soft);
   padding: 3px 9px;
   border-radius: 999px;
@@ -307,11 +315,11 @@ body {
   padding: 4px 10px;
 }
 .due.overdue {
-  color: #ffd0d0;
+  color: var(--bad-text);
   background: var(--bad-soft);
 }
 .due.today {
-  color: #ffb871;
+  color: var(--warn);
 }
 
 .progress {
@@ -335,7 +343,7 @@ body {
   flex-shrink: 0;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: 11px;
   padding: 10px 14px;
   font-size: 14px;
@@ -386,7 +394,7 @@ body {
   background: var(--accent);
 }
 .persona-dot[data-role^="teacher"] {
-  background: #ffb871;
+  background: var(--warn);
 }
 .persona-pop {
   position: absolute;
@@ -425,6 +433,23 @@ body {
 }
 .persona-item.on {
   background: var(--surface);
+}
+.persona-sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--border);
+}
+/* Theme and Settings: an icon where the people have their dot */
+.persona-icon {
+  width: 10px;
+  flex: none;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.persona-plain {
+  padding-top: 7px;
+  padding-bottom: 7px;
 }
 .persona-item-text {
   display: flex;
@@ -528,7 +553,7 @@ body {
 }
 .seg-chip.on {
   background: var(--accent-soft);
-  color: #bcb6ff;
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 
@@ -645,7 +670,7 @@ body {
   border: none;
   border-radius: var(--r-box);
   padding: 11px 20px;
-  color: #fff;
+  color: var(--on-accent);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -665,7 +690,7 @@ body {
   cursor: pointer;
 }
 .form-error {
-  color: #ffd0d0;
+  color: var(--bad-text);
   font-size: 14px;
   margin: 0;
 }

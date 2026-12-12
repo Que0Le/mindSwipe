@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { PERSONAS, type Persona, currentPersonaKey } from "../auth";
 import { usePersonaActions } from "./personaActions";
+import { setThemePanel } from "../themeStore";
 
 // Demo affordance: jump between the seeded personas to show the same code behave
 // as Public visitor / Student / Teacher. Switching reloads the app.
 export default function PersonaSwitcher() {
-  const { onSwitch, onClassLogin } = usePersonaActions();
+  const { onSwitch, onClassLogin, onSettings } = usePersonaActions();
   const [open, setOpen] = useState(false);
   const activeKey = currentPersonaKey();
   // A class login shows its user name.
@@ -66,6 +67,34 @@ export default function PersonaSwitcher() {
                 {classLogin && <span className="persona-check">✓</span>}
               </button>
             )}
+            <div className="persona-sep" role="separator" />
+            <button
+              role="menuitem"
+              className="persona-item persona-plain"
+              onClick={() => {
+                setOpen(false);
+                setThemePanel(true);
+              }}
+            >
+              <span className="persona-icon" aria-hidden="true">◐</span>
+              <span className="persona-item-text">
+                <strong>Theme…</strong>
+                <small>Colours, here on any page</small>
+              </span>
+            </button>
+            <button
+              role="menuitem"
+              className="persona-item persona-plain"
+              onClick={() => {
+                setOpen(false);
+                onSettings();
+              }}
+            >
+              <span className="persona-icon" aria-hidden="true">⚙</span>
+              <span className="persona-item-text">
+                <strong>Settings</strong>
+              </span>
+            </button>
           </div>
         </>
       )}

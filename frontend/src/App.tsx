@@ -10,11 +10,14 @@ import ClassLogin from "./components/ClassLogin";
 import { PersonaActionsContext, type PersonaActions } from "./components/personaActions";
 import { errText } from "./errors";
 import { useLoad } from "./components/useLoad";
+import Settings from "./components/settings/Settings";
+import ThemePanel from "./components/settings/ThemePanel";
+import { useThemePanel } from "./themeStore";
 
 // The app: the classroom (classes, exercise lists, tasks) and Explore (public
 // sets). Each view has its own URL path, so pages are linkable, refreshable and
 // unwound one step at a time by the browser's Back button.
-type View = "dashboard" | "class" | "task" | "explore";
+type View = "dashboard" | "class" | "task" | "explore" | "settings";
 
 /** The view a path shows. Old paths (/swipe, /teach, /author) land on home. */
 function pathView(): View {
@@ -22,6 +25,7 @@ function pathView(): View {
   if (isClassPath(p)) return "class"; // /classes/..., /lists/...
   if (/^\/task\/\d+/.test(p)) return "task";
   if (p === "/explore" || p.startsWith("/explore/")) return "explore";
+  if (p === "/settings") return "settings";
   return "dashboard";
 }
 
@@ -40,14 +44,27 @@ async function switchPersona(p: Persona) {
   window.location.reload();
 }
 
+/** To the Settings page from anywhere: a new history entry that the page
+ *  switch (Pages' popstate handler) follows. */
+function openSettings() {
+  if (window.location.pathname === "/settings") return;
+  window.history.pushState({ ms: "settings" }, "", "/settings");
+  window.dispatchEvent(new PopStateEvent("popstate", { state: { ms: "settings" } }));
+}
+
 /** The app with what the top bar's person switcher needs: switching and
  *  the class-login dialog. */
 export default function App() {
   const [classLogin, setClassLogin] = useState(false);
-  const actions = useMemo<PersonaActions>(() => ({ onSwitch: switchPersona, onClassLogin: () => setClassLogin(true) }), []);
+  const themePanel = useThemePanel();
+  const actions = useMemo<PersonaActions>(
+    () => ({ onSwitch: switchPersona, onClassLogin: () => setClassLogin(true), onSettings: openSettings }),
+    []
+  );
   return (
     <PersonaActionsContext.Provider value={actions}>
       <Pages />
+      {themePanel && <ThemePanel />}
       {classLogin && <ClassLogin onClose={() => setClassLogin(false)} onSignedIn={() => window.location.reload()} />}
     </PersonaActionsContext.Provider>
   );
@@ -89,7 +106,7 @@ function Pages() {
       // the history entry's marker, else the URL (a bookmarked page)
       const ms = (e.state as { ms?: string } | null)?.ms ?? pathView();
       if (ms === "task") setTaskId(pathTaskId());
-      setView(ms === "class" || ms === "explore" || ms === "task" ? ms : "dashboard");
+      setView(ms === "class" || ms === "explore" || ms === "task" || ms === "settings" ? ms : "dashboard");
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -141,6 +158,14 @@ function Pages() {
     return (
       <div className="app">
         <Explore onClose={upToDashboard} />
+      </div>
+    );
+  }
+
+  if (view === "settings") {
+    return (
+      <div className="app">
+        <Settings onClose={upToDashboard} />
       </div>
     );
   }

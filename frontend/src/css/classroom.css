@@ -79,7 +79,7 @@
   line-height: 1.5;
 }
 .cls-warn {
-  color: #e5b567;
+  color: var(--warn);
   font-size: 13px;
 }
 .cls-box {

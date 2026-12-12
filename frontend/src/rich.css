@@ -6,7 +6,7 @@
 code.ic {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 0.88em;
-  background: #26262b;
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 5px;
   padding: 0 0.3em;
@@ -22,6 +22,11 @@ code.ic {
   white-space: normal;
   text-align: left;
   color: #d4d4d8;
+  /* code stays dark in every theme: its own colours inside */
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --border: #2c2c30;
+  --accent-soft: color-mix(in srgb, var(--accent) 30%, #121215);
 }
 .cb-bar {
   display: flex;
@@ -125,7 +130,7 @@ code.ic {
 /* in a choice: smaller, no toolbar, always wrapped */
 .cb-compact {
   margin: 2px 0;
-  background: rgba(0, 0, 0, 0.25);
+  background: #111113;
 }
 .cb-compact .cb-scroll {
   padding: 5px 0;
@@ -212,7 +217,7 @@ code.ic {
   border-radius: 50%;
   border: 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 15px;
   cursor: pointer;
 }

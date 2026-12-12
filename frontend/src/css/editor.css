@@ -352,7 +352,7 @@ textarea.cls-key {
 }
 .cls-tag-btn.on {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .cls-tag-btn.on small {
   color: inherit;
@@ -459,7 +459,7 @@ textarea.cls-key {
   color: var(--bad);
 }
 .cls-issues .warning {
-  color: #e5b567;
+  color: var(--warn);
 }
 .cls-issues .info {
   color: var(--good);
