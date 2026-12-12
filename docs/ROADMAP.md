@@ -604,6 +604,9 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [ ] "Accept this answer" on the results (a spelling the key missed)
 
 ### 5. Graded tests
+- [ ] **Question variants** (idea, parked): own numbers for every student, so
+      copying is useless and grading stays automatic. Options and the
+      recommended approach in [VARIANTS.md](VARIANTS.md)
 - [ ] Hidden until open, one attempt, time window, autosave and recovery
 - [ ] Review and override, points, grade table, release, export
 - [ ] Make-up tests and extra time
