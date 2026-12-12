@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
-import type { PartFeedback, Task } from "../../types";
+import { useState } from "react";
+import type { PartFeedback } from "../../types";
 import { getMyFeedback, getTask, submitAnswers } from "../../api";
 import QuestionPlayer from "./QuestionPlayer";
 import { Unavailable } from "./BackBar";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./format";
 import { errText } from "../../errors";
+import { useLoad } from "../useLoad";
 
 interface Props {
   taskId: number;
@@ -16,34 +17,22 @@ interface Props {
  *  for the working; the answer fields are the evidence. Past the due date the
  *  list is read-only: what was sent, nothing more. */
 export default function TaskPlayer({ taskId, onClose }: Props) {
-  const [task, setTask] = useState<Task | null | undefined>(undefined);
-  const [feedback, setFeedback] = useState<Record<number, PartFeedback> | null>(null);
+  const loaded = useLoad(
+    () => Promise.all([getTask(taskId), getMyFeedback(taskId).catch(() => [])]).then(([task, fb]) => ({ task, feedback: byPart(fb) })),
+    [taskId]
+  );
   // The database refused an answer: the list closed while it was open here.
   const [refused, setRefused] = useState(false);
+
   // Loading failed (no connection, …): say so instead of loading forever.
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    Promise.all([getTask(taskId), getMyFeedback(taskId).catch(() => [])]).then(
-      ([t, fb]) => {
-        if (!alive) return;
-        setTask(t);
-        setFeedback(byPart(fb));
-      },
-      () => alive && setFailed(true)
-    );
-    return () => {
-      alive = false;
-    };
-  }, [taskId]);
-
-  if (failed)
+  if (loaded.error)
     return <Unavailable backLabel="← Home" onBack={onClose} message="Could not load this exercise list. Check the connection and try again." />;
-  if (task === undefined || feedback === null) return <div className="splash">Loading…</div>;
+  if (!loaded.data) return <div className="splash">Loading…</div>;
+  const { task, feedback } = loaded.data;
   if (task === null) return <Unavailable backLabel="← Home" onBack={onClose} message="This exercise list is not available." />;
 
   const t = task;
+  const setFeedback = (f: Record<number, PartFeedback>) => loaded.setData((d) => d && { ...d, feedback: f });
   const closed = refused || isClosed(t.dueAt);
 
   return (
@@ -74,7 +63,7 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
           if (msg.includes("closed")) {
             setRefused(true);
             // the due date was moved while the list was open: show the real one
-            getTask(taskId).then((x) => x && setTask(x), () => {});
+            getTask(taskId).then((x) => x && loaded.setData((d) => d && { ...d, task: x }), () => {});
             throw new Error(""); // nothing to add: the list now shows as closed
           }
           throw new Error(msg || "Could not send. Check the connection and try again.");

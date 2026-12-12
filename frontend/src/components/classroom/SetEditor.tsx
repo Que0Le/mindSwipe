@@ -10,6 +10,7 @@ import { EXAMPLE_TEX } from "./exampleTex";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
 import { copyText, plural, useUnsavedWarning } from "./format";
 import { errText } from "../../errors";
+import { useLoad } from "../useLoad";
 
 interface Props {
   ctx: ClassCtx;
@@ -27,26 +28,27 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
   const [assignId, setAssignId] = useState<number | null>(null);
   const [showImport, setShowImport] = useState(false);
 
+  const saved = useLoad(
+    setId == null
+      ? null
+      : async (): Promise<SetDraft> => {
+          const [sets, questions] = await Promise.all([getLibrary(), getSetQuestions(setId)]);
+          const s = sets.find((x) => x.id === setId);
+          if (!s || !s.mine) throw new Error("Only your own lists can be edited. Copy a template to your library first.");
+          return { id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", tags: s.tags, subject: s.subject ?? "", questions };
+        },
+    [setId],
+    "Could not load the list."
+  );
   useEffect(() => {
-    if (setId == null) return;
-    let alive = true;
-    Promise.all([getLibrary(), getSetQuestions(setId)])
-      .then(([sets, questions]) => {
-        if (!alive) return;
-        const s = sets.find((x) => x.id === setId);
-        if (!s || !s.mine) return setError("Only your own lists can be edited. Copy a template to your library first.");
-        setDraft({ id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", tags: s.tags, subject: s.subject ?? "", questions });
-        go({ page: "set", setId, groupId, title: s.title }, true); // the saved title in the URL
-      })
-      .catch((e) => alive && setError(errText(e, "Could not load the list.")));
-    return () => {
-      alive = false;
-    };
-  }, [setId, groupId, go]);
+    if (!saved.data) return;
+    setDraft(saved.data);
+    go({ page: "set", setId, groupId, title: saved.data.title }, true); // the saved title in the URL
+  }, [saved.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useUnsavedWarning(dirty);
 
-  if (error && !draft) return <p className="form-error">{error}</p>;
+  if (saved.error && !draft) return <p className="form-error">{saved.error}</p>;
   if (!draft) return <p className="sec-empty">Loading…</p>;
   const missing = missingAnswers(draft.questions);
 

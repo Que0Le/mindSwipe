@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PartFeedback, PracticeSet, PublicSet, ReactionKind, Reactions } from "../../types";
+import type { PartFeedback, PublicSet, ReactionKind, Reactions } from "../../types";
 import { checkPractice, exploreSets, exploreTags, getPracticeSet, reactPart } from "../../api";
 import TopBar from "../TopBar";
 import QuestionPlayer from "../classroom/QuestionPlayer";
 import { Unavailable } from "../classroom/BackBar";
 import { shuffleQuestions } from "../../shuffle";
 import { errText } from "../../errors";
+import { useLoad } from "../useLoad";
 
 interface Props {
   onClose: () => void;
@@ -182,20 +183,11 @@ function SetCard({ set: s, onOpen }: { set: PublicSet; onOpen: () => void }) {
  *  server; nothing here counts for a class, and "Start over" begins again.
  *  Questions and choices come in a random order each run (shuffle.ts). */
 function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
-  const [set, setSet] = useState<PracticeSet | null | undefined>(undefined);
+  // null: gone, not public, or could not load
+  const loaded = useLoad(() => getPracticeSet(setId).catch(() => null), [setId]);
+  const set = loaded.data;
   const [feedback, setFeedback] = useState<Record<number, PartFeedback>>({});
   const [round, setRound] = useState(0);
-
-  useEffect(() => {
-    let alive = true;
-    getPracticeSet(setId).then(
-      (s) => alive && setSet(s),
-      () => alive && setSet(null)
-    );
-    return () => {
-      alive = false;
-    };
-  }, [setId]);
 
   const onCheck = useCallback(
     async (answers: Parameters<typeof checkPractice>[1]) => {

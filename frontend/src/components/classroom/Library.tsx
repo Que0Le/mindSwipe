@@ -9,6 +9,7 @@ import AssignDialog from "./AssignDialog";
 import Kebab, { type KebabItem } from "./Kebab";
 import { asTaskQuestion, keyFeedback, pct, plural, relDay } from "./format";
 import { errText } from "../../errors";
+import { useLoad } from "../useLoad";
 import Dialog from "./Dialog";
 import LibraryTree, { useLibraryTree } from "./LibraryTree";
 import SplitGutter from "./SplitGutter";
@@ -37,7 +38,6 @@ export default function Library({ ctx, groupId }: Props) {
   const { groups, go, tenantId } = ctx;
   const [sets, setSets] = useState<QSet[] | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
-  const [questions, setQuestions] = useState<Question[]>([]);
   const [showKeys, setShowKeys] = useState(false);
   // Class results are only fetched while this is on.
   const [showStats, setShowStats] = useState(false);
@@ -106,17 +106,9 @@ export default function Library({ ctx, groupId }: Props) {
     // the first list, also when a filter hides the one that was open
     if (visible.length && !visible.some((s) => s.id === selected)) setSelected(visible[0].id);
   }, [selected, visible]);
-  useEffect(() => {
-    if (!selected) return;
-    let alive = true;
-    setQuestions([]);
-    getSetQuestions(selected)
-      .then((q) => alive && setQuestions(q))
-      .catch((e) => alive && setError(errText(e, "Could not load the list.")));
-    return () => {
-      alive = false;
-    };
-  }, [selected]);
+  const open = useLoad(selected ? () => getSetQuestions(selected) : null, [selected], "Could not load the list.");
+  const questions = open.data ?? [];
+  const setQuestions = open.setData;
 
   const { results, loading: statsLoading } = useClassResults(
     cur?.id ?? null,
@@ -221,7 +213,7 @@ export default function Library({ ctx, groupId }: Props) {
   return (
     <div className="cls-page lib-page">
       <h1 className="sr-only">Exercise lists</h1>
-      {error && <p className="form-error">{error}</p>}
+      {(error ?? open.error) && <p className="form-error">{error ?? open.error}</p>}
 
       <div className="lib-split" style={{ ["--lib-tree-w" as string]: `${treeW}px` }}>
         <LibraryTree

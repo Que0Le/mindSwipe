@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ClassGroup } from "../../types";
 import { createGroup, getListUse } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import { slug } from "./routes";
 import { plural } from "./format";
 import { errText } from "../../errors";
+import { useLoad } from "../useLoad";
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -16,22 +17,12 @@ function greeting(): string {
  *  Follow-up tab, never here: this screen may be on the projector. */
 export default function ClassHome({ ctx, period }: { ctx: ClassCtx; period: string | null }) {
   const { allGroups: groups, go } = ctx;
-  const [lists, setLists] = useState<{ groupId: number }[]>([]);
+  const lists = useLoad(() => getListUse(groups.map((g) => g.id)), [groups]).data ?? [];
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("Maths");
   const [kind, setKind] = useState("class");
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    getListUse(groups.map((g) => g.id))
-      .then((l) => alive && setLists(l))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [groups]);
 
   async function add() {
     setError(null);

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import type { ClassGroup, GroupPerson, Task } from "../../types";
+import type { ClassGroup } from "../../types";
 import { archiveGroup, getGroupPeople, getGroupTasks, groupLabel, newSchoolYear, renameGroup, setMySubjects } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import Dialog from "./Dialog";
 import TagsInput from "./TagsInput";
 import { KIND_LABEL, toggled } from "./format";
 import { errText } from "../../errors";
+import { useLoad } from "../useLoad";
 
 function Buttons(props: { busy: boolean; label: string; onSave: () => void; onClose: () => void; disabled?: boolean }) {
   return (
@@ -124,30 +125,29 @@ function Readable(props: { checked: boolean; onChange: (v: boolean) => void }) {
 export function NewYearDialog({ ctx, group, onClose }: Props) {
   const [name, setName] = useState(group.name);
   const [period, setPeriod] = useState(group.period ?? "");
-  const [people, setPeople] = useState<GroupPerson[] | null>(null);
-  const [tasks, setTasks] = useState<Task[] | null>(null);
   const [students, setStudents] = useState<Set<string>>(new Set());
   const [lists, setLists] = useState<Set<number>>(new Set());
   const [readable, setReadable] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const loaded = useLoad(
+    () =>
+      Promise.all([getGroupPeople(group.id), getGroupTasks([group.id])]).then(([people, t]) => ({
+        people,
+        tasks: t.filter((x) => !x.archivedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+      })),
+    [group.id],
+    "Could not load the group."
+  );
+  const people = loaded.data?.people ?? null;
+  const tasks = loaded.data?.tasks ?? null;
+  // everyone and every list come along unless unticked
   useEffect(() => {
-    let alive = true;
-    Promise.all([getGroupPeople(group.id), getGroupTasks([group.id])])
-      .then(([p, t]) => {
-        if (!alive) return;
-        const current = t.filter((x) => !x.archivedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-        setPeople(p);
-        setTasks(current);
-        setStudents(new Set(p.filter((x) => x.role === "student").map((x) => x.userId)));
-        setLists(new Set(current.map((x) => x.id)));
-      })
-      .catch((e) => alive && setError(errText(e, "Could not load the group.")));
-    return () => {
-      alive = false;
-    };
-  }, [group.id]);
+    if (!loaded.data) return;
+    setStudents(new Set(loaded.data.people.filter((x) => x.role === "student").map((x) => x.userId)));
+    setLists(new Set(loaded.data.tasks.map((x) => x.id)));
+  }, [loaded.data]);
 
   const same = name.trim() === group.name && period.trim() === (group.period ?? "");
   const studentList = people?.filter((p) => p.role === "student") ?? [];
@@ -209,7 +209,7 @@ export function NewYearDialog({ ctx, group, onClose }: Props) {
         Copied lists keep your edits but no dates or answers; hand each out when you need it.
       </p>
       <Readable checked={readable} onChange={setReadable} />
-      {error && <p className="form-error">{error}</p>}
+      {(error ?? loaded.error) && <p className="form-error">{error ?? loaded.error}</p>}
       <Buttons busy={busy} label="Create" disabled={same || !name.trim() || people === null} onSave={save} onClose={onClose} />
     </Dialog>
   );

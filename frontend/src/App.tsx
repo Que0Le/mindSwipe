@@ -9,6 +9,7 @@ import { isClassPath } from "./components/classroom/routes";
 import ClassLogin from "./components/ClassLogin";
 import { PersonaActionsContext, type PersonaActions } from "./components/personaActions";
 import { errText } from "./errors";
+import { useLoad } from "./components/useLoad";
 
 // The app: the classroom (classes, exercise lists, tasks) and Explore (public
 // sets). Each view has its own URL path, so pages are linkable, refreshable and
@@ -52,34 +53,23 @@ export default function App() {
   );
 }
 
+/** Who a visitor is when signing in fails: the public, anonymous view. */
+const ANONYMOUS: Identity = {
+  userId: "",
+  isAnonymous: true,
+  tenantId: null,
+  role: null,
+  displayName: null,
+  plan: null,
+  flags: DEFAULT_FLAGS,
+};
+
 function Pages() {
   const initialView = useRef<View>(pathView()).current;
-  const [identity, setIdentity] = useState<Identity | null>(null);
+  // Sign in (remembered persona, default Public/anon) and load who that is.
+  const identity = useLoad(() => ensureAuth().then(getIdentity).catch((): Identity => ANONYMOUS), []).data;
   const [view, setView] = useState<View>(initialView);
   const [taskId, setTaskId] = useState<number | null>(() => pathTaskId());
-
-  // Sign in (remembered persona, default Public/anon) and load who that is.
-  useEffect(() => {
-    let alive = true;
-    ensureAuth()
-      .then(getIdentity)
-      .then((id) => alive && setIdentity(id))
-      .catch(() => {
-        if (alive)
-          setIdentity({
-            userId: "",
-            isAnonymous: true,
-            tenantId: null,
-            role: null,
-            displayName: null,
-            plan: null,
-            flags: DEFAULT_FLAGS,
-          });
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // A deep load (not home) gets a home entry underneath, so Back and "up"
   // return home. Home itself gets a clean URL (an old /swipe?c=… link too).
