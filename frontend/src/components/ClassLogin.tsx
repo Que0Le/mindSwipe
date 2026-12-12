@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { signInClassLogin } from "../auth";
 import { errText } from "../errors";
+import Dialog from "./classroom/Dialog";
 
 interface Props {
   onClose: () => void;
@@ -28,9 +29,8 @@ export default function ClassLogin({ onClose, onSignedIn }: Props) {
   }
 
   return (
-    <div className="tool-scrim" onClick={onClose}>
-      <form className="tool-modal cls-dialog" onClick={(e) => e.stopPropagation()} onSubmit={submit} aria-label="Class login">
-        <h2>Class login</h2>
+    <Dialog title="Class login" onClose={onClose}>
+      <form onSubmit={submit}>
         <p className="tool-note">Use the user name and password your teacher gave you.</p>
         <label className="fld">
           <span>User name</span>
@@ -58,6 +58,6 @@ export default function ClassLogin({ onClose, onSignedIn }: Props) {
           </button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }

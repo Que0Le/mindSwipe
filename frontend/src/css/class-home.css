@@ -67,6 +67,12 @@
   flex-direction: column;
   gap: 12px;
 }
+/* a dialog whose content is a form (class login) lays out the same */
+.cls-dialog > form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .cls-dialog.cls-dialog-wide {
   max-width: 680px;
   width: 100%;
