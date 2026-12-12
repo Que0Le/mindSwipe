@@ -120,7 +120,7 @@ const CONTENT = {
       {
         topic: "Satz des Pythagoras",
         homework: [
-          q("Ein rechtwinkliges Dreieck hat die Katheten $a = 6$ cm und $b = 8$ cm.",
+          q("Ein rechtwinkliges Dreieck hat die Katheten $a = 6\\,\\mathrm{cm}$ und $b = 8\\,\\mathrm{cm}$.",
             num("Länge der Hypotenuse $c$ in cm?", "10", { wrong: ["14", "100", "48"] })),
           q("Eine 5 m lange Leiter steht 1,4 m von der Wand entfernt.",
             num("In welcher Höhe lehnt sie an der Wand (in m)?", "4,8", {
@@ -200,7 +200,7 @@ const CONTENT = {
         homework: [
           q("Ein Atom besteht aus Kern und Hülle.", ch("Welche Teilchen sind im Kern?", ["Protonen", "Neutronen", "Elektronen"], [0, 1], { points: 2 })),
           q("Kohlenstoff hat die Ordnungszahl 6.", num("Wie viele Elektronen hat ein Kohlenstoffatom?", "6", { wrong: ["12", "4", "2"] })),
-          q("Natrium hat die Ordnungszahl 11 und die Massenzahl 23.", num("Wie viele Neutronen hat der Kern?", "12", { wrong: ["11", "23", "34"] })),
+          q("Natrium hat die Ordnungszahl 11 und die Massenzahl 23: $\\ce{^{23}_{11}Na}$.", num("Wie viele Neutronen hat der Kern?", "12", { wrong: ["11", "23", "34"] })),
           q("Wie heißt das negativ geladene Teilchen der Atomhülle?", txt("", ["Elektron", "Elektronen"], { wrong: ["Proton", "Neutron", "Elecktron"] })),
         ],
         check: [
@@ -212,7 +212,7 @@ const CONTENT = {
       {
         topic: "Periodensystem",
         homework: [
-          q("Wie heißt das Element mit dem Symbol Fe?", txt("", ["Eisen"], { wrong: ["Fluor", "Ferrum", "Eisn"] })),
+          q("Wie heißt das Element mit dem Symbol $\\ce{Fe}$?", txt("", ["Eisen"], { wrong: ["Fluor", "Ferrum", "Eisn"] })),
           q("Welche Elemente sind Edelgase?", ch("", ["Helium", "Neon", "Natrium", "Argon"], [0, 1, 3], { points: 2 })),
           q("Chlor steht in der 7. Hauptgruppe.", num("Wie viele Valenzelektronen hat ein Chloratom?", "7", { wrong: ["17", "1", "8"] })),
           q("Wie heißen die Elemente der 1. Hauptgruppe (ohne Wasserstoff)?", txt("", ["Alkalimetalle"], { wrong: ["Erdalkalimetalle", "Halogene", "Alkalimetale"] })),
@@ -382,39 +382,39 @@ const CONTENT = {
           q("Ein Radfahrer fährt 30 km in 2 Stunden.", num("Durchschnittsgeschwindigkeit in km/h?", "15", { wrong: ["60", "32", "0,0667"] })),
           q("Ein Zug fährt mit 120 km/h.", num("Wie weit kommt er in 45 Minuten (in km)?", "90", { points: 2, wrong: ["5400", "160", "2,67"] })),
           q("Rechne 36 km/h in m/s um.", num("", "10", { wrong: ["129,6", "3,6", "36"], solution: "$36 : 3{,}6 = 10$" })),
-          q("Welche Einheit hat die Geschwindigkeit im SI-System?", ch("", ["m/s", "km/h", "m/s²"], [0])),
+          q("Welche Einheit hat die Geschwindigkeit im SI-System?", ch("", ["$\\mathrm{m/s}$", "$\\mathrm{km/h}$", "$\\mathrm{m/s^2}$"], [0])),
         ],
         check: [
-          q("Es gilt $v = \\frac{s}{t}$.", num("$s = 100$ m, $t = 20$ s. Wie groß ist $v$ in m/s?", "5", { wrong: ["2000", "0,2", "80"] })),
+          q("Es gilt $v = \\frac{s}{t}$.", num("$s = 100\\,\\mathrm{m}$, $t = 20\\,\\mathrm{s}$. Wie groß ist $v$ in $\\mathrm{m/s}$?", "5", { wrong: ["2000", "0,2", "80"] })),
           q("Wer ist schneller?", ch("", ["ein Auto mit 72 km/h", "ein Gepard mit 25 m/s"], [1])),
-          q("Eine Läuferin läuft 400 m in 50 s.", num("$v$ in m/s?", "8", { wrong: ["0,125", "20000", "450"] })),
+          q("Eine Läuferin läuft 400 m in 50 s.", num("$v$ in $\\mathrm{m/s}$?", "8", { wrong: ["0,125", "20000", "450"] })),
         ],
       },
       {
         topic: "Dichte",
         homework: [
-          q("Es gilt $\\rho = \\frac{m}{V}$. Ein Aluminiumwürfel hat $m = 270$ g und $V = 100$ cm³.",
-            num("Dichte in g/cm³?", "2,7", { wrong: ["27000", "0,37", "370"] })),
-          q("Eisen hat die Dichte 7,9 g/cm³.", num("Masse von 10 cm³ Eisen in g?", "79", { wrong: ["0,79", "17,9", "1,27"] })),
-          q("Was schwimmt in Wasser ($\\rho = 1$ g/cm³)?",
-            ch("", ["Holz (0,6 g/cm³)", "Eis (0,92 g/cm³)", "Eisen (7,9 g/cm³)", "Gold (19,3 g/cm³)"], [0, 1], { points: 2 })),
+          q("Es gilt $\\rho = \\frac{m}{V}$. Ein Aluminiumwürfel hat $m = 270\\,\\mathrm{g}$ und $V = 100\\,\\mathrm{cm^3}$.",
+            num("Dichte in $\\mathrm{g/cm^3}$?", "2,7", { wrong: ["27000", "0,37", "370"] })),
+          q("Eisen hat die Dichte $\\rho = 7{,}9\\,\\mathrm{g/cm^3}$.", num("Masse von $10\\,\\mathrm{cm^3}$ Eisen in g?", "79", { wrong: ["0,79", "17,9", "1,27"] })),
+          q("Was schwimmt in Wasser ($\\rho = 1\\,\\mathrm{g/cm^3}$)?",
+            ch("", ["Holz ($0{,}6\\,\\mathrm{g/cm^3}$)", "Eis ($0{,}92\\,\\mathrm{g/cm^3}$)", "Eisen ($7{,}9\\,\\mathrm{g/cm^3}$)", "Gold ($19{,}3\\,\\mathrm{g/cm^3}$)"], [0, 1], { points: 2 })),
         ],
         check: [
-          q("Welche Einheit hat die Dichte?", ch("", ["g/cm³", "g · cm³", "cm³/g"], [0])),
-          q("Ein Stein hat $m = 50$ g und $V = 25$ cm³.", num("$\\rho$ in g/cm³?", "2", { wrong: ["1250", "0,5", "75"] })),
+          q("Welche Einheit hat die Dichte?", ch("", ["$\\mathrm{g/cm^3}$", "$\\mathrm{g \\cdot cm^3}$", "$\\mathrm{cm^3/g}$"], [0])),
+          q("Ein Stein hat $m = 50\\,\\mathrm{g}$ und $V = 25\\,\\mathrm{cm^3}$.", num("$\\rho$ in $\\mathrm{g/cm^3}$?", "2", { wrong: ["1250", "0,5", "75"] })),
         ],
       },
       {
         topic: "Ohmsches Gesetz",
         homework: [
-          q("Es gilt $U = R \\cdot I$. An einem Widerstand von 20 Ω fließen 0,5 A.", num("Spannung in V?", "10", { wrong: ["40", "20,5", "0,025"] })),
-          q("Durch eine Lampe an 230 V fließen 0,1 A.", num("Widerstand in Ω?", "2300", { wrong: ["23", "230,1", "0,00043"] })),
+          q("Es gilt $U = R \\cdot I$. An einem Widerstand von $R = 20\\,\\Omega$ fließen $I = 0{,}5\\,\\mathrm{A}$.", num("Spannung in V?", "10", { wrong: ["40", "20,5", "0,025"] })),
+          q("Durch eine Lampe an $U = 230\\,\\mathrm{V}$ fließen $I = 0{,}1\\,\\mathrm{A}$.", num("Widerstand in $\\Omega$?", "2300", { wrong: ["23", "230,1", "0,00043"] })),
           q("Wie heißt die Einheit des Widerstands?", txt("", ["Ohm"], { wrong: ["Ampere", "Volt", "Om"] })),
           q("Die Spannung wird verdoppelt, der Widerstand bleibt gleich.",
             ch("Dann …", ["verdoppelt sich die Stromstärke", "halbiert sich die Stromstärke", "bleibt die Stromstärke gleich"], [0])),
         ],
         check: [
-          q("$R = 100$ Ω, $U = 12$ V.", num("Stromstärke in A?", "0,12", { wrong: ["1200", "8,33", "12"] })),
+          q("$R = 100\\,\\Omega$, $U = 12\\,\\mathrm{V}$.", num("Stromstärke in A?", "0,12", { wrong: ["1200", "8,33", "12"] })),
           q("Wie lautet das Formelzeichen der Stromstärke? Achte auf Groß- und Kleinschreibung.", txt("", ["I"], { matchCase: true, wrong: ["A", "i", "U"] })),
         ],
       },
@@ -516,7 +516,7 @@ const PAST_CONTENT = {
       homework: [
         q("Woran erkennt man eine chemische Reaktion?", ch("", ["neue Stoffe entstehen", "Energie wird umgesetzt", "der Stoff wird nur zerkleinert"], [0, 1], { points: 2 })),
         q("Wie heißen die Stoffe, die bei einer Reaktion entstehen?", txt("", ["Produkte"], { wrong: ["Edukte", "Produckte"] })),
-        q("10 g Eisen reagieren mit 5,7 g Schwefel vollständig.", num("Masse des Eisensulfids in g?", "15,7", { wrong: ["4,3", "10", "57"] })),
+        q("10 g Eisen reagieren vollständig mit 5,7 g Schwefel: $\\ce{Fe + S -> FeS}$.", num("Masse des Eisensulfids in g?", "15,7", { wrong: ["4,3", "10", "57"] })),
       ],
       check: [
         q("Bei einer Reaktion bleibt die Gesamtmasse …", ch("", ["gleich", "größer", "kleiner"], [0])),
@@ -550,12 +550,12 @@ const PAST_CONTENT = {
     Physik: {
       topic: "Geschwindigkeit",
       homework: [
-        q("Es gilt $v = \\frac{s}{t}$. Ein Läufer schafft 100 m in 20 s.", num("Geschwindigkeit in m/s?", "5", { wrong: ["2000", "0,2", "80"] })),
+        q("Es gilt $v = \\frac{s}{t}$. Ein Läufer schafft $s = 100\\,\\mathrm{m}$ in $t = 20\\,\\mathrm{s}$.", num("Geschwindigkeit in $\\mathrm{m/s}$?", "5", { wrong: ["2000", "0,2", "80"] })),
         q("Ein Auto fährt 72 km/h.", num("Wie viele m/s sind das?", "20", { wrong: ["72", "259,2", "7,2"] })),
         q("Ein Zug fährt 2 Stunden lang mit 90 km/h.", num("Strecke in km?", "180", { wrong: ["45", "92", "90"] })),
       ],
       check: [
-        q("Welche Einheit hat die Geschwindigkeit?", ch("", ["m/s", "m · s", "s/m"], [0])),
+        q("Welche Einheit hat die Geschwindigkeit?", ch("", ["$\\mathrm{m/s}$", "$\\mathrm{m \\cdot s}$", "$\\mathrm{s/m}$"], [0])),
         q("Ein Radfahrer fährt 30 km in 2 h.", num("Geschwindigkeit in km/h?", "15", { wrong: ["60", "32", "28"] })),
       ],
     },
@@ -644,7 +644,8 @@ function answer(part, s) {
 const out = [];
 const sql = (s) => out.push(s);
 const lit = (s) => (s == null ? "null" : `'${String(s).replace(/'/g, "''")}'`);
-const json = (v) => `$j$${JSON.stringify(v)}$j$::jsonb`;
+// "$" goes in as $ (jsonb decodes it), so maths like $j$ cannot end the quote.
+const json = (v) => `$j$${JSON.stringify(v).replaceAll("$", "\\u0024")}$j$::jsonb`;
 const asUser = (uid) => sql(`select set_config('request.jwt.claims', '{"sub":"${uid}","role":"authenticated"}', true) \\g /dev/null`);
 
 sql(`-- School 1 demo, generated by supabase/seed/school1.mjs for week 1 = ${week1} (loaded ${nowL}).

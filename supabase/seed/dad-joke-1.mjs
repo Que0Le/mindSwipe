@@ -337,7 +337,8 @@ const SET = JOKES.map(([setup, punchline]) => ({ text: setup, punchline }));
 const out = [];
 const sql = (s) => out.push(s);
 const lit = (s) => (s == null ? "null" : `'${String(s).replace(/'/g, "''")}'`);
-const json = (v) => `$j$${JSON.stringify(v)}$j$::jsonb`;
+// "$" goes in as $ (jsonb decodes it), so maths like $j$ cannot end the quote.
+const json = (v) => `$j$${JSON.stringify(v).replaceAll("$", "\\u0024")}$j$::jsonb`;
 const asUser = (uid) =>
   sql(`select set_config('request.jwt.claims', '{"sub":"${uid}","role":"authenticated"}', true) \\g /dev/null`);
 

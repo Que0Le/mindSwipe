@@ -1,4 +1,6 @@
 import katex from "katex";
+// \ce{...} and \pu{...} for chemistry: $\ce{2H2 + O2 -> 2H2O}$, $\pu{9.81 m/s^2}$
+import "katex/contrib/mhchem";
 import { splitMath } from "./mathSplit";
 import { errText } from "./errors";
 

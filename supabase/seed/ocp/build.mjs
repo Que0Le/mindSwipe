@@ -92,13 +92,12 @@ for (const q of all) {
     if (q.a.length === q.o.length) errors.push(`${where}: all options marked correct`);
   }
   if (typeof q.e !== "string" || !q.e.trim()) errors.push(`${where}: empty explanation`);
-  // every text: a code fence must be closed, and $j$ would end the SQL quote
+  // every text: a code fence must be closed
   const texts = [["stem", q.q], ["explanation", q.e], ...(Array.isArray(q.o) ? q.o.map((o, i) => [`option ${i + 1}`, o]) : [])];
   for (const [what, t] of texts) {
     if (typeof t !== "string") continue;
     if (/(^|\n)[ \t]{0,3}```/.test(withoutCode(t)))
       errors.push(`${where}: ${what} has a \`\`\` code block that is never closed (end it with a line of only \`\`\`)`);
-    if (t.includes("$j$")) errors.push(`${where}: ${what} contains $j$, which the SQL quoting cannot hold`);
   }
   if (q.q) {
     const key = norm(q.q);
@@ -133,7 +132,8 @@ const PASSWORD = "demo1234";
 const TENANT = 1;
 
 const lit = (s) => (s == null ? "null" : `'${String(s).replace(/'/g, "''")}'`);
-const json = (v) => `$j$${JSON.stringify(v)}$j$::jsonb`;
+// "$" goes in as $ (jsonb decodes it), so maths like $j$ cannot end the quote.
+const json = (v) => `$j$${JSON.stringify(v).replaceAll("$", "\\u0024")}$j$::jsonb`;
 const out = [];
 const sql = (s) => out.push(s);
 const asUser = (uid) =>

@@ -24,18 +24,18 @@
       "subject": "Mathematik",
       "topic": "Analysis – Ableitung",
       "difficulty": "mittel",
-      "question": "Was ist die erste Ableitung von f(x) = x³ − 4x² + 7x − 2?",
+      "question": "Was ist die erste Ableitung von $f(x) = x^3 - 4x^2 + 7x - 2$?",
       "options": {
-        "A": "3x² − 8x + 7",
-        "B": "3x² − 4x + 7",
-        "C": "x² − 8x + 7",
-        "D": "3x³ − 8x² + 7"
+        "A": "$3x^2 - 8x + 7$",
+        "B": "$3x^2 - 4x + 7$",
+        "C": "$x^2 - 8x + 7$",
+        "D": "$3x^3 - 8x^2 + 7$"
       },
       "correct": "A",
-      "explanation": "Nach der Potenzregel wird jeder Term x^n zu n·x^(n−1) abgeleitet. Die Konstante −2 fällt weg.",
-      "more_info": "Die Potenzregel lautet (x^n)' = n·x^(n−1). Sie ist die Grundlage der Differentialrechnung.",
+      "explanation": "Nach der Potenzregel wird jeder Term $x^n$ zu $n \\cdot x^{n-1}$ abgeleitet. Die Konstante $-2$ fällt weg.",
+      "more_info": "Die Potenzregel lautet $(x^n)' = n \\cdot x^{n-1}$. Sie ist die Grundlage der Differentialrechnung.",
       "reference": "Lambacher Schweizer, Analysis Oberstufe; Kapitel Ableitungsregeln.",
-      "example": "Die Steigung von f an der Stelle x=1 ist f'(1) = 3−8+7 = 2.",
+      "example": "Die Steigung von $f$ an der Stelle $x = 1$ ist $f'(1) = 3 - 8 + 7 = 2$.",
       "open_question": "Erkläre, warum die Ableitung einer konstanten Funktion stets null ist."
     },
     {
@@ -43,7 +43,7 @@
       "subject": "Mathematik",
       "topic": "Analysis – Integral",
       "difficulty": "mittel",
-      "question": "Welchen Wert hat das bestimmte Integral ∫ von 0 bis 2 über 3x² dx?",
+      "question": "Welchen Wert hat das bestimmte Integral $\\displaystyle\\int_0^2 3x^2\\,dx$?",
       "options": {
         "A": "6",
         "B": "8",
@@ -51,7 +51,7 @@
         "D": "4"
       },
       "correct": "B",
-      "explanation": "Eine Stammfunktion von 3x² ist x³. Eingesetzt: 2³ − 0³ = 8.",
+      "explanation": "Eine Stammfunktion von $3x^2$ ist $x^3$. Eingesetzt: $2^3 - 0^3 = 8$.",
       "more_info": "Der Hauptsatz der Differential- und Integralrechnung verbindet Ableitung und Integral.",
       "reference": "Lambacher Schweizer, Integralrechnung.",
       "example": "Das Integral gibt hier den Flächeninhalt unter der Parabel zwischen 0 und 2 an.",
@@ -62,18 +62,18 @@
       "subject": "Mathematik",
       "topic": "Algebra – Quadratische Gleichung",
       "difficulty": "leicht",
-      "question": "Welche Lösungen hat x² − 5x + 6 = 0?",
+      "question": "Welche Lösungen hat $x^2 - 5x + 6 = 0$?",
       "options": {
-        "A": "x=1 und x=6",
-        "B": "x=2 und x=3",
-        "C": "x=−2 und x=−3",
-        "D": "x=5 und x=6"
+        "A": "$x = 1$ und $x = 6$",
+        "B": "$x = 2$ und $x = 3$",
+        "C": "$x = -2$ und $x = -3$",
+        "D": "$x = 5$ und $x = 6$"
       },
       "correct": "B",
       "explanation": "Nach dem Satz von Vieta gilt: Produkt der Lösungen = 6, Summe = 5. Das trifft auf 2 und 3 zu.",
-      "more_info": "Die pq-Formel lautet x = −p/2 ± √((p/2)² − q).",
+      "more_info": "Die pq-Formel lautet $x = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I/II.",
-      "example": "Faktorisiert: (x−2)(x−3)=0, also x=2 oder x=3.",
+      "example": "Faktorisiert: $(x-2)(x-3) = 0$, also $x = 2$ oder $x = 3$.",
       "open_question": "Wann hat eine quadratische Gleichung keine reelle Lösung?"
     },
     {
@@ -86,10 +86,10 @@
         "A": "5 cm",
         "B": "6 cm",
         "C": "7 cm",
-        "D": "√7 cm"
+        "D": "$\\sqrt{7}$ cm"
       },
       "correct": "A",
-      "explanation": "Nach Pythagoras gilt c² = a² + b² = 9 + 16 = 25, also c = 5.",
+      "explanation": "Nach Pythagoras gilt $c^2 = a^2 + b^2 = 9 + 16 = 25$, also $c = 5$.",
       "more_info": "Der Satz gilt nur in rechtwinkligen Dreiecken; die Hypotenuse liegt dem rechten Winkel gegenüber.",
       "reference": "Euklid, Elemente, Buch I, Satz 47.",
       "example": "Das 3-4-5-Dreieck ist das bekannteste pythagoreische Zahlentripel.",
@@ -102,16 +102,16 @@
       "difficulty": "mittel",
       "question": "Ein fairer Würfel wird einmal geworfen. Wie groß ist die Wahrscheinlichkeit für eine gerade Zahl?",
       "options": {
-        "A": "1/6",
-        "B": "1/3",
-        "C": "1/2",
-        "D": "2/3"
+        "A": "$\\frac{1}{6}$",
+        "B": "$\\frac{1}{3}$",
+        "C": "$\\frac{1}{2}$",
+        "D": "$\\frac{2}{3}$"
       },
       "correct": "C",
-      "explanation": "Gerade Zahlen sind 2, 4, 6 – also 3 von 6 gleich wahrscheinlichen Ergebnissen: 3/6 = 1/2.",
-      "more_info": "Bei Laplace-Experimenten gilt P = Anzahl günstiger / Anzahl möglicher Ergebnisse.",
+      "explanation": "Gerade Zahlen sind 2, 4, 6 – also 3 von 6 gleich wahrscheinlichen Ergebnissen: $\\frac{3}{6} = \\frac{1}{2}$.",
+      "more_info": "Bei Laplace-Experimenten gilt $P = \\dfrac{\\text{Anzahl günstiger Ergebnisse}}{\\text{Anzahl möglicher Ergebnisse}}$.",
       "reference": "Bildungsplan Stochastik, Sekundarstufe I.",
-      "example": "P(gerade) = |{2,4,6}| / |{1,2,3,4,5,6}| = 1/2.",
+      "example": "$P(\\text{gerade}) = \\dfrac{|\\{2, 4, 6\\}|}{|\\{1, 2, 3, 4, 5, 6\\}|} = \\dfrac{1}{2}$",
       "open_question": "Wie ändert sich die Wahrscheinlichkeit bei zwei Würfeln für eine gerade Summe?"
     },
     {
@@ -119,7 +119,7 @@
       "subject": "Mathematik",
       "topic": "Analysis – Grenzwert",
       "difficulty": "schwer",
-      "question": "Welchen Grenzwert hat (sin x)/x für x gegen 0?",
+      "question": "Welchen Grenzwert hat $\\dfrac{\\sin x}{x}$ für $x \\to 0$?",
       "options": {
         "A": "0",
         "B": "1",
@@ -128,9 +128,9 @@
       },
       "correct": "B",
       "explanation": "Dieser Standardgrenzwert beträgt 1 und folgt u. a. aus der Regel von L'Hospital oder der Reihenentwicklung.",
-      "more_info": "Der Grenzwert ist grundlegend für die Ableitung von Sinus: (sin x)' = cos x.",
+      "more_info": "Der Grenzwert ist grundlegend für die Ableitung von Sinus: $(\\sin x)' = \\cos x$.",
       "reference": "Forster, Analysis 1.",
-      "example": "Für kleine x gilt sin x ≈ x, daher nähert sich der Quotient 1.",
+      "example": "Für kleine $x$ gilt $\\sin x \\approx x$, daher nähert sich der Quotient 1.",
       "open_question": "Erkläre die Regel von L'Hospital und ihre Voraussetzungen."
     },
     {
@@ -138,7 +138,7 @@
       "subject": "Mathematik",
       "topic": "Vektorrechnung – Skalarprodukt",
       "difficulty": "mittel",
-      "question": "Das Skalarprodukt der Vektoren (1,2,3) und (4,0,−1) ist:",
+      "question": "Das Skalarprodukt der Vektoren $\\begin{pmatrix}1\\\\2\\\\3\\end{pmatrix}$ und $\\begin{pmatrix}4\\\\0\\\\-1\\end{pmatrix}$ ist:",
       "options": {
         "A": "1",
         "B": "7",
@@ -146,10 +146,10 @@
         "D": "0"
       },
       "correct": "A",
-      "explanation": "1·4 + 2·0 + 3·(−1) = 4 + 0 − 3 = 1.",
+      "explanation": "$1 \\cdot 4 + 2 \\cdot 0 + 3 \\cdot (-1) = 4 + 0 - 3 = 1$",
       "more_info": "Ist das Skalarprodukt null, stehen die Vektoren senkrecht aufeinander.",
       "reference": "Lambacher Schweizer, Analytische Geometrie.",
-      "example": "a·b = |a||b|cos(φ); daraus lässt sich der Zwischenwinkel bestimmen.",
+      "example": "$\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b| \\cos\\varphi$; daraus lässt sich der Zwischenwinkel bestimmen.",
       "open_question": "Wie berechnet man aus dem Skalarprodukt den Winkel zwischen zwei Vektoren?"
     },
     {
@@ -157,18 +157,18 @@
       "subject": "Mathematik",
       "topic": "Exponentialfunktion",
       "difficulty": "mittel",
-      "question": "Was ist die Ableitung von f(x) = e^x?",
+      "question": "Was ist die Ableitung von $f(x) = e^x$?",
       "options": {
-        "A": "x·e^(x−1)",
-        "B": "e^x",
-        "C": "e^(x+1)",
+        "A": "$x \\cdot e^{x-1}$",
+        "B": "$e^x$",
+        "C": "$e^{x+1}$",
         "D": "1"
       },
       "correct": "B",
       "explanation": "Die e-Funktion ist die einzige Funktion, die mit ihrer eigenen Ableitung übereinstimmt.",
-      "more_info": "Die Eulersche Zahl e ≈ 2,718 ist die Basis des natürlichen Logarithmus.",
+      "more_info": "Die Eulersche Zahl $e \\approx 2{,}718$ ist die Basis des natürlichen Logarithmus.",
       "reference": "Analysis Oberstufe, Kapitel e-Funktion.",
-      "example": "Wegen f'=f wächst e^x proportional zu seinem aktuellen Wert – typisch für Wachstumsprozesse.",
+      "example": "Wegen $f' = f$ wächst $e^x$ proportional zu seinem aktuellen Wert – typisch für Wachstumsprozesse.",
       "open_question": "Warum eignet sich die e-Funktion zur Beschreibung von radioaktivem Zerfall?"
     },
     {
@@ -176,7 +176,7 @@
       "subject": "Mathematik",
       "topic": "Logarithmus",
       "difficulty": "mittel",
-      "question": "Was ist log₂(8)?",
+      "question": "Was ist $\\log_2(8)$?",
       "options": {
         "A": "2",
         "B": "3",
@@ -184,11 +184,11 @@
         "D": "16"
       },
       "correct": "B",
-      "explanation": "log₂(8) fragt: 2 hoch wie viel ergibt 8? Da 2³ = 8, ist die Antwort 3.",
+      "explanation": "$\\log_2(8)$ fragt: 2 hoch wie viel ergibt 8? Da $2^3 = 8$, ist die Antwort 3.",
       "more_info": "Der Logarithmus ist die Umkehrung der Potenzierung.",
       "reference": "Bildungsplan Sekundarstufe I/II.",
-      "example": "2^3 = 8 ⇔ log₂(8) = 3.",
-      "open_question": "Wie lautet das Logarithmusgesetz für log(a·b)?"
+      "example": "$2^3 = 8 \\Leftrightarrow \\log_2(8) = 3$",
+      "open_question": "Wie lautet das Logarithmusgesetz für $\\log(a \\cdot b)$?"
     },
     {
       "id": 10,
@@ -203,10 +203,10 @@
         "D": "120 €"
       },
       "correct": "A",
-      "explanation": "25 % von 80 € sind 20 €; 80 + 20 = 100 €. Alternativ: 80 · 1,25 = 100.",
-      "more_info": "Der Faktor für eine Erhöhung um p % ist (1 + p/100).",
+      "explanation": "25 % von 80 € sind 20 €; 80 + 20 = 100 €. Alternativ: $80 \\cdot 1{,}25 = 100$.",
+      "more_info": "Der Faktor für eine Erhöhung um $p\\,\\%$ ist $\\left(1 + \\frac{p}{100}\\right)$.",
       "reference": "Bildungsplan Sekundarstufe I.",
-      "example": "80 € · 1,25 = 100 €.",
+      "example": "$80 \\cdot 1{,}25 = 100$, also 100 €.",
       "open_question": "Welcher Faktor kehrt eine Erhöhung um 25 % wieder um?"
     },
     {
@@ -214,37 +214,37 @@
       "subject": "Mathematik",
       "topic": "Trigonometrie",
       "difficulty": "mittel",
-      "question": "Welchen Wert hat sin(30°)?",
+      "question": "Welchen Wert hat $\\sin(30^\\circ)$?",
       "options": {
-        "A": "1/2",
-        "B": "√2/2",
-        "C": "√3/2",
+        "A": "$\\frac{1}{2}$",
+        "B": "$\\frac{\\sqrt{2}}{2}$",
+        "C": "$\\frac{\\sqrt{3}}{2}$",
         "D": "1"
       },
       "correct": "A",
-      "explanation": "sin(30°) = 0,5 ist ein Standardwert am Einheitskreis.",
+      "explanation": "$\\sin(30^\\circ) = 0{,}5$ ist ein Standardwert am Einheitskreis.",
       "more_info": "Die Werte 0°, 30°, 45°, 60°, 90° bilden die wichtigsten Tabellenwerte.",
       "reference": "Bildungsplan Trigonometrie.",
-      "example": "sin(30°)=1/2, cos(30°)=√3/2.",
-      "open_question": "Warum ist sin(30°)=cos(60°)?"
+      "example": "$\\sin(30^\\circ) = \\frac{1}{2}$, $\\cos(30^\\circ) = \\frac{\\sqrt{3}}{2}$.",
+      "open_question": "Warum ist $\\sin(30^\\circ) = \\cos(60^\\circ)$?"
     },
     {
       "id": 12,
       "subject": "Mathematik",
       "topic": "Trigonometrie",
       "difficulty": "mittel",
-      "question": "Welchen Wert hat cos(0°)?",
+      "question": "Welchen Wert hat $\\cos(0^\\circ)$?",
       "options": {
         "A": "0",
         "B": "1",
-        "C": "−1",
-        "D": "1/2"
+        "C": "$-1$",
+        "D": "$\\frac{1}{2}$"
       },
       "correct": "B",
-      "explanation": "Am Einheitskreis entspricht cos der x-Koordinate; bei 0° ist sie 1.",
-      "more_info": "cos ist eine gerade Funktion: cos(−x)=cos(x).",
+      "explanation": "Am Einheitskreis entspricht $\\cos$ der $x$-Koordinate; bei $0^\\circ$ ist sie 1.",
+      "more_info": "$\\cos$ ist eine gerade Funktion: $\\cos(-x) = \\cos(x)$.",
       "reference": "Bildungsplan Trigonometrie.",
-      "example": "cos(0°)=1, sin(0°)=0.",
+      "example": "$\\cos(0^\\circ) = 1$, $\\sin(0^\\circ) = 0$.",
       "open_question": "Welche Periode hat die Kosinusfunktion?"
     },
     {
@@ -252,18 +252,18 @@
       "subject": "Mathematik",
       "topic": "Analysis – Extremstellen",
       "difficulty": "schwer",
-      "question": "Notwendige Bedingung für eine Extremstelle von f ist:",
+      "question": "Notwendige Bedingung für eine Extremstelle von $f$ ist:",
       "options": {
-        "A": "f''(x)=0",
-        "B": "f'(x)=0",
-        "C": "f(x)=0",
-        "D": "f'(x)>0"
+        "A": "$f''(x) = 0$",
+        "B": "$f'(x) = 0$",
+        "C": "$f(x) = 0$",
+        "D": "$f'(x) > 0$"
       },
       "correct": "B",
-      "explanation": "An Extremstellen ist die Tangente waagerecht, also f'(x)=0 (notwendige Bedingung).",
-      "more_info": "Hinreichend wird es erst mit Vorzeichenwechsel von f' oder f''(x)≠0.",
+      "explanation": "An Extremstellen ist die Tangente waagerecht, also $f'(x) = 0$ (notwendige Bedingung).",
+      "more_info": "Hinreichend wird es erst mit Vorzeichenwechsel von $f'$ oder $f''(x) \\neq 0$.",
       "reference": "Analysis Oberstufe, Kurvendiskussion.",
-      "example": "f'(x)=0 und f''(x)<0 → Hochpunkt.",
+      "example": "$f'(x) = 0$ und $f''(x) < 0 \\Rightarrow$ Hochpunkt.",
       "open_question": "Was unterscheidet notwendige von hinreichenden Bedingungen?"
     },
     {
@@ -273,16 +273,16 @@
       "difficulty": "schwer",
       "question": "Ein Wendepunkt liegt vor, wenn gilt:",
       "options": {
-        "A": "f'(x)=0",
-        "B": "f''(x)=0 mit Vorzeichenwechsel",
-        "C": "f(x)=0",
-        "D": "f'''(x)=0"
+        "A": "$f'(x) = 0$",
+        "B": "$f''(x) = 0$ mit Vorzeichenwechsel",
+        "C": "$f(x) = 0$",
+        "D": "$f'''(x) = 0$"
       },
       "correct": "B",
-      "explanation": "Am Wendepunkt ändert sich das Krümmungsverhalten; f'' wechselt das Vorzeichen.",
-      "more_info": "Hinreichend: f''(x)=0 und f'''(x)≠0.",
+      "explanation": "Am Wendepunkt ändert sich das Krümmungsverhalten; $f''$ wechselt das Vorzeichen.",
+      "more_info": "Hinreichend: $f''(x) = 0$ und $f'''(x) \\neq 0$.",
       "reference": "Analysis Oberstufe.",
-      "example": "Bei f(x)=x³ ist x=0 ein Wendepunkt.",
+      "example": "Bei $f(x) = x^3$ ist $x = 0$ ein Wendepunkt.",
       "open_question": "Was ist ein Sattelpunkt?"
     },
     {
@@ -290,7 +290,7 @@
       "subject": "Mathematik",
       "topic": "Stochastik – Binomialverteilung",
       "difficulty": "schwer",
-      "question": "Wie viele Erfolge erwartet man bei n=10 Versuchen mit p=0,2 im Mittel?",
+      "question": "Wie viele Erfolge erwartet man bei $n = 10$ Versuchen mit $p = 0{,}2$ im Mittel?",
       "options": {
         "A": "0,2",
         "B": "2",
@@ -298,10 +298,10 @@
         "D": "10"
       },
       "correct": "B",
-      "explanation": "Der Erwartungswert der Binomialverteilung ist μ = n·p = 10·0,2 = 2.",
-      "more_info": "Die Varianz beträgt σ² = n·p·(1−p).",
+      "explanation": "Der Erwartungswert der Binomialverteilung ist $\\mu = n \\cdot p = 10 \\cdot 0{,}2 = 2$.",
+      "more_info": "Die Varianz beträgt $\\sigma^2 = n \\cdot p \\cdot (1-p)$.",
       "reference": "Lambacher Schweizer, Stochastik.",
-      "example": "μ = n·p = 2.",
+      "example": "$\\mu = n \\cdot p = 2$",
       "open_question": "Unter welchen Bedingungen ist ein Experiment binomialverteilt?"
     },
     {
@@ -312,34 +312,34 @@
       "question": "Welche Zahl ist irrational?",
       "options": {
         "A": "0,75",
-        "B": "√2",
-        "C": "3/4",
-        "D": "−5"
+        "B": "$\\sqrt{2}$",
+        "C": "$\\frac{3}{4}$",
+        "D": "$-5$"
       },
       "correct": "B",
-      "explanation": "√2 lässt sich nicht als Bruch zweier ganzer Zahlen darstellen.",
+      "explanation": "$\\sqrt{2}$ lässt sich nicht als Bruch zweier ganzer Zahlen darstellen.",
       "more_info": "Irrationale Zahlen haben unendliche, nicht periodische Dezimalbrüche.",
       "reference": "Bildungsplan Sekundarstufe I.",
-      "example": "√2 ≈ 1,41421356… ohne Periode.",
-      "open_question": "Beweise, dass √2 irrational ist."
+      "example": "$\\sqrt{2} \\approx 1{,}41421356\\ldots$ ohne Periode.",
+      "open_question": "Beweise, dass $\\sqrt{2}$ irrational ist."
     },
     {
       "id": 17,
       "subject": "Mathematik",
       "topic": "Lineare Gleichungssysteme",
       "difficulty": "mittel",
-      "question": "Lösung von x+y=5 und x−y=1:",
+      "question": "Lösung von $x + y = 5$ und $x - y = 1$:",
       "options": {
-        "A": "x=3, y=2",
-        "B": "x=2, y=3",
-        "C": "x=4, y=1",
-        "D": "x=1, y=4"
+        "A": "$x = 3,\\ y = 2$",
+        "B": "$x = 2,\\ y = 3$",
+        "C": "$x = 4,\\ y = 1$",
+        "D": "$x = 1,\\ y = 4$"
       },
       "correct": "A",
-      "explanation": "Addition beider Gleichungen: 2x=6 → x=3, daraus y=2.",
+      "explanation": "Addition beider Gleichungen: $2x = 6 \\Rightarrow x = 3$, daraus $y = 2$.",
       "more_info": "Lösungsverfahren: Einsetzen, Gleichsetzen, Additionsverfahren.",
       "reference": "Bildungsplan Sekundarstufe I.",
-      "example": "x=3, y=2 erfüllt beide Gleichungen.",
+      "example": "$x = 3,\\ y = 2$ erfüllt beide Gleichungen.",
       "open_question": "Wann hat ein LGS keine oder unendlich viele Lösungen?"
     },
     {
@@ -347,18 +347,18 @@
       "subject": "Mathematik",
       "topic": "Funktionen – Scheitelpunkt",
       "difficulty": "mittel",
-      "question": "Der Scheitelpunkt von f(x)=(x−2)²+3 liegt bei:",
+      "question": "Der Scheitelpunkt von $f(x) = (x-2)^2 + 3$ liegt bei:",
       "options": {
-        "A": "(2,3)",
-        "B": "(−2,3)",
-        "C": "(2,−3)",
-        "D": "(3,2)"
+        "A": "$(2 \\mid 3)$",
+        "B": "$(-2 \\mid 3)$",
+        "C": "$(2 \\mid -3)$",
+        "D": "$(3 \\mid 2)$"
       },
       "correct": "A",
-      "explanation": "In der Scheitelpunktform f(x)=(x−d)²+e ist der Scheitel (d,e)=(2,3).",
+      "explanation": "In der Scheitelpunktform $f(x) = (x-d)^2 + e$ ist der Scheitel $S(d \\mid e) = S(2 \\mid 3)$.",
       "more_info": "Die Scheitelpunktform macht Verschiebungen direkt ablesbar.",
       "reference": "Bildungsplan Sekundarstufe I.",
-      "example": "Minimum der nach oben geöffneten Parabel: y=3.",
+      "example": "Minimum der nach oben geöffneten Parabel: $y = 3$.",
       "open_question": "Wie wandelt man die Normalform in die Scheitelpunktform um?"
     },
     {
@@ -368,54 +368,54 @@
       "difficulty": "leicht",
       "question": "Die Fläche eines Kreises mit Radius 3 beträgt:",
       "options": {
-        "A": "6π",
-        "B": "9π",
-        "C": "3π",
-        "D": "12π"
+        "A": "$6\\pi$",
+        "B": "$9\\pi$",
+        "C": "$3\\pi$",
+        "D": "$12\\pi$"
       },
       "correct": "B",
-      "explanation": "A = πr² = π·3² = 9π.",
-      "more_info": "Der Umfang ist U = 2πr.",
+      "explanation": "$A = \\pi r^2 = \\pi \\cdot 3^2 = 9\\pi$",
+      "more_info": "Der Umfang ist $U = 2\\pi r$.",
       "reference": "Bildungsplan Sekundarstufe I.",
-      "example": "A = π·9 ≈ 28,27 Flächeneinheiten.",
-      "open_question": "Wie hängen Kreisumfang und -fläche von r ab?"
+      "example": "$A = 9\\pi \\approx 28{,}27$ Flächeneinheiten.",
+      "open_question": "Wie hängen Kreisumfang und -fläche von $r$ ab?"
     },
     {
       "id": 20,
       "subject": "Mathematik",
       "topic": "Potenzgesetze",
       "difficulty": "leicht",
-      "question": "Vereinfache a³ · a⁴:",
+      "question": "Vereinfache $a^3 \\cdot a^4$:",
       "options": {
-        "A": "a¹²",
-        "B": "a⁷",
-        "C": "a₁",
-        "D": "2a⁷"
+        "A": "$a^{12}$",
+        "B": "$a^7$",
+        "C": "$a_1$",
+        "D": "$2a^7$"
       },
       "correct": "B",
-      "explanation": "Bei Multiplikation von Potenzen gleicher Basis werden die Exponenten addiert: 3+4=7.",
-      "more_info": "Potenzgesetze: a^m·a^n=a^(m+n), (a^m)^n=a^(m·n).",
+      "explanation": "Bei Multiplikation von Potenzen gleicher Basis werden die Exponenten addiert: $3 + 4 = 7$.",
+      "more_info": "Potenzgesetze: $a^m \\cdot a^n = a^{m+n}$, $(a^m)^n = a^{m \\cdot n}$.",
       "reference": "Bildungsplan Sekundarstufe I.",
-      "example": "a³·a⁴ = a^(3+4) = a⁷.",
-      "open_question": "Was ergibt a⁰ und warum?"
+      "example": "$a^3 \\cdot a^4 = a^{3+4} = a^7$",
+      "open_question": "Was ergibt $a^0$ und warum?"
     },
     {
       "id": 21,
       "subject": "Mathematik",
       "topic": "Bruchrechnung",
       "difficulty": "leicht",
-      "question": "Was ergibt 2/3 + 1/6?",
+      "question": "Was ergibt $\\frac{2}{3} + \\frac{1}{6}$?",
       "options": {
-        "A": "3/9",
-        "B": "5/6",
-        "C": "1/2",
-        "D": "3/6"
+        "A": "$\\frac{3}{9}$",
+        "B": "$\\frac{5}{6}$",
+        "C": "$\\frac{1}{2}$",
+        "D": "$\\frac{3}{6}$"
       },
       "correct": "B",
-      "explanation": "Hauptnenner 6: 2/3=4/6, plus 1/6 = 5/6.",
+      "explanation": "Hauptnenner 6: $\\frac{2}{3} = \\frac{4}{6}$, plus $\\frac{1}{6}$ ergibt $\\frac{5}{6}$.",
       "more_info": "Brüche müssen vor dem Addieren auf einen gemeinsamen Nenner gebracht werden.",
       "reference": "Bildungsplan Sekundarstufe I.",
-      "example": "4/6 + 1/6 = 5/6.",
+      "example": "$\\frac{4}{6} + \\frac{1}{6} = \\frac{5}{6}$",
       "open_question": "Warum darf man beim Addieren Zähler nicht einfach addieren?"
     },
     {
@@ -423,18 +423,18 @@
       "subject": "Mathematik",
       "topic": "Analysis – Kettenregel",
       "difficulty": "schwer",
-      "question": "Ableitung von f(x) = (2x+1)³:",
+      "question": "Ableitung von $f(x) = (2x+1)^3$:",
       "options": {
-        "A": "3(2x+1)²",
-        "B": "6(2x+1)²",
-        "C": "2(2x+1)²",
-        "D": "6x²"
+        "A": "$3(2x+1)^2$",
+        "B": "$6(2x+1)^2$",
+        "C": "$2(2x+1)^2$",
+        "D": "$6x^2$"
       },
       "correct": "B",
-      "explanation": "Kettenregel: äußere Ableitung 3(2x+1)² mal innere Ableitung 2 = 6(2x+1)².",
-      "more_info": "Kettenregel: (f(g(x)))' = f'(g(x))·g'(x).",
+      "explanation": "Kettenregel: äußere Ableitung $3(2x+1)^2$ mal innere Ableitung $2$ ergibt $6(2x+1)^2$.",
+      "more_info": "Kettenregel: $\\big(f(g(x))\\big)' = f'(g(x)) \\cdot g'(x)$.",
       "reference": "Analysis Oberstufe.",
-      "example": "äußere · innere Ableitung.",
+      "example": "äußere mal innere Ableitung.",
       "open_question": "Wann benötigt man Produkt- statt Kettenregel?"
     },
     {
@@ -442,18 +442,18 @@
       "subject": "Mathematik",
       "topic": "Analysis – Produktregel",
       "difficulty": "schwer",
-      "question": "Ableitung von f(x) = x·e^x:",
+      "question": "Ableitung von $f(x) = x \\cdot e^x$:",
       "options": {
-        "A": "e^x",
-        "B": "x·e^x",
-        "C": "(1+x)e^x",
-        "D": "e^x + x"
+        "A": "$e^x$",
+        "B": "$x \\cdot e^x$",
+        "C": "$(1+x)e^x$",
+        "D": "$e^x + x$"
       },
       "correct": "C",
-      "explanation": "Produktregel: (uv)'=u'v+uv' = 1·e^x + x·e^x = (1+x)e^x.",
-      "more_info": "Produktregel: (u·v)' = u'v + uv'.",
+      "explanation": "Produktregel: $(uv)' = u'v + uv' = 1 \\cdot e^x + x \\cdot e^x = (1+x)e^x$.",
+      "more_info": "Produktregel: $(u \\cdot v)' = u'v + uv'$.",
       "reference": "Analysis Oberstufe.",
-      "example": "1·e^x + x·e^x = (1+x)e^x.",
+      "example": "$1 \\cdot e^x + x \\cdot e^x = (1+x)e^x$",
       "open_question": "Leite die Quotientenregel aus der Produktregel her."
     },
     {
@@ -461,18 +461,18 @@
       "subject": "Mathematik",
       "topic": "Geometrie – Volumen",
       "difficulty": "mittel",
-      "question": "Das Volumen einer Kugel mit Radius r ist:",
+      "question": "Das Volumen einer Kugel mit Radius $r$ ist:",
       "options": {
-        "A": "4πr²",
-        "B": "(4/3)πr³",
-        "C": "πr²h",
-        "D": "(1/3)πr³"
+        "A": "$4\\pi r^2$",
+        "B": "$\\frac{4}{3}\\pi r^3$",
+        "C": "$\\pi r^2 h$",
+        "D": "$\\frac{1}{3}\\pi r^3$"
       },
       "correct": "B",
-      "explanation": "Das Kugelvolumen beträgt V = (4/3)πr³.",
-      "more_info": "Die Oberfläche der Kugel ist O = 4πr².",
+      "explanation": "Das Kugelvolumen beträgt $V = \\frac{4}{3}\\pi r^3$.",
+      "more_info": "Die Oberfläche der Kugel ist $O = 4\\pi r^2$.",
       "reference": "Formelsammlung Sekundarstufe.",
-      "example": "r=3 → V=(4/3)π·27=36π.",
+      "example": "$r = 3 \\Rightarrow V = \\frac{4}{3}\\pi \\cdot 27 = 36\\pi$",
       "open_question": "Wie leitet man das Kugelvolumen mit Integralrechnung her?"
     },
     {
@@ -488,10 +488,10 @@
         "D": "125"
       },
       "correct": "A",
-      "explanation": "Binomialkoeffizient C(5,3)=5!/(3!·2!)=10.",
+      "explanation": "Binomialkoeffizient $\\binom{5}{3} = \\dfrac{5!}{3! \\cdot 2!} = 10$.",
       "more_info": "Ohne Reihenfolge: Kombination; mit Reihenfolge: Variation.",
       "reference": "Lambacher Schweizer, Stochastik.",
-      "example": "C(5,3)=10.",
+      "example": "$\\binom{5}{3} = 10$",
       "open_question": "Wie viele geordnete Auswahlen (Variationen) gibt es stattdessen?"
     },
     {
@@ -499,7 +499,7 @@
       "subject": "Mathematik",
       "topic": "Folgen und Reihen",
       "difficulty": "mittel",
-      "question": "Wie lautet das 5. Glied der geometrischen Folge mit a₁=2 und q=3?",
+      "question": "Wie lautet das 5. Glied der geometrischen Folge mit $a_1 = 2$ und $q = 3$?",
       "options": {
         "A": "162",
         "B": "48",
@@ -507,10 +507,10 @@
         "D": "96"
       },
       "correct": "A",
-      "explanation": "a_n = a₁·q^(n−1) = 2·3⁴ = 2·81 = 162.",
+      "explanation": "$a_n = a_1 \\cdot q^{n-1} = 2 \\cdot 3^4 = 2 \\cdot 81 = 162$",
       "more_info": "Bei geometrischen Folgen ist der Quotient aufeinanderfolgender Glieder konstant.",
       "reference": "Analysis Oberstufe.",
-      "example": "a₅ = 2·3⁴ = 162.",
+      "example": "$a_5 = 2 \\cdot 3^4 = 162$",
       "open_question": "Wann konvergiert eine geometrische Reihe?"
     },
     {
@@ -518,45 +518,45 @@
       "subject": "Mathematik",
       "topic": "Betrag und Ungleichungen",
       "difficulty": "mittel",
-      "question": "Lösungsmenge von |x| < 3:",
+      "question": "Lösungsmenge von $|x| < 3$:",
       "options": {
-        "A": "x>3",
-        "B": "−3<x<3",
-        "C": "x<−3",
-        "D": "x>−3"
+        "A": "$x > 3$",
+        "B": "$-3 < x < 3$",
+        "C": "$x < -3$",
+        "D": "$x > -3$"
       },
       "correct": "B",
-      "explanation": "Der Betrag kleiner 3 bedeutet Abstand kleiner 3 von 0, also −3<x<3.",
-      "more_info": "|x|<a ⇔ −a<x<a für a>0.",
+      "explanation": "Der Betrag kleiner 3 bedeutet Abstand kleiner 3 von 0, also $-3 < x < 3$.",
+      "more_info": "$|x| < a \\Leftrightarrow -a < x < a$ für $a > 0$.",
       "reference": "Bildungsplan Sekundarstufe I.",
-      "example": "Intervall (−3, 3).",
-      "open_question": "Wie lautet die Lösung von |x|>3?"
+      "example": "Intervall $(-3,\\ 3)$.",
+      "open_question": "Wie lautet die Lösung von $|x| > 3$?"
     },
     {
       "id": 28,
       "subject": "Mathematik",
       "topic": "Analysis – Stammfunktion",
       "difficulty": "mittel",
-      "question": "Eine Stammfunktion von f(x)=cos x ist:",
+      "question": "Eine Stammfunktion von $f(x) = \\cos x$ ist:",
       "options": {
-        "A": "−sin x",
-        "B": "sin x",
-        "C": "−cos x",
-        "D": "tan x"
+        "A": "$-\\sin x$",
+        "B": "$\\sin x$",
+        "C": "$-\\cos x$",
+        "D": "$\\tan x$"
       },
       "correct": "B",
-      "explanation": "Da (sin x)' = cos x, ist sin x eine Stammfunktion von cos x.",
+      "explanation": "Da $(\\sin x)' = \\cos x$, ist $\\sin x$ eine Stammfunktion von $\\cos x$.",
       "more_info": "Stammfunktionen sind nur bis auf eine Konstante bestimmt.",
       "reference": "Analysis Oberstufe.",
-      "example": "∫cos x dx = sin x + C.",
-      "open_question": "Warum tritt die Integrationskonstante C auf?"
+      "example": "$\\int \\cos x\\,dx = \\sin x + C$",
+      "open_question": "Warum tritt die Integrationskonstante $C$ auf?"
     },
     {
       "id": 29,
       "subject": "Mathematik",
       "topic": "Wahrscheinlichkeit – bedingt",
       "difficulty": "schwer",
-      "question": "Die Formel P(A|B) = P(A∩B)/P(B) beschreibt:",
+      "question": "Die Formel $P(A \\mid B) = \\dfrac{P(A \\cap B)}{P(B)}$ beschreibt:",
       "options": {
         "A": "Unabhängigkeit",
         "B": "bedingte Wahrscheinlichkeit",
@@ -564,7 +564,7 @@
         "D": "Varianz"
       },
       "correct": "B",
-      "explanation": "Sie gibt die Wahrscheinlichkeit von A unter der Bedingung an, dass B eingetreten ist.",
+      "explanation": "Sie gibt die Wahrscheinlichkeit von $A$ unter der Bedingung an, dass $B$ eingetreten ist.",
       "more_info": "Der Satz von Bayes baut auf dieser Definition auf.",
       "reference": "Lambacher Schweizer, Stochastik.",
       "example": "Baumdiagramme veranschaulichen bedingte Wahrscheinlichkeiten.",
@@ -602,10 +602,10 @@
         "D": "Pascal"
       },
       "correct": "B",
-      "explanation": "1 Newton = 1 kg·m/s² ist die SI-Einheit der Kraft.",
-      "more_info": "Benannt nach Isaac Newton; F = m·a (2. Newtonsches Gesetz).",
+      "explanation": "$1\\,\\mathrm{N} = 1\\,\\mathrm{kg \\cdot m/s^2}$ ist die SI-Einheit der Kraft.",
+      "more_info": "Benannt nach Isaac Newton; $F = m \\cdot a$ (2. Newtonsches Gesetz).",
       "reference": "Gerthsen Physik.",
-      "example": "10 kg mit 2 m/s² beschleunigt → F=20 N.",
+      "example": "$m = 10\\,\\mathrm{kg}$ mit $a = 2\\,\\mathrm{m/s^2}$ beschleunigt $\\Rightarrow F = 20\\,\\mathrm{N}$.",
       "open_question": "Formuliere das dritte Newtonsche Gesetz."
     },
     {
@@ -615,17 +615,17 @@
       "difficulty": "mittel",
       "question": "Die kinetische Energie berechnet sich als:",
       "options": {
-        "A": "m·g·h",
-        "B": "½·m·v²",
-        "C": "m·v",
-        "D": "F·s"
+        "A": "$m \\cdot g \\cdot h$",
+        "B": "$\\frac{1}{2} m v^2$",
+        "C": "$m \\cdot v$",
+        "D": "$F \\cdot s$"
       },
       "correct": "B",
-      "explanation": "E_kin = ½ m v²; sie wächst quadratisch mit der Geschwindigkeit.",
-      "more_info": "Lageenergie ist E_pot = m·g·h.",
+      "explanation": "$E_{\\text{kin}} = \\frac{1}{2} m v^2$; sie wächst quadratisch mit der Geschwindigkeit.",
+      "more_info": "Lageenergie ist $E_{\\text{pot}} = m \\cdot g \\cdot h$.",
       "reference": "Bildungsplan Physik Oberstufe.",
-      "example": "Bei doppelter Geschwindigkeit vierfache E_kin.",
-      "open_question": "Warum ist der Bremsweg quadratisch von v abhängig?"
+      "example": "Bei doppelter Geschwindigkeit vierfache $E_{\\text{kin}}$.",
+      "open_question": "Warum ist der Bremsweg quadratisch von $v$ abhängig?"
     },
     {
       "id": 33,
@@ -634,16 +634,16 @@
       "difficulty": "leicht",
       "question": "Das Ohmsche Gesetz lautet:",
       "options": {
-        "A": "U = R/I",
-        "B": "U = R·I",
-        "C": "R = U·I",
-        "D": "I = U·R"
+        "A": "$U = \\frac{R}{I}$",
+        "B": "$U = R \\cdot I$",
+        "C": "$R = U \\cdot I$",
+        "D": "$I = U \\cdot R$"
       },
       "correct": "B",
-      "explanation": "Spannung = Widerstand mal Stromstärke: U = R·I.",
+      "explanation": "Spannung = Widerstand mal Stromstärke: $U = R \\cdot I$.",
       "more_info": "Es gilt für ohmsche Leiter bei konstanter Temperatur.",
       "reference": "Gerthsen Physik.",
-      "example": "R=10Ω, I=2A → U=20V.",
+      "example": "$R = 10\\,\\Omega$, $I = 2\\,\\mathrm{A} \\Rightarrow U = 20\\,\\mathrm{V}$",
       "open_question": "Wann gilt das Ohmsche Gesetz nicht?"
     },
     {
@@ -689,18 +689,18 @@
       "subject": "Physik",
       "topic": "Wellen",
       "difficulty": "mittel",
-      "question": "Wie hängen Wellenlänge λ, Frequenz f und Geschwindigkeit c zusammen?",
+      "question": "Wie hängen Wellenlänge $\\lambda$, Frequenz $f$ und Geschwindigkeit $c$ zusammen?",
       "options": {
-        "A": "c = λ/f",
-        "B": "c = λ·f",
-        "C": "c = f/λ",
-        "D": "λ = c·f"
+        "A": "$c = \\frac{\\lambda}{f}$",
+        "B": "$c = \\lambda \\cdot f$",
+        "C": "$c = \\frac{f}{\\lambda}$",
+        "D": "$\\lambda = c \\cdot f$"
       },
       "correct": "B",
-      "explanation": "Die Ausbreitungsgeschwindigkeit ist Produkt aus Wellenlänge und Frequenz: c = λ·f.",
+      "explanation": "Die Ausbreitungsgeschwindigkeit ist das Produkt aus Wellenlänge und Frequenz: $c = \\lambda \\cdot f$.",
       "more_info": "Gilt für alle Wellen, auch Licht und Schall.",
       "reference": "Gerthsen Physik, Wellenlehre.",
-      "example": "Licht: c≈3·10⁸ m/s.",
+      "example": "Licht: $c \\approx 3 \\cdot 10^8\\,\\mathrm{m/s}$.",
       "open_question": "Was ist der Doppler-Effekt?"
     },
     {
@@ -710,16 +710,16 @@
       "difficulty": "mittel",
       "question": "Der absolute Nullpunkt liegt bei:",
       "options": {
-        "A": "0 °C",
-        "B": "−100 °C",
-        "C": "−273,15 °C",
-        "D": "100 K"
+        "A": "$0\\,^\\circ\\mathrm{C}$",
+        "B": "$-100\\,^\\circ\\mathrm{C}$",
+        "C": "$-273{,}15\\,^\\circ\\mathrm{C}$",
+        "D": "$100\\,\\mathrm{K}$"
       },
       "correct": "C",
-      "explanation": "Bei −273,15 °C = 0 K ist die Teilchenbewegung minimal; tiefer geht es nicht.",
+      "explanation": "Bei $-273{,}15\\,^\\circ\\mathrm{C} = 0\\,\\mathrm{K}$ ist die Teilchenbewegung minimal; tiefer geht es nicht.",
       "more_info": "Die Kelvin-Skala beginnt am absoluten Nullpunkt.",
       "reference": "Bildungsplan Physik.",
-      "example": "0 °C = 273,15 K.",
+      "example": "$0\\,^\\circ\\mathrm{C} = 273{,}15\\,\\mathrm{K}$",
       "open_question": "Warum kann der absolute Nullpunkt nie ganz erreicht werden?"
     },
     {
@@ -729,16 +729,16 @@
       "difficulty": "mittel",
       "question": "Die Fallbeschleunigung auf der Erde beträgt etwa:",
       "options": {
-        "A": "9,81 m/s²",
-        "B": "1,62 m/s²",
-        "C": "0 m/s²",
-        "D": "100 m/s²"
+        "A": "$9{,}81\\,\\mathrm{m/s^2}$",
+        "B": "$1{,}62\\,\\mathrm{m/s^2}$",
+        "C": "$0\\,\\mathrm{m/s^2}$",
+        "D": "$100\\,\\mathrm{m/s^2}$"
       },
       "correct": "A",
-      "explanation": "g ≈ 9,81 m/s² ist die mittlere Erdbeschleunigung.",
-      "more_info": "Auf dem Mond ist g etwa sechsmal kleiner.",
+      "explanation": "$g \\approx 9{,}81\\,\\mathrm{m/s^2}$ ist die mittlere Erdbeschleunigung.",
+      "more_info": "Auf dem Mond ist $g$ etwa sechsmal kleiner.",
       "reference": "Bildungsplan Physik.",
-      "example": "Freier Fall: v=g·t.",
+      "example": "Freier Fall: $v = g \\cdot t$.",
       "open_question": "Warum fallen im Vakuum Feder und Hammer gleich schnell?"
     },
     {
@@ -777,7 +777,7 @@
       "more_info": "Beta ist Elektronenstrahlung, Gamma elektromagnetische Strahlung.",
       "reference": "Bildungsplan Physik.",
       "example": "Alpha wird schon von Papier abgeschirmt.",
-      "open_question": "Ordne α, β, γ nach ihrem Durchdringungsvermögen."
+      "open_question": "Ordne $\\alpha$-, $\\beta$- und $\\gamma$-Strahlung nach ihrem Durchdringungsvermögen."
     },
     {
       "id": 41,
@@ -786,13 +786,13 @@
       "difficulty": "schwer",
       "question": "Der Impuls eines Körpers ist definiert als:",
       "options": {
-        "A": "m·a",
-        "B": "m·v",
-        "C": "½ m v²",
-        "D": "F·t"
+        "A": "$m \\cdot a$",
+        "B": "$m \\cdot v$",
+        "C": "$\\frac{1}{2} m v^2$",
+        "D": "$F \\cdot t$"
       },
       "correct": "B",
-      "explanation": "p = m·v. In abgeschlossenen Systemen ist der Gesamtimpuls erhalten.",
+      "explanation": "$p = m \\cdot v$. In abgeschlossenen Systemen ist der Gesamtimpuls erhalten.",
       "more_info": "Impulserhaltung erklärt Stöße und Rückstoß.",
       "reference": "Gerthsen Physik.",
       "example": "Raketenantrieb beruht auf Impulserhaltung.",
@@ -811,7 +811,7 @@
         "D": "keinem der Genannten"
       },
       "correct": "C",
-      "explanation": "T = 2π√(l/g) – die Masse spielt (bei kleinen Auslenkungen) keine Rolle.",
+      "explanation": "$T = 2\\pi\\sqrt{\\dfrac{l}{g}}$ – die Masse spielt (bei kleinen Auslenkungen) keine Rolle.",
       "more_info": "Gilt näherungsweise für kleine Winkel.",
       "reference": "Bildungsplan Physik.",
       "example": "Vierfache Länge → doppelte Periode.",
@@ -833,7 +833,7 @@
       "explanation": "Die Energie der Photoelektronen hängt von der Frequenz, nicht der Intensität ab – Beleg für Lichtquanten.",
       "more_info": "Einstein erhielt dafür 1921 den Nobelpreis.",
       "reference": "Bildungsplan Physik Oberstufe.",
-      "example": "E = h·f (Planck-Einstein-Beziehung).",
+      "example": "$E = h \\cdot f$ (Planck-Einstein-Beziehung).",
       "open_question": "Was besagt der Welle-Teilchen-Dualismus?"
     },
     {
@@ -843,16 +843,16 @@
       "difficulty": "mittel",
       "question": "Die elektrische Leistung berechnet sich als:",
       "options": {
-        "A": "P = U·I",
-        "B": "P = U/I",
-        "C": "P = R·I",
-        "D": "P = U·R"
+        "A": "$P = U \\cdot I$",
+        "B": "$P = \\frac{U}{I}$",
+        "C": "$P = R \\cdot I$",
+        "D": "$P = U \\cdot R$"
       },
       "correct": "A",
-      "explanation": "P = U·I (Spannung mal Strom). Einheit: Watt.",
-      "more_info": "Mit U=R·I folgt auch P = I²·R.",
+      "explanation": "$P = U \\cdot I$ (Spannung mal Strom). Einheit: Watt.",
+      "more_info": "Mit $U = R \\cdot I$ folgt auch $P = I^2 \\cdot R$.",
       "reference": "Gerthsen Physik.",
-      "example": "230V, 0,5A → P=115W.",
+      "example": "$U = 230\\,\\mathrm{V}$, $I = 0{,}5\\,\\mathrm{A} \\Rightarrow P = 115\\,\\mathrm{W}$",
       "open_question": "Wie berechnet man den Energieverbrauch in kWh?"
     },
     {
@@ -868,7 +868,7 @@
         "D": "Masse pro Volumen"
       },
       "correct": "B",
-      "explanation": "p = F/A; Einheit Pascal (1 Pa = 1 N/m²).",
+      "explanation": "$p = \\frac{F}{A}$; Einheit Pascal ($1\\,\\mathrm{Pa} = 1\\,\\mathrm{N/m^2}$).",
       "more_info": "Je kleiner die Fläche, desto größer der Druck bei gleicher Kraft.",
       "reference": "Bildungsplan Physik.",
       "example": "Spitze Nadel → hoher Druck.",
@@ -917,7 +917,7 @@
       "subject": "Chemie",
       "topic": "Chemische Bindung",
       "difficulty": "mittel",
-      "question": "Welche Bindung liegt in Natriumchlorid (NaCl) vor?",
+      "question": "Welche Bindung liegt in Natriumchlorid ($\\ce{NaCl}$) vor?",
       "options": {
         "A": "Atombindung",
         "B": "Ionenbindung",
@@ -928,7 +928,7 @@
       "explanation": "Natrium gibt ein Elektron an Chlor ab; die entstehenden Ionen ziehen sich an (Ionenbindung).",
       "more_info": "Ionenverbindungen bilden Kristallgitter und leiten geschmolzen Strom.",
       "reference": "Bildungsplan Chemie.",
-      "example": "Na⁺ und Cl⁻ im Ionengitter.",
+      "example": "$\\ce{Na+}$ und $\\ce{Cl-}$ im Ionengitter.",
       "open_question": "Wie unterscheiden sich Ionen- und Atombindung?"
     },
     {
@@ -944,8 +944,8 @@
         "D": "nicht bestimmbar"
       },
       "correct": "B",
-      "explanation": "pH < 7 bedeutet sauer, pH = 7 neutral, pH > 7 basisch.",
-      "more_info": "Der pH-Wert ist der negative dekadische Logarithmus der H₃O⁺-Konzentration.",
+      "explanation": "$\\mathrm{pH} < 7$ bedeutet sauer, $\\mathrm{pH} = 7$ neutral, $\\mathrm{pH} > 7$ basisch.",
+      "more_info": "Der pH-Wert ist der negative dekadische Logarithmus der $\\ce{H3O+}$-Konzentration: $\\mathrm{pH} = -\\lg c(\\ce{H3O+})$.",
       "reference": "Bildungsplan Chemie.",
       "example": "Zitronensaft hat etwa pH 2–3.",
       "open_question": "Was passiert bei einer Neutralisation?"
@@ -957,13 +957,13 @@
       "difficulty": "mittel",
       "question": "Wie viele Atome sind in einem Mol enthalten?",
       "options": {
-        "A": "6,022·10²³",
+        "A": "$6{,}022 \\cdot 10^{23}$",
         "B": "3,14",
         "C": "1000",
         "D": "9,81"
       },
       "correct": "A",
-      "explanation": "Die Avogadro-Konstante beträgt etwa 6,022·10²³ Teilchen pro Mol.",
+      "explanation": "Die Avogadro-Konstante beträgt etwa $N_A = 6{,}022 \\cdot 10^{23}\\,\\mathrm{mol^{-1}}$.",
       "more_info": "Das Mol ist die SI-Einheit der Stoffmenge.",
       "reference": "Bildungsplan Chemie.",
       "example": "1 mol Kohlenstoff wiegt 12 g.",
@@ -976,16 +976,16 @@
       "difficulty": "mittel",
       "question": "Welche Summenformel hat Methan?",
       "options": {
-        "A": "CH₄",
-        "B": "C₂H₆",
-        "C": "CO₂",
-        "D": "CH₃OH"
+        "A": "$\\ce{CH4}$",
+        "B": "$\\ce{C2H6}$",
+        "C": "$\\ce{CO2}$",
+        "D": "$\\ce{CH3OH}$"
       },
       "correct": "A",
       "explanation": "Methan ist der einfachste Kohlenwasserstoff: ein C-Atom mit vier H-Atomen.",
       "more_info": "Methan ist das Hauptbestandteil von Erdgas und ein Treibhausgas.",
       "reference": "Bildungsplan Chemie.",
-      "example": "CH₄ – tetraedrische Struktur.",
+      "example": "$\\ce{CH4}$ – tetraedrische Struktur.",
       "open_question": "Was sind Alkane, Alkene und Alkine?"
     },
     {
@@ -1021,7 +1021,7 @@
       },
       "correct": "B",
       "explanation": "Sublimation ist der direkte Übergang fest → gasförmig ohne flüssige Phase.",
-      "more_info": "Beispiel: Trockeneis (festes CO₂).",
+      "more_info": "Beispiel: Trockeneis (festes $\\ce{CO2}$).",
       "reference": "Bildungsplan Chemie.",
       "example": "Trockeneis sublimiert bei Raumtemperatur.",
       "open_question": "Wie heißt der umgekehrte Vorgang?"
@@ -1080,7 +1080,7 @@
       "explanation": "Der Winkel und die höhere Elektronegativität von O erzeugen Teilladungen – Wasser ist ein Dipol.",
       "more_info": "Daher Wasserstoffbrückenbindungen und hohe Siedetemperatur.",
       "reference": "Bildungsplan Chemie.",
-      "example": "H₂O-Molekül mit 104,5° Winkel.",
+      "example": "$\\ce{H2O}$-Molekül mit $104{,}5^\\circ$ Winkel.",
       "open_question": "Erkläre die Anomalie des Wassers."
     },
     {
@@ -4660,152 +4660,152 @@
       "subject": "Mathematik",
       "topic": "Ableitung Potenzfunktion",
       "difficulty": "leicht",
-      "question": "Was ist die Ableitung von f(x) = x^2?",
+      "question": "Was ist die Ableitung von $f(x) = x^2$?",
       "options": {
-        "A": "1x^1",
-        "B": "x^1",
-        "C": "2x",
-        "D": "2x^2"
+        "A": "$1x^1$",
+        "B": "$x^1$",
+        "C": "$2x$",
+        "D": "$2x^2$"
       },
       "correct": "C",
-      "explanation": "Nach der Potenzregel gilt (x^2)' = 2·x^1 = 2x.",
-      "more_info": "Potenzregel: (x^k)' = k·x^(k−1).",
+      "explanation": "Nach der Potenzregel gilt $(x^2)' = 2 \\cdot x^1 = 2x$.",
+      "more_info": "Potenzregel: $(x^k)' = k \\cdot x^{k-1}$.",
       "reference": "Analysis Oberstufe.",
-      "example": "(x^2)' = 2x.",
-      "open_question": "Wie lautet die Ableitung von x^n allgemein?"
+      "example": "$(x^2)' = 2x$",
+      "open_question": "Wie lautet die Ableitung von $x^n$ allgemein?"
     },
     {
       "id": 246,
       "subject": "Mathematik",
       "topic": "Ableitung Potenzfunktion",
       "difficulty": "leicht",
-      "question": "Was ist die Ableitung von f(x) = x^3?",
+      "question": "Was ist die Ableitung von $f(x) = x^3$?",
       "options": {
-        "A": "2x^2",
-        "B": "x^2",
-        "C": "3x^3",
-        "D": "3x^2"
+        "A": "$2x^2$",
+        "B": "$x^2$",
+        "C": "$3x^3$",
+        "D": "$3x^2$"
       },
       "correct": "D",
-      "explanation": "Nach der Potenzregel gilt (x^3)' = 3·x^2 = 3x^2.",
-      "more_info": "Potenzregel: (x^k)' = k·x^(k−1).",
+      "explanation": "Nach der Potenzregel gilt $(x^3)' = 3 \\cdot x^2 = 3x^2$.",
+      "more_info": "Potenzregel: $(x^k)' = k \\cdot x^{k-1}$.",
       "reference": "Analysis Oberstufe.",
-      "example": "(x^3)' = 3x^2.",
-      "open_question": "Wie lautet die Ableitung von x^n allgemein?"
+      "example": "$(x^3)' = 3x^2$",
+      "open_question": "Wie lautet die Ableitung von $x^n$ allgemein?"
     },
     {
       "id": 247,
       "subject": "Mathematik",
       "topic": "Ableitung Potenzfunktion",
       "difficulty": "leicht",
-      "question": "Was ist die Ableitung von f(x) = x^4?",
+      "question": "Was ist die Ableitung von $f(x) = x^4$?",
       "options": {
-        "A": "4x^3",
-        "B": "3x^3",
-        "C": "x^3",
-        "D": "4x^4"
+        "A": "$4x^3$",
+        "B": "$3x^3$",
+        "C": "$x^3$",
+        "D": "$4x^4$"
       },
       "correct": "A",
-      "explanation": "Nach der Potenzregel gilt (x^4)' = 4·x^3 = 4x^3.",
-      "more_info": "Potenzregel: (x^k)' = k·x^(k−1).",
+      "explanation": "Nach der Potenzregel gilt $(x^4)' = 4 \\cdot x^3 = 4x^3$.",
+      "more_info": "Potenzregel: $(x^k)' = k \\cdot x^{k-1}$.",
       "reference": "Analysis Oberstufe.",
-      "example": "(x^4)' = 4x^3.",
-      "open_question": "Wie lautet die Ableitung von x^n allgemein?"
+      "example": "$(x^4)' = 4x^3$",
+      "open_question": "Wie lautet die Ableitung von $x^n$ allgemein?"
     },
     {
       "id": 248,
       "subject": "Mathematik",
       "topic": "Ableitung Potenzfunktion",
       "difficulty": "leicht",
-      "question": "Was ist die Ableitung von f(x) = x^5?",
+      "question": "Was ist die Ableitung von $f(x) = x^5$?",
       "options": {
-        "A": "4x^4",
-        "B": "5x^4",
-        "C": "x^4",
-        "D": "5x^5"
+        "A": "$4x^4$",
+        "B": "$5x^4$",
+        "C": "$x^4$",
+        "D": "$5x^5$"
       },
       "correct": "B",
-      "explanation": "Nach der Potenzregel gilt (x^5)' = 5·x^4 = 5x^4.",
-      "more_info": "Potenzregel: (x^k)' = k·x^(k−1).",
+      "explanation": "Nach der Potenzregel gilt $(x^5)' = 5 \\cdot x^4 = 5x^4$.",
+      "more_info": "Potenzregel: $(x^k)' = k \\cdot x^{k-1}$.",
       "reference": "Analysis Oberstufe.",
-      "example": "(x^5)' = 5x^4.",
-      "open_question": "Wie lautet die Ableitung von x^n allgemein?"
+      "example": "$(x^5)' = 5x^4$",
+      "open_question": "Wie lautet die Ableitung von $x^n$ allgemein?"
     },
     {
       "id": 249,
       "subject": "Mathematik",
       "topic": "Ableitung Potenzfunktion",
       "difficulty": "leicht",
-      "question": "Was ist die Ableitung von f(x) = x^6?",
+      "question": "Was ist die Ableitung von $f(x) = x^6$?",
       "options": {
-        "A": "5x^5",
-        "B": "x^5",
-        "C": "6x^5",
-        "D": "6x^6"
+        "A": "$5x^5$",
+        "B": "$x^5$",
+        "C": "$6x^5$",
+        "D": "$6x^6$"
       },
       "correct": "C",
-      "explanation": "Nach der Potenzregel gilt (x^6)' = 6·x^5 = 6x^5.",
-      "more_info": "Potenzregel: (x^k)' = k·x^(k−1).",
+      "explanation": "Nach der Potenzregel gilt $(x^6)' = 6 \\cdot x^5 = 6x^5$.",
+      "more_info": "Potenzregel: $(x^k)' = k \\cdot x^{k-1}$.",
       "reference": "Analysis Oberstufe.",
-      "example": "(x^6)' = 6x^5.",
-      "open_question": "Wie lautet die Ableitung von x^n allgemein?"
+      "example": "$(x^6)' = 6x^5$",
+      "open_question": "Wie lautet die Ableitung von $x^n$ allgemein?"
     },
     {
       "id": 250,
       "subject": "Mathematik",
       "topic": "Ableitung Potenzfunktion",
       "difficulty": "leicht",
-      "question": "Was ist die Ableitung von f(x) = x^7?",
+      "question": "Was ist die Ableitung von $f(x) = x^7$?",
       "options": {
-        "A": "6x^6",
-        "B": "x^6",
-        "C": "7x^7",
-        "D": "7x^6"
+        "A": "$6x^6$",
+        "B": "$x^6$",
+        "C": "$7x^7$",
+        "D": "$7x^6$"
       },
       "correct": "D",
-      "explanation": "Nach der Potenzregel gilt (x^7)' = 7·x^6 = 7x^6.",
-      "more_info": "Potenzregel: (x^k)' = k·x^(k−1).",
+      "explanation": "Nach der Potenzregel gilt $(x^7)' = 7 \\cdot x^6 = 7x^6$.",
+      "more_info": "Potenzregel: $(x^k)' = k \\cdot x^{k-1}$.",
       "reference": "Analysis Oberstufe.",
-      "example": "(x^7)' = 7x^6.",
-      "open_question": "Wie lautet die Ableitung von x^n allgemein?"
+      "example": "$(x^7)' = 7x^6$",
+      "open_question": "Wie lautet die Ableitung von $x^n$ allgemein?"
     },
     {
       "id": 251,
       "subject": "Mathematik",
       "topic": "Ableitung Potenzfunktion",
       "difficulty": "leicht",
-      "question": "Was ist die Ableitung von f(x) = x^8?",
+      "question": "Was ist die Ableitung von $f(x) = x^8$?",
       "options": {
-        "A": "8x^7",
-        "B": "7x^7",
-        "C": "x^7",
-        "D": "8x^8"
+        "A": "$8x^7$",
+        "B": "$7x^7$",
+        "C": "$x^7$",
+        "D": "$8x^8$"
       },
       "correct": "A",
-      "explanation": "Nach der Potenzregel gilt (x^8)' = 8·x^7 = 8x^7.",
-      "more_info": "Potenzregel: (x^k)' = k·x^(k−1).",
+      "explanation": "Nach der Potenzregel gilt $(x^8)' = 8 \\cdot x^7 = 8x^7$.",
+      "more_info": "Potenzregel: $(x^k)' = k \\cdot x^{k-1}$.",
       "reference": "Analysis Oberstufe.",
-      "example": "(x^8)' = 8x^7.",
-      "open_question": "Wie lautet die Ableitung von x^n allgemein?"
+      "example": "$(x^8)' = 8x^7$",
+      "open_question": "Wie lautet die Ableitung von $x^n$ allgemein?"
     },
     {
       "id": 252,
       "subject": "Mathematik",
       "topic": "Ableitung Potenzfunktion",
       "difficulty": "leicht",
-      "question": "Was ist die Ableitung von f(x) = x^9?",
+      "question": "Was ist die Ableitung von $f(x) = x^9$?",
       "options": {
-        "A": "8x^8",
-        "B": "9x^8",
-        "C": "x^8",
-        "D": "9x^9"
+        "A": "$8x^8$",
+        "B": "$9x^8$",
+        "C": "$x^8$",
+        "D": "$9x^9$"
       },
       "correct": "B",
-      "explanation": "Nach der Potenzregel gilt (x^9)' = 9·x^8 = 9x^8.",
-      "more_info": "Potenzregel: (x^k)' = k·x^(k−1).",
+      "explanation": "Nach der Potenzregel gilt $(x^9)' = 9 \\cdot x^8 = 9x^8$.",
+      "more_info": "Potenzregel: $(x^k)' = k \\cdot x^{k-1}$.",
       "reference": "Analysis Oberstufe.",
-      "example": "(x^9)' = 9x^8.",
-      "open_question": "Wie lautet die Ableitung von x^n allgemein?"
+      "example": "$(x^9)' = 9x^8$",
+      "open_question": "Wie lautet die Ableitung von $x^n$ allgemein?"
     },
     {
       "id": 253,
@@ -4869,7 +4869,7 @@
       "subject": "Mathematik",
       "topic": "Grundrechnen & Konstanten",
       "difficulty": "leicht",
-      "question": "Was ist 2⁵?",
+      "question": "Was ist $2^5$?",
       "options": {
         "A": "16",
         "B": "25",
@@ -4877,10 +4877,10 @@
         "D": "32"
       },
       "correct": "D",
-      "explanation": "Was ist 2⁵? Ergebnis: 32.",
+      "explanation": "Was ist $2^5$? Ergebnis: 32.",
       "more_info": "Grundlegende arithmetische und geometrische Zusammenhänge.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I.",
-      "example": "Was ist 2⁵? → 32.",
+      "example": "Was ist $2^5$? → 32.",
       "open_question": "Begründe dein Rechenergebnis."
     },
     {
@@ -4888,7 +4888,7 @@
       "subject": "Mathematik",
       "topic": "Grundrechnen & Konstanten",
       "difficulty": "leicht",
-      "question": "Was ist √144?",
+      "question": "Was ist $\\sqrt{144}$?",
       "options": {
         "A": "12",
         "B": "14",
@@ -4896,10 +4896,10 @@
         "D": "11"
       },
       "correct": "A",
-      "explanation": "Was ist √144? Ergebnis: 12.",
+      "explanation": "Was ist $\\sqrt{144}$? Ergebnis: 12.",
       "more_info": "Grundlegende arithmetische und geometrische Zusammenhänge.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I.",
-      "example": "Was ist √144? → 12.",
+      "example": "Was ist $\\sqrt{144}$? → 12.",
       "open_question": "Begründe dein Rechenergebnis."
     },
     {
@@ -4945,7 +4945,7 @@
       "subject": "Mathematik",
       "topic": "Grundrechnen & Konstanten",
       "difficulty": "leicht",
-      "question": "Was ist 7!?",
+      "question": "Was ist $7!$?",
       "options": {
         "A": "720",
         "B": "49",
@@ -4953,10 +4953,10 @@
         "D": "5040"
       },
       "correct": "D",
-      "explanation": "Was ist 7!? Ergebnis: 5040.",
+      "explanation": "Was ist $7!$? Ergebnis: 5040.",
       "more_info": "Grundlegende arithmetische und geometrische Zusammenhänge.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I.",
-      "example": "Was ist 7!? → 5040.",
+      "example": "Was ist $7!$? → 5040.",
       "open_question": "Begründe dein Rechenergebnis."
     },
     {
@@ -4964,7 +4964,7 @@
       "subject": "Mathematik",
       "topic": "Grundrechnen & Konstanten",
       "difficulty": "leicht",
-      "question": "Was ist log₁₀(1000)?",
+      "question": "Was ist $\\log_{10}(1000)$?",
       "options": {
         "A": "3",
         "B": "2",
@@ -4972,10 +4972,10 @@
         "D": "100"
       },
       "correct": "A",
-      "explanation": "Was ist log₁₀(1000)? Ergebnis: 3.",
+      "explanation": "Was ist $\\log_{10}(1000)$? Ergebnis: 3.",
       "more_info": "Grundlegende arithmetische und geometrische Zusammenhänge.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I.",
-      "example": "Was ist log₁₀(1000)? → 3.",
+      "example": "Was ist $\\log_{10}(1000)$? → 3.",
       "open_question": "Begründe dein Rechenergebnis."
     },
     {
@@ -4985,16 +4985,16 @@
       "difficulty": "leicht",
       "question": "Was ist 0,25 als Bruch?",
       "options": {
-        "A": "1/2",
-        "B": "1/4",
-        "C": "2/5",
-        "D": "1/3"
+        "A": "$\\frac{1}{2}$",
+        "B": "$\\frac{1}{4}$",
+        "C": "$\\frac{2}{5}$",
+        "D": "$\\frac{1}{3}$"
       },
       "correct": "B",
-      "explanation": "Was ist 0,25 als Bruch? Ergebnis: 1/4.",
+      "explanation": "Was ist 0,25 als Bruch? Ergebnis: $\\frac{1}{4}$.",
       "more_info": "Grundlegende arithmetische und geometrische Zusammenhänge.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I.",
-      "example": "Was ist 0,25 als Bruch? → 1/4.",
+      "example": "Was ist 0,25 als Bruch? → $\\frac{1}{4}$.",
       "open_question": "Begründe dein Rechenergebnis."
     },
     {
@@ -5002,7 +5002,7 @@
       "subject": "Mathematik",
       "topic": "Grundrechnen & Konstanten",
       "difficulty": "leicht",
-      "question": "Was ist die Fakultät 0!?",
+      "question": "Was ist die Fakultät $0!$?",
       "options": {
         "A": "0",
         "B": "undefiniert",
@@ -5010,10 +5010,10 @@
         "D": "unendlich"
       },
       "correct": "C",
-      "explanation": "Was ist die Fakultät 0!? Ergebnis: 1.",
+      "explanation": "Was ist die Fakultät $0!$? Ergebnis: 1.",
       "more_info": "Grundlegende arithmetische und geometrische Zusammenhänge.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I.",
-      "example": "Was ist die Fakultät 0!? → 1.",
+      "example": "Was ist die Fakultät $0!$? → 1.",
       "open_question": "Begründe dein Rechenergebnis."
     },
     {
@@ -5021,7 +5021,7 @@
       "subject": "Mathematik",
       "topic": "Grundrechnen & Konstanten",
       "difficulty": "leicht",
-      "question": "Welchen Wert hat π gerundet auf zwei Nachkommastellen?",
+      "question": "Welchen Wert hat $\\pi$ gerundet auf zwei Nachkommastellen?",
       "options": {
         "A": "3,41",
         "B": "3,12",
@@ -5029,10 +5029,10 @@
         "D": "3,14"
       },
       "correct": "D",
-      "explanation": "Welchen Wert hat π gerundet auf zwei Nachkommastellen? Ergebnis: 3,14.",
+      "explanation": "Welchen Wert hat $\\pi$ gerundet auf zwei Nachkommastellen? Ergebnis: 3,14.",
       "more_info": "Grundlegende arithmetische und geometrische Zusammenhänge.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I.",
-      "example": "Welchen Wert hat π gerundet auf zwei Nachkommastellen? → 3,14.",
+      "example": "Welchen Wert hat $\\pi$ gerundet auf zwei Nachkommastellen? → 3,14.",
       "open_question": "Begründe dein Rechenergebnis."
     },
     {
@@ -5040,7 +5040,7 @@
       "subject": "Mathematik",
       "topic": "Grundrechnen & Konstanten",
       "difficulty": "leicht",
-      "question": "Welchen Wert hat die Eulersche Zahl e (gerundet)?",
+      "question": "Welchen Wert hat die Eulersche Zahl $e$ (gerundet)?",
       "options": {
         "A": "2,72",
         "B": "3,14",
@@ -5048,10 +5048,10 @@
         "D": "2,20"
       },
       "correct": "A",
-      "explanation": "Welchen Wert hat die Eulersche Zahl e (gerundet)? Ergebnis: 2,72.",
+      "explanation": "Welchen Wert hat die Eulersche Zahl $e$ (gerundet)? Ergebnis: 2,72.",
       "more_info": "Grundlegende arithmetische und geometrische Zusammenhänge.",
       "reference": "Bildungsplan Mathematik Sekundarstufe I.",
-      "example": "Welchen Wert hat die Eulersche Zahl e (gerundet)? → 2,72.",
+      "example": "Welchen Wert hat die Eulersche Zahl $e$ (gerundet)? → 2,72.",
       "open_question": "Begründe dein Rechenergebnis."
     },
     {
@@ -10455,18 +10455,18 @@
       "subject": "Mathematik",
       "topic": "Geometrische Formeln",
       "difficulty": "mittel",
-      "question": "Wie berechnet man den Umfang eines Kreises mit Radius r?",
+      "question": "Wie berechnet man den Umfang eines Kreises mit Radius $r$?",
       "options": {
-        "A": "2πr",
-        "B": "πr²",
-        "C": "πr",
-        "D": "4πr"
+        "A": "$2\\pi r$",
+        "B": "$\\pi r^2$",
+        "C": "$\\pi r$",
+        "D": "$4\\pi r$"
       },
       "correct": "A",
-      "explanation": "Der Kreisumfang ist U = 2πr.",
+      "explanation": "Der Kreisumfang ist $U = 2\\pi r$.",
       "more_info": "Wichtige Formeln der Geometrie und Algebra.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie berechnet man den Umfang eines Kreises mit Radius r? → 2πr.",
+      "example": "Wie berechnet man den Umfang eines Kreises mit Radius $r$? → $2\\pi r$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10476,16 +10476,16 @@
       "difficulty": "mittel",
       "question": "Wie berechnet man die Fläche eines Dreiecks?",
       "options": {
-        "A": "Grundseite × Höhe",
-        "B": "(Grundseite × Höhe) / 2",
-        "C": "Seite²",
-        "D": "πr²"
+        "A": "$\\text{Grundseite} \\cdot \\text{Höhe}$",
+        "B": "$\\dfrac{\\text{Grundseite} \\cdot \\text{Höhe}}{2}$",
+        "C": "$\\text{Seite}^2$",
+        "D": "$\\pi r^2$"
       },
       "correct": "B",
-      "explanation": "A = (g·h)/2.",
+      "explanation": "$A = \\dfrac{g \\cdot h}{2}$",
       "more_info": "Wichtige Formeln der Geometrie und Algebra.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie berechnet man die Fläche eines Dreiecks? → (Grundseite × Höhe) / 2.",
+      "example": "Wie berechnet man die Fläche eines Dreiecks? → $\\dfrac{\\text{Grundseite} \\cdot \\text{Höhe}}{2}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10493,18 +10493,18 @@
       "subject": "Mathematik",
       "topic": "Geometrische Formeln",
       "difficulty": "mittel",
-      "question": "Wie berechnet man das Volumen eines Würfels mit Kantenlänge a?",
+      "question": "Wie berechnet man das Volumen eines Würfels mit Kantenlänge $a$?",
       "options": {
-        "A": "a²",
-        "B": "6a²",
-        "C": "a³",
-        "D": "3a"
+        "A": "$a^2$",
+        "B": "$6a^2$",
+        "C": "$a^3$",
+        "D": "$3a$"
       },
       "correct": "C",
-      "explanation": "Das Würfelvolumen ist a³; die Oberfläche 6a².",
+      "explanation": "Das Würfelvolumen ist $a^3$, die Oberfläche $6a^2$.",
       "more_info": "Wichtige Formeln der Geometrie und Algebra.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie berechnet man das Volumen eines Würfels mit Kantenlänge a? → a³.",
+      "example": "Wie berechnet man das Volumen eines Würfels mit Kantenlänge $a$? → $a^3$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10514,16 +10514,16 @@
       "difficulty": "mittel",
       "question": "Wie berechnet man das Volumen eines Zylinders?",
       "options": {
-        "A": "2πrh",
-        "B": "πr²",
-        "C": "(4/3)πr³",
-        "D": "πr²h"
+        "A": "$2\\pi r h$",
+        "B": "$\\pi r^2$",
+        "C": "$\\frac{4}{3}\\pi r^3$",
+        "D": "$\\pi r^2 h$"
       },
       "correct": "D",
-      "explanation": "V = Grundfläche × Höhe = πr²h.",
+      "explanation": "$V = \\text{Grundfläche} \\cdot \\text{Höhe} = \\pi r^2 h$",
       "more_info": "Wichtige Formeln der Geometrie und Algebra.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie berechnet man das Volumen eines Zylinders? → πr²h.",
+      "example": "Wie berechnet man das Volumen eines Zylinders? → $\\pi r^2 h$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10531,18 +10531,18 @@
       "subject": "Mathematik",
       "topic": "Geometrische Formeln",
       "difficulty": "mittel",
-      "question": "Wie groß ist die Winkelsumme in einem n-Eck?",
+      "question": "Wie groß ist die Winkelsumme in einem $n$-Eck?",
       "options": {
-        "A": "(n−2)·180°",
-        "B": "n·180°",
+        "A": "$(n-2) \\cdot 180^\\circ$",
+        "B": "$n \\cdot 180^\\circ$",
         "C": "360°",
-        "D": "(n−1)·90°"
+        "D": "$(n-1) \\cdot 90^\\circ$"
       },
       "correct": "A",
-      "explanation": "Jedes n-Eck lässt sich in n−2 Dreiecke zerlegen.",
+      "explanation": "Jedes $n$-Eck lässt sich in $n-2$ Dreiecke zerlegen.",
       "more_info": "Wichtige Formeln der Geometrie und Algebra.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie groß ist die Winkelsumme in einem n-Eck? → (n−2)·180°.",
+      "example": "Wie groß ist die Winkelsumme in einem $n$-Eck? → $(n-2) \\cdot 180^\\circ$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10552,7 +10552,7 @@
       "difficulty": "mittel",
       "question": "Was besagt der Satz des Thales?",
       "options": {
-        "A": "a²+b²=c²",
+        "A": "$a^2 + b^2 = c^2$",
         "B": "Der Winkel im Halbkreis ist ein rechter Winkel",
         "C": "Die Winkelsumme ist 180°",
         "D": "Parallelen schneiden sich nie"
@@ -10571,16 +10571,16 @@
       "difficulty": "mittel",
       "question": "Wie lautet die erste binomische Formel?",
       "options": {
-        "A": "(a+b)² = a² + b²",
-        "B": "(a−b)² = a² − b²",
-        "C": "(a+b)² = a² + 2ab + b²",
-        "D": "(a+b)² = 2a + 2b"
+        "A": "$(a+b)^2 = a^2 + b^2$",
+        "B": "$(a-b)^2 = a^2 - b^2$",
+        "C": "$(a+b)^2 = a^2 + 2ab + b^2$",
+        "D": "$(a+b)^2 = 2a + 2b$"
       },
       "correct": "C",
       "explanation": "Die binomischen Formeln erleichtern das Ausmultiplizieren.",
       "more_info": "Wichtige Formeln der Geometrie und Algebra.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie lautet die erste binomische Formel? → (a+b)² = a² + 2ab + b².",
+      "example": "Wie lautet die erste binomische Formel? → $(a+b)^2 = a^2 + 2ab + b^2$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10588,18 +10588,18 @@
       "subject": "Mathematik",
       "topic": "Geometrische Formeln",
       "difficulty": "mittel",
-      "question": "Wie berechnet man die Steigung m einer Geraden?",
+      "question": "Wie berechnet man die Steigung $m$ einer Geraden?",
       "options": {
-        "A": "m = Δx / Δy",
-        "B": "m = y·x",
-        "C": "m = y + x",
-        "D": "m = Δy / Δx"
+        "A": "$m = \\dfrac{\\Delta x}{\\Delta y}$",
+        "B": "$m = y \\cdot x$",
+        "C": "$m = y + x$",
+        "D": "$m = \\dfrac{\\Delta y}{\\Delta x}$"
       },
       "correct": "D",
       "explanation": "Die Steigung ist das Verhältnis von Höhen- zu Breitenzuwachs.",
       "more_info": "Wichtige Formeln der Geometrie und Algebra.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie berechnet man die Steigung m einer Geraden? → m = Δy / Δx.",
+      "example": "Wie berechnet man die Steigung $m$ einer Geraden? → $m = \\dfrac{\\Delta y}{\\Delta x}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10607,18 +10607,18 @@
       "subject": "Mathematik",
       "topic": "Integrale",
       "difficulty": "schwer",
-      "question": "Was ist ∫ x dx?",
+      "question": "Was ist $\\int x\\,dx$?",
       "options": {
-        "A": "x²/2 + C",
-        "B": "x² + C",
-        "C": "1 + C",
-        "D": "2x + C"
+        "A": "$\\frac{x^2}{2} + C$",
+        "B": "$x^2 + C$",
+        "C": "$1 + C$",
+        "D": "$2x + C$"
       },
       "correct": "A",
-      "explanation": "Stammfunktion von x ist x²/2.",
+      "explanation": "Eine Stammfunktion von $x$ ist $\\frac{x^2}{2}$.",
       "more_info": "Grundintegrale der Analysis.",
       "reference": "Analysis Oberstufe.",
-      "example": "Was ist ∫ x dx? → x²/2 + C.",
+      "example": "Was ist $\\int x\\,dx$? → $\\frac{x^2}{2} + C$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10626,18 +10626,18 @@
       "subject": "Mathematik",
       "topic": "Integrale",
       "difficulty": "schwer",
-      "question": "Was ist ∫ x² dx?",
+      "question": "Was ist $\\int x^2\\,dx$?",
       "options": {
-        "A": "2x + C",
-        "B": "x³/3 + C",
-        "C": "x³ + C",
-        "D": "3x² + C"
+        "A": "$2x + C$",
+        "B": "$\\frac{x^3}{3} + C$",
+        "C": "$x^3 + C$",
+        "D": "$3x^2 + C$"
       },
       "correct": "B",
-      "explanation": "Stammfunktion von x² ist x³/3.",
+      "explanation": "Eine Stammfunktion von $x^2$ ist $\\frac{x^3}{3}$.",
       "more_info": "Grundintegrale der Analysis.",
       "reference": "Analysis Oberstufe.",
-      "example": "Was ist ∫ x² dx? → x³/3 + C.",
+      "example": "Was ist $\\int x^2\\,dx$? → $\\frac{x^3}{3} + C$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10645,18 +10645,18 @@
       "subject": "Mathematik",
       "topic": "Integrale",
       "difficulty": "schwer",
-      "question": "Was ist ∫ e^x dx?",
+      "question": "Was ist $\\int e^x\\,dx$?",
       "options": {
-        "A": "x·e^x + C",
-        "B": "e^(x+1) + C",
-        "C": "e^x + C",
-        "D": "ln x + C"
+        "A": "$x \\cdot e^x + C$",
+        "B": "$e^{x+1} + C$",
+        "C": "$e^x + C$",
+        "D": "$\\ln x + C$"
       },
       "correct": "C",
       "explanation": "Die e-Funktion ist ihre eigene Stammfunktion.",
       "more_info": "Grundintegrale der Analysis.",
       "reference": "Analysis Oberstufe.",
-      "example": "Was ist ∫ e^x dx? → e^x + C.",
+      "example": "Was ist $\\int e^x\\,dx$? → $e^x + C$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10664,18 +10664,18 @@
       "subject": "Mathematik",
       "topic": "Integrale",
       "difficulty": "schwer",
-      "question": "Was ist ∫ (1/x) dx?",
+      "question": "Was ist $\\int \\frac{1}{x}\\,dx$?",
       "options": {
-        "A": "x⁻² + C",
-        "B": "1/x² + C",
-        "C": "e^x + C",
-        "D": "ln|x| + C"
+        "A": "$x^{-2} + C$",
+        "B": "$\\frac{1}{x^2} + C$",
+        "C": "$e^x + C$",
+        "D": "$\\ln|x| + C$"
       },
       "correct": "D",
-      "explanation": "Stammfunktion von 1/x ist der natürliche Logarithmus.",
+      "explanation": "Eine Stammfunktion von $\\frac{1}{x}$ ist der natürliche Logarithmus.",
       "more_info": "Grundintegrale der Analysis.",
       "reference": "Analysis Oberstufe.",
-      "example": "Was ist ∫ (1/x) dx? → ln|x| + C.",
+      "example": "Was ist $\\int \\frac{1}{x}\\,dx$? → $\\ln|x| + C$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10683,18 +10683,18 @@
       "subject": "Mathematik",
       "topic": "Integrale",
       "difficulty": "schwer",
-      "question": "Was ist ∫ sin x dx?",
+      "question": "Was ist $\\int \\sin x\\,dx$?",
       "options": {
-        "A": "−cos x + C",
-        "B": "cos x + C",
-        "C": "sin x + C",
-        "D": "−sin x + C"
+        "A": "$-\\cos x + C$",
+        "B": "$\\cos x + C$",
+        "C": "$\\sin x + C$",
+        "D": "$-\\sin x + C$"
       },
       "correct": "A",
-      "explanation": "Stammfunktion von sin x ist −cos x.",
+      "explanation": "Eine Stammfunktion von $\\sin x$ ist $-\\cos x$.",
       "more_info": "Grundintegrale der Analysis.",
       "reference": "Analysis Oberstufe.",
-      "example": "Was ist ∫ sin x dx? → −cos x + C.",
+      "example": "Was ist $\\int \\sin x\\,dx$? → $-\\cos x + C$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10702,18 +10702,18 @@
       "subject": "Mathematik",
       "topic": "Integrale",
       "difficulty": "schwer",
-      "question": "Was ist ∫ cos x dx?",
+      "question": "Was ist $\\int \\cos x\\,dx$?",
       "options": {
-        "A": "−sin x + C",
-        "B": "sin x + C",
-        "C": "cos x + C",
-        "D": "tan x + C"
+        "A": "$-\\sin x + C$",
+        "B": "$\\sin x + C$",
+        "C": "$\\cos x + C$",
+        "D": "$\\tan x + C$"
       },
       "correct": "B",
-      "explanation": "Stammfunktion von cos x ist sin x.",
+      "explanation": "Eine Stammfunktion von $\\cos x$ ist $\\sin x$.",
       "more_info": "Grundintegrale der Analysis.",
       "reference": "Analysis Oberstufe.",
-      "example": "Was ist ∫ cos x dx? → sin x + C.",
+      "example": "Was ist $\\int \\cos x\\,dx$? → $\\sin x + C$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10721,18 +10721,18 @@
       "subject": "Mathematik",
       "topic": "Stochastik-Grundlagen",
       "difficulty": "mittel",
-      "question": "Wie berechnet man die Wahrscheinlichkeit des Gegenereignisses von A?",
+      "question": "Wie berechnet man die Wahrscheinlichkeit des Gegenereignisses von $A$?",
       "options": {
-        "A": "1 − P(A)",
-        "B": "P(A)²",
-        "C": "1 + P(A)",
-        "D": "P(A)/2"
+        "A": "$1 - P(A)$",
+        "B": "$P(A)^2$",
+        "C": "$1 + P(A)$",
+        "D": "$\\frac{P(A)}{2}$"
       },
       "correct": "A",
       "explanation": "Die Summe von Ereignis und Gegenereignis ist 1.",
       "more_info": "Grundregeln der Wahrscheinlichkeitsrechnung.",
       "reference": "Lambacher Schweizer, Stochastik.",
-      "example": "Wie berechnet man die Wahrscheinlichkeit des Gegenereignisses von A? → 1 − P(A).",
+      "example": "Wie berechnet man die Wahrscheinlichkeit des Gegenereignisses von $A$? → $1 - P(A)$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10740,10 +10740,10 @@
       "subject": "Mathematik",
       "topic": "Stochastik-Grundlagen",
       "difficulty": "mittel",
-      "question": "Wann sind zwei Ereignisse A und B stochastisch unabhängig?",
+      "question": "Wann sind zwei Ereignisse $A$ und $B$ stochastisch unabhängig?",
       "options": {
-        "A": "wenn P(A)=P(B)",
-        "B": "wenn P(A∩B) = P(A)·P(B)",
+        "A": "wenn $P(A) = P(B)$",
+        "B": "wenn $P(A \\cap B) = P(A) \\cdot P(B)$",
         "C": "wenn sie sich ausschließen",
         "D": "immer"
       },
@@ -10751,7 +10751,7 @@
       "explanation": "Dann beeinflusst das eine das andere nicht.",
       "more_info": "Grundregeln der Wahrscheinlichkeitsrechnung.",
       "reference": "Lambacher Schweizer, Stochastik.",
-      "example": "Wann sind zwei Ereignisse A und B stochastisch unabhängig? → wenn P(A∩B) = P(A)·P(B).",
+      "example": "Wann sind zwei Ereignisse $A$ und $B$ stochastisch unabhängig? → wenn $P(A \\cap B) = P(A) \\cdot P(B)$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10786,7 +10786,7 @@
         "D": "den durchschnittlich zu erwartenden Wert"
       },
       "correct": "D",
-      "explanation": "E(X) ist der gewichtete Mittelwert.",
+      "explanation": "$E(X)$ ist der gewichtete Mittelwert.",
       "more_info": "Grundregeln der Wahrscheinlichkeitsrechnung.",
       "reference": "Lambacher Schweizer, Stochastik.",
       "example": "Was gibt der Erwartungswert einer Zufallsgröße an? → den durchschnittlich zu erwartenden Wert.",
@@ -10799,16 +10799,16 @@
       "difficulty": "mittel",
       "question": "Wie berechnet man die Geschwindigkeit bei gleichförmiger Bewegung?",
       "options": {
-        "A": "v = s / t",
-        "B": "v = s·t",
-        "C": "v = t / s",
-        "D": "v = a·t²"
+        "A": "$v = \\dfrac{s}{t}$",
+        "B": "$v = s \\cdot t$",
+        "C": "$v = \\dfrac{t}{s}$",
+        "D": "$v = a \\cdot t^2$"
       },
       "correct": "A",
       "explanation": "Geschwindigkeit = Weg pro Zeit.",
       "more_info": "Zentrale Formeln und Gesetze der Physik.",
       "reference": "Gerthsen Physik; Formelsammlung.",
-      "example": "Wie berechnet man die Geschwindigkeit bei gleichförmiger Bewegung? → v = s / t.",
+      "example": "Wie berechnet man die Geschwindigkeit bei gleichförmiger Bewegung? → $v = \\dfrac{s}{t}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10818,16 +10818,16 @@
       "difficulty": "mittel",
       "question": "Wie ist die Beschleunigung definiert?",
       "options": {
-        "A": "a = v·t",
-        "B": "a = Δv / Δt",
-        "C": "a = s / t",
-        "D": "a = F·m"
+        "A": "$a = v \\cdot t$",
+        "B": "$a = \\dfrac{\\Delta v}{\\Delta t}$",
+        "C": "$a = \\dfrac{s}{t}$",
+        "D": "$a = F \\cdot m$"
       },
       "correct": "B",
       "explanation": "Beschleunigung ist die zeitliche Änderung der Geschwindigkeit.",
       "more_info": "Zentrale Formeln und Gesetze der Physik.",
       "reference": "Gerthsen Physik; Formelsammlung.",
-      "example": "Wie ist die Beschleunigung definiert? → a = Δv / Δt.",
+      "example": "Wie ist die Beschleunigung definiert? → $a = \\dfrac{\\Delta v}{\\Delta t}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10837,16 +10837,16 @@
       "difficulty": "mittel",
       "question": "Wie berechnet man die Dichte eines Körpers?",
       "options": {
-        "A": "ρ = V / m",
-        "B": "ρ = m·V",
-        "C": "ρ = m / V",
-        "D": "ρ = F / A"
+        "A": "$\\rho = \\dfrac{V}{m}$",
+        "B": "$\\rho = m \\cdot V$",
+        "C": "$\\rho = \\dfrac{m}{V}$",
+        "D": "$\\rho = \\dfrac{F}{A}$"
       },
       "correct": "C",
       "explanation": "Dichte = Masse pro Volumen.",
       "more_info": "Zentrale Formeln und Gesetze der Physik.",
       "reference": "Gerthsen Physik; Formelsammlung.",
-      "example": "Wie berechnet man die Dichte eines Körpers? → ρ = m / V.",
+      "example": "Wie berechnet man die Dichte eines Körpers? → $\\rho = \\dfrac{m}{V}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10856,16 +10856,16 @@
       "difficulty": "mittel",
       "question": "Wie berechnet man die mechanische Arbeit (konstante Kraft in Wegrichtung)?",
       "options": {
-        "A": "W = F / s",
-        "B": "W = m·g",
-        "C": "W = ½ m v²",
-        "D": "W = F · s"
+        "A": "$W = \\dfrac{F}{s}$",
+        "B": "$W = m \\cdot g$",
+        "C": "$W = \\frac{1}{2} m v^2$",
+        "D": "$W = F \\cdot s$"
       },
       "correct": "D",
       "explanation": "Arbeit = Kraft mal Weg.",
       "more_info": "Zentrale Formeln und Gesetze der Physik.",
       "reference": "Gerthsen Physik; Formelsammlung.",
-      "example": "Wie berechnet man die mechanische Arbeit (konstante Kraft in Wegrichtung)? → W = F · s.",
+      "example": "Wie berechnet man die mechanische Arbeit (konstante Kraft in Wegrichtung)? → $W = F \\cdot s$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10875,16 +10875,16 @@
       "difficulty": "mittel",
       "question": "Wie viel beträgt die Lichtgeschwindigkeit im Vakuum näherungsweise?",
       "options": {
-        "A": "3·10⁸ m/s",
-        "B": "3·10⁵ m/s",
-        "C": "343 m/s",
-        "D": "3·10¹² m/s"
+        "A": "$3 \\cdot 10^8\\,\\mathrm{m/s}$",
+        "B": "$3 \\cdot 10^5\\,\\mathrm{m/s}$",
+        "C": "$343\\,\\mathrm{m/s}$",
+        "D": "$3 \\cdot 10^{12}\\,\\mathrm{m/s}$"
       },
       "correct": "A",
-      "explanation": "c ≈ 299.792.458 m/s.",
+      "explanation": "$c = 299\\,792\\,458\\,\\mathrm{m/s}$",
       "more_info": "Zentrale Formeln und Gesetze der Physik.",
       "reference": "Gerthsen Physik; Formelsammlung.",
-      "example": "Wie viel beträgt die Lichtgeschwindigkeit im Vakuum näherungsweise? → 3·10⁸ m/s.",
+      "example": "Wie viel beträgt die Lichtgeschwindigkeit im Vakuum näherungsweise? → $3 \\cdot 10^8\\,\\mathrm{m/s}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10894,7 +10894,7 @@
       "difficulty": "mittel",
       "question": "Wie schnell ist der Schall in Luft ungefähr?",
       "options": {
-        "A": "etwa 3·10⁸ m/s",
+        "A": "etwa $3 \\cdot 10^8\\,\\mathrm{m/s}$",
         "B": "etwa 343 m/s",
         "C": "etwa 10 m/s",
         "D": "etwa 1500 m/s"
@@ -10938,7 +10938,7 @@
         "D": "sie addieren sich"
       },
       "correct": "D",
-      "explanation": "Reihenschaltung: R_ges = R₁ + R₂ + …",
+      "explanation": "Reihenschaltung: $R_{\\text{ges}} = R_1 + R_2 + \\ldots$",
       "more_info": "Zentrale Formeln und Gesetze der Physik.",
       "reference": "Gerthsen Physik; Formelsammlung.",
       "example": "Wie verhalten sich Widerstände in einer Reihenschaltung? → sie addieren sich.",
@@ -10970,16 +10970,16 @@
       "difficulty": "mittel",
       "question": "Welche Teilchen bestimmen den sauren Charakter einer Lösung?",
       "options": {
-        "A": "OH⁻-Ionen",
-        "B": "H₃O⁺-Ionen",
-        "C": "Na⁺-Ionen",
+        "A": "$\\ce{OH-}$-Ionen",
+        "B": "$\\ce{H3O+}$-Ionen",
+        "C": "$\\ce{Na+}$-Ionen",
         "D": "Elektronen"
       },
       "correct": "B",
-      "explanation": "Je mehr H₃O⁺, desto saurer (kleiner pH).",
+      "explanation": "Je mehr $\\ce{H3O+}$, desto saurer (kleiner pH).",
       "more_info": "Grundlegende chemische Konzepte.",
       "reference": "Bildungsplan Chemie.",
-      "example": "Welche Teilchen bestimmen den sauren Charakter einer Lösung? → H₃O⁺-Ionen.",
+      "example": "Welche Teilchen bestimmen den sauren Charakter einer Lösung? → $\\ce{H3O+}$-Ionen.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -10989,16 +10989,16 @@
       "difficulty": "mittel",
       "question": "Welche Ionen überwiegen in einer basischen Lösung?",
       "options": {
-        "A": "H₃O⁺-Ionen",
-        "B": "Cl⁻-Ionen",
-        "C": "OH⁻-Ionen",
+        "A": "$\\ce{H3O+}$-Ionen",
+        "B": "$\\ce{Cl-}$-Ionen",
+        "C": "$\\ce{OH-}$-Ionen",
         "D": "Protonen"
       },
       "correct": "C",
       "explanation": "Basen liefern Hydroxid-Ionen.",
       "more_info": "Grundlegende chemische Konzepte.",
       "reference": "Bildungsplan Chemie.",
-      "example": "Welche Ionen überwiegen in einer basischen Lösung? → OH⁻-Ionen.",
+      "example": "Welche Ionen überwiegen in einer basischen Lösung? → $\\ce{OH-}$-Ionen.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -15112,16 +15112,16 @@
       "difficulty": "mittel",
       "question": "Wie lautet die allgemeine Form einer linearen Funktion?",
       "options": {
-        "A": "y = ax² + bx + c",
-        "B": "y = mx + b",
-        "C": "y = a/x",
-        "D": "y = a^x"
+        "A": "$y = ax^2 + bx + c$",
+        "B": "$y = mx + b$",
+        "C": "$y = \\frac{a}{x}$",
+        "D": "$y = a^x$"
       },
       "correct": "B",
-      "explanation": "m ist die Steigung, b der y-Achsenabschnitt.",
+      "explanation": "$m$ ist die Steigung, $b$ der $y$-Achsenabschnitt.",
       "more_info": "Begriffe, Funktionen und Trigonometrie.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie lautet die allgemeine Form einer linearen Funktion? → y = mx + b.",
+      "example": "Wie lautet die allgemeine Form einer linearen Funktion? → $y = mx + b$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -15167,7 +15167,7 @@
       "subject": "Mathematik",
       "topic": "Begriffe & Trigonometrie",
       "difficulty": "mittel",
-      "question": "Was gibt die Kreiszahl π an?",
+      "question": "Was gibt die Kreiszahl $\\pi$ an?",
       "options": {
         "A": "das Verhältnis von Umfang zu Durchmesser eines Kreises",
         "B": "die Fläche eines Quadrats",
@@ -15175,10 +15175,10 @@
         "D": "den Radius"
       },
       "correct": "A",
-      "explanation": "π ≈ 3,14159 … ist irrational.",
+      "explanation": "$\\pi \\approx 3{,}14159\\ldots$ ist irrational.",
       "more_info": "Begriffe, Funktionen und Trigonometrie.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Was gibt die Kreiszahl π an? → das Verhältnis von Umfang zu Durchmesser eines Kreises.",
+      "example": "Was gibt die Kreiszahl $\\pi$ an? → das Verhältnis von Umfang zu Durchmesser eines Kreises.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -15340,16 +15340,16 @@
       "difficulty": "mittel",
       "question": "Welche Summenformel hat Wasser?",
       "options": {
-        "A": "H₂O",
-        "B": "CO₂",
-        "C": "O₂",
-        "D": "H₂O₂"
+        "A": "$\\ce{H2O}$",
+        "B": "$\\ce{CO2}$",
+        "C": "$\\ce{O2}$",
+        "D": "$\\ce{H2O2}$"
       },
       "correct": "A",
       "explanation": "Zwei Wasserstoff- und ein Sauerstoffatom.",
       "more_info": "Stoffe, Formeln und Reaktionen.",
       "reference": "Bildungsplan Chemie.",
-      "example": "Welche Summenformel hat Wasser? → H₂O.",
+      "example": "Welche Summenformel hat Wasser? → $\\ce{H2O}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -15359,16 +15359,16 @@
       "difficulty": "mittel",
       "question": "Welche Summenformel hat Kohlenstoffdioxid?",
       "options": {
-        "A": "CO",
-        "B": "CO₂",
-        "C": "C₂O",
-        "D": "CaO"
+        "A": "$\\ce{CO}$",
+        "B": "$\\ce{CO2}$",
+        "C": "$\\ce{C2O}$",
+        "D": "$\\ce{CaO}$"
       },
       "correct": "B",
       "explanation": "Ein Kohlenstoff- und zwei Sauerstoffatome.",
       "more_info": "Stoffe, Formeln und Reaktionen.",
       "reference": "Bildungsplan Chemie.",
-      "example": "Welche Summenformel hat Kohlenstoffdioxid? → CO₂.",
+      "example": "Welche Summenformel hat Kohlenstoffdioxid? → $\\ce{CO2}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -15378,16 +15378,16 @@
       "difficulty": "mittel",
       "question": "Welche Formel hat Salzsäure (gelöst)?",
       "options": {
-        "A": "H₂SO₄",
-        "B": "HNO₃",
-        "C": "HCl",
-        "D": "NaCl"
+        "A": "$\\ce{H2SO4}$",
+        "B": "$\\ce{HNO3}$",
+        "C": "$\\ce{HCl}$",
+        "D": "$\\ce{NaCl}$"
       },
       "correct": "C",
-      "explanation": "HCl ist eine starke Säure.",
+      "explanation": "$\\ce{HCl}$ ist eine starke Säure.",
       "more_info": "Stoffe, Formeln und Reaktionen.",
       "reference": "Bildungsplan Chemie.",
-      "example": "Welche Formel hat Salzsäure (gelöst)? → HCl.",
+      "example": "Welche Formel hat Salzsäure (gelöst)? → $\\ce{HCl}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -15397,16 +15397,16 @@
       "difficulty": "mittel",
       "question": "Welche Formel hat Ammoniak?",
       "options": {
-        "A": "NO₂",
-        "B": "NH₄",
-        "C": "N₂O",
-        "D": "NH₃"
+        "A": "$\\ce{NO2}$",
+        "B": "$\\ce{NH4}$",
+        "C": "$\\ce{N2O}$",
+        "D": "$\\ce{NH3}$"
       },
       "correct": "D",
       "explanation": "Ammoniak riecht stechend und ist Grundstoff für Dünger.",
       "more_info": "Stoffe, Formeln und Reaktionen.",
       "reference": "Bildungsplan Chemie.",
-      "example": "Welche Formel hat Ammoniak? → NH₃.",
+      "example": "Welche Formel hat Ammoniak? → $\\ce{NH3}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -15454,16 +15454,16 @@
       "difficulty": "mittel",
       "question": "Welche Formel hat Trinkalkohol (Ethanol)?",
       "options": {
-        "A": "CH₄",
-        "B": "CH₃OH",
-        "C": "C₂H₅OH",
-        "D": "C₆H₁₂O₆"
+        "A": "$\\ce{CH4}$",
+        "B": "$\\ce{CH3OH}$",
+        "C": "$\\ce{C2H5OH}$",
+        "D": "$\\ce{C6H12O6}$"
       },
       "correct": "C",
       "explanation": "Ethanol ist der Alkohol in Getränken.",
       "more_info": "Stoffe, Formeln und Reaktionen.",
       "reference": "Bildungsplan Chemie.",
-      "example": "Welche Formel hat Trinkalkohol (Ethanol)? → C₂H₅OH.",
+      "example": "Welche Formel hat Trinkalkohol (Ethanol)? → $\\ce{C2H5OH}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -17107,16 +17107,16 @@
       "difficulty": "mittel",
       "question": "Wie berechnet man die Fläche eines Parallelogramms?",
       "options": {
-        "A": "Grundseite × Höhe",
-        "B": "Grundseite × Höhe / 2",
-        "C": "Seite²",
-        "D": "πr²"
+        "A": "$\\text{Grundseite} \\cdot \\text{Höhe}$",
+        "B": "$\\dfrac{\\text{Grundseite} \\cdot \\text{Höhe}}{2}$",
+        "C": "$\\text{Seite}^2$",
+        "D": "$\\pi r^2$"
       },
       "correct": "A",
-      "explanation": "A = g · h.",
+      "explanation": "$A = g \\cdot h$",
       "more_info": "Flächen, Teilbarkeit und Rechenregeln.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Wie berechnet man die Fläche eines Parallelogramms? → Grundseite × Höhe.",
+      "example": "Wie berechnet man die Fläche eines Parallelogramms? → $\\text{Grundseite} \\cdot \\text{Höhe}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -17132,7 +17132,7 @@
         "D": "sie ist zweistellig"
       },
       "correct": "B",
-      "explanation": "Beispiel: 123 → 1+2+3=6, teilbar durch 3.",
+      "explanation": "Beispiel: 123 hat die Quersumme $1 + 2 + 3 = 6$, ist also durch 3 teilbar.",
       "more_info": "Flächen, Teilbarkeit und Rechenregeln.",
       "reference": "Formelsammlung Mathematik.",
       "example": "Woran erkennt man die Teilbarkeit einer Zahl durch 3? → die Quersumme ist durch 3 teilbar.",
@@ -17164,16 +17164,16 @@
       "difficulty": "mittel",
       "question": "Was ist die Primfaktorzerlegung von 12?",
       "options": {
-        "A": "2 · 6",
-        "B": "3 · 4",
-        "C": "1 · 12",
-        "D": "2 · 2 · 3"
+        "A": "$2 \\cdot 6$",
+        "B": "$3 \\cdot 4$",
+        "C": "$1 \\cdot 12$",
+        "D": "$2 \\cdot 2 \\cdot 3$"
       },
       "correct": "D",
-      "explanation": "Primfaktorzerlegung nutzt nur Primzahlen: 12 = 2²·3.",
+      "explanation": "Primfaktorzerlegung nutzt nur Primzahlen: $12 = 2^2 \\cdot 3$.",
       "more_info": "Flächen, Teilbarkeit und Rechenregeln.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Was ist die Primfaktorzerlegung von 12? → 2 · 2 · 3.",
+      "example": "Was ist die Primfaktorzerlegung von 12? → $2 \\cdot 2 \\cdot 3$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -17189,7 +17189,7 @@
         "D": "500 %"
       },
       "correct": "A",
-      "explanation": "0,5 = 50/100 = 50 %.",
+      "explanation": "$0{,}5 = \\frac{50}{100} = 50\\,\\%$",
       "more_info": "Flächen, Teilbarkeit und Rechenregeln.",
       "reference": "Formelsammlung Mathematik.",
       "example": "Was ist 0,5 in Prozent? → 50 %.",
@@ -17200,18 +17200,18 @@
       "subject": "Mathematik",
       "topic": "Geometrie & Teilbarkeit",
       "difficulty": "mittel",
-      "question": "Was ergibt a⁻² (a ≠ 0)?",
+      "question": "Was ergibt $a^{-2}$ ($a \\neq 0$)?",
       "options": {
-        "A": "a²",
-        "B": "1/a²",
-        "C": "−2a",
-        "D": "2a"
+        "A": "$a^2$",
+        "B": "$\\frac{1}{a^2}$",
+        "C": "$-2a$",
+        "D": "$2a$"
       },
       "correct": "B",
       "explanation": "Ein negativer Exponent bedeutet den Kehrwert.",
       "more_info": "Flächen, Teilbarkeit und Rechenregeln.",
       "reference": "Formelsammlung Mathematik.",
-      "example": "Was ergibt a⁻² (a ≠ 0)? → 1/a².",
+      "example": "Was ergibt $a^{-2}$ ($a \\neq 0$)? → $\\frac{1}{a^2}$.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -17569,7 +17569,7 @@
         "D": "14"
       },
       "correct": "B",
-      "explanation": "Bei pH 7 sind H₃O⁺- und OH⁻-Ionen im Gleichgewicht.",
+      "explanation": "Bei pH 7 sind $\\ce{H3O+}$- und $\\ce{OH-}$-Ionen im Gleichgewicht.",
       "more_info": "Vertiefende Chemie-Konzepte.",
       "reference": "Bildungsplan Chemie Oberstufe.",
       "example": "Welchen pH-Wert hat reines Wasser bei 25 °C? → 7 (neutral).",
@@ -17618,7 +17618,7 @@
       "subject": "Chemie",
       "topic": "Vertiefung",
       "difficulty": "schwer",
-      "question": "Was ist die molare Masse von Wasser (H₂O) ungefähr?",
+      "question": "Was ist die molare Masse von Wasser ($\\ce{H2O}$) ungefähr?",
       "options": {
         "A": "18 g/mol",
         "B": "2 g/mol",
@@ -17626,10 +17626,10 @@
         "D": "32 g/mol"
       },
       "correct": "A",
-      "explanation": "2·1 + 16 = 18 g/mol.",
+      "explanation": "$M = 2 \\cdot 1 + 16 = 18\\,\\mathrm{g/mol}$",
       "more_info": "Vertiefende Chemie-Konzepte.",
       "reference": "Bildungsplan Chemie Oberstufe.",
-      "example": "Was ist die molare Masse von Wasser (H₂O) ungefähr? → 18 g/mol.",
+      "example": "Was ist die molare Masse von Wasser ($\\ce{H2O}$) ungefähr? → 18 g/mol.",
       "open_question": "Begründe deine Antwort und nenne ein Beispiel."
     },
     {
@@ -17664,7 +17664,7 @@
         "D": "elektrische Energie"
       },
       "correct": "B",
-      "explanation": "E_pot = m·g·h.",
+      "explanation": "$E_{\\text{pot}} = m \\cdot g \\cdot h$",
       "more_info": "Vertiefende Physik-Konzepte.",
       "reference": "Gerthsen Physik.",
       "example": "Welche Energieform hat ein hochgehobener Stein? → Lageenergie (potenzielle Energie).",

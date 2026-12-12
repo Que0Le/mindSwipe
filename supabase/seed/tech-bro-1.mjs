@@ -88,17 +88,17 @@ const SET = [
 
   // ---- Powers of two & sizes ----
   q("How many bytes are in one kibibyte (1 KiB)?",
-    num("", "1024", { trap: { value: "1000", note: "1000 is a kilobyte (kB); a kibibyte (KiB) is 2^10." },
-      solution: "1 KiB = 2^10 = 1024 bytes. 1 kB = 1000 bytes." })),
+    num("", "1024", { trap: { value: "1000", note: "1000 is a kilobyte (kB); a kibibyte (KiB) is $2^{10}$." },
+      solution: "1 KiB = $2^{10} = 1024$ bytes. 1 kB = 1000 bytes." })),
   q("What is the largest value an unsigned 8-bit integer can hold?",
     num("", "255", { trap: { value: "256", note: "256 is the count of values (0–255), not the max." },
-      solution: "8 bits represent 0 to 2^8 − 1 = 255." })),
+      solution: "8 bits represent 0 to $2^8 - 1 = 255$." })),
   q("What is the maximum value of a signed 32-bit integer (two's complement)?",
     num("", "2147483647", { trap: { value: "4294967295", note: "That's the unsigned max; one bit is the sign." },
-      solution: "2^31 − 1 = 2147483647." })),
+      solution: "$2^{31} - 1 = 2\\,147\\,483\\,647$" })),
   q("How many bits are in an IPv4 address?",
     num("", "32", { trap: { value: "4", note: "It's 4 octets — but each octet is 8 bits." },
-      solution: "4 × 8 = 32 bits." })),
+      solution: "$4 \\cdot 8 = 32$ bits." })),
   q("How many bits are in an IPv6 address?",
     num("", "128", { trap: { value: "64", note: "64 bits is a typical subnet prefix, not the whole address." },
       solution: "IPv6 addresses are 128 bits." })),
@@ -112,7 +112,7 @@ const SET = [
   // ---- Number bases ----
   q("What is the hexadecimal value `0xFF` in decimal?",
     num("", "255", { trap: { value: "16", note: "FF is two hex digits, each worth up to 15." },
-      solution: "0xFF = 15×16 + 15 = 255." })),
+      solution: "`0xFF` = $15 \\cdot 16 + 15 = 255$." })),
   q("What is the decimal ASCII code of the character `0` (the digit zero)?",
     num("", "48", { trap: { value: "0", note: "The glyph '0' is a character, not the number 0." },
       solution: "ASCII '0' is 48; '9' is 57." })),
@@ -123,24 +123,24 @@ const SET = [
       solution: "5 characters plus the null terminator = 6 bytes." })),
   q("What is the result of any integer XOR'd with itself, e.g. `x ^ x`?",
     num("", "0", { trap: { value: "1", note: "Every bit cancels with itself, giving all zeros." },
-      solution: "x ^ x = 0 for any x." })),
+      solution: "`x ^ x` is 0 for any `x`." })),
   q("What is `1 << 4` (left shift)?",
-    num("", "16", { trap: { value: "8", note: "Shifting left by n multiplies by 2^n, not by n." },
-      solution: "1 shifted left 4 places = 2^4 = 16." })),
+    num("", "16", { trap: { value: "8", note: "Shifting left by $n$ multiplies by $2^n$, not by $n$." },
+      solution: "1 shifted left 4 places is $2^4 = 16$." })),
 
   // ---- Complexity ----
-  q("What is the time complexity of binary search on a sorted array of n items?",
-    ch("", ["O(1)", "O(log n)", "O(n)", "O(n log n)"], [1],
-      { trap: { choice: 2, note: "O(n) is a linear scan; binary search halves the range each step." },
-        solution: "Halving each step gives O(log n)." })),
+  q("What is the time complexity of binary search on a sorted array of $n$ items?",
+    ch("", ["$O(1)$", "$O(\\log n)$", "$O(n)$", "$O(n \\log n)$"], [1],
+      { trap: { choice: 2, note: "$O(n)$ is a linear scan; binary search halves the range each step." },
+        solution: "Halving each step gives $O(\\log n)$." })),
   q("What is the WORST-case time complexity of quicksort?",
-    ch("", ["O(n log n)", "O(n)", "O(n^2)", "O(log n)"], [2],
-      { trap: { choice: 0, note: "O(n log n) is the AVERAGE case; a bad pivot degrades to O(n^2)." },
-        solution: "Already-sorted input with a naive pivot is the O(n^2) worst case." })),
+    ch("", ["$O(n \\log n)$", "$O(n)$", "$O(n^2)$", "$O(\\log n)$"], [2],
+      { trap: { choice: 0, note: "$O(n \\log n)$ is the AVERAGE case; a bad pivot degrades to $O(n^2)$." },
+        solution: "Already-sorted input with a naive pivot is the $O(n^2)$ worst case." })),
   q("What is the average time complexity of a lookup in a hash table?",
-    ch("", ["O(1)", "O(log n)", "O(n)", "O(n log n)"], [0],
-      { trap: { choice: 1, note: "O(log n) is a balanced tree; a hash table is amortized O(1)." },
-        solution: "Average-case hash lookup is O(1); worst case (all collisions) is O(n)." })),
+    ch("", ["$O(1)$", "$O(\\log n)$", "$O(n)$", "$O(n \\log n)$"], [0],
+      { trap: { choice: 1, note: "$O(\\log n)$ is a balanced tree; a hash table is amortized $O(1)$." },
+        solution: "Average-case hash lookup is $O(1)$; worst case (all collisions) is $O(n)$." })),
 
   // ---- Networking / HTTP ----
   q("Which HTTP status code is defined as \"I'm a teapot\"?",
@@ -231,7 +231,8 @@ const SET = [
 const out = [];
 const sql = (s) => out.push(s);
 const lit = (s) => (s == null ? "null" : `'${String(s).replace(/'/g, "''")}'`);
-const json = (v) => `$j$${JSON.stringify(v)}$j$::jsonb`;
+// "$" goes in as $ (jsonb decodes it), so maths like $j$ cannot end the quote.
+const json = (v) => `$j$${JSON.stringify(v).replaceAll("$", "\\u0024")}$j$::jsonb`;
 const asUser = (uid) =>
   sql(`select set_config('request.jwt.claims', '{"sub":"${uid}","role":"authenticated"}', true) \\g /dev/null`);
 
