@@ -9,6 +9,7 @@
   --accent-soft: #2a2550;
   --good: #34c77b;
   --good-soft: #10351f;
+  --good-text: #9ee0be;
   --bad: #f05a5a;
   --bad-soft: #3a1414;
   /* text in the accent on a soft accent background; text on an accent button */
@@ -17,6 +18,10 @@
   /* error text */
   --bad-text: #ffd0d0;
   --warn: #ffb871;
+  --warn-soft: #3c2e20;
+  --warn-text: #f9d9ba;
+  --sunken: #0f0f11;
+  --line-strong: #68686b;
   /* due soon / extra; a right answer once shown */
   --due: #e0a13a;
   --right: #27a463;
@@ -42,6 +47,8 @@
   --frame-primary-hover: #6058cc;
   --frame-accent-text: #bcb6ff;
   --frame-accent-soft: #2a2550;
+  --frame-sunken: #0f0f11;
+  --frame-line-strong: #68686b;
   /* The theme (themeStore.ts) sets all of these on <html>; these are the
      default theme's, for the moment before it runs. */
   --topbar-h: 52px;
@@ -93,6 +100,8 @@ body {
   --primary-hover: var(--frame-primary-hover);
   --accent-text: var(--frame-accent-text);
   --accent-soft: var(--frame-accent-soft);
+  --sunken: var(--frame-sunken);
+  --line-strong: var(--frame-line-strong);
   background: var(--frame);
   color: var(--frame-text);
 }
@@ -353,8 +362,8 @@ body {
 }
 /* "Sort by: …" (student home, class page) */
 .sort-select {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   color: var(--text);
   font: inherit;
@@ -366,7 +375,8 @@ body {
   background: var(--bad-soft);
 }
 .due.today {
-  color: var(--warn);
+  color: var(--warn-text);
+  background: var(--warn-soft);
 }
 
 .progress {
@@ -641,8 +651,8 @@ body {
 .fld input,
 .fld select,
 .fld textarea {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
   padding: 10px 12px;
   color: var(--text);

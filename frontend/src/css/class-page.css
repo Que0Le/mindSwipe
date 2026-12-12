@@ -115,9 +115,9 @@
   width: 100%;
   box-sizing: border-box;
   padding: 7px 10px;
-  background: var(--surface-2);
+  background: var(--sunken);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong);
   font: inherit;
 }
 .cls-search-hits {
@@ -282,9 +282,9 @@
   width: 240px;
   border-radius: var(--r-ctl);
   padding: 6px 10px;
-  background: var(--surface-2);
+  background: var(--sunken);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong);
   font: inherit;
   font-size: 14px;
 }
@@ -413,9 +413,14 @@ body.cls-presenting {
   --accent-text: #3b34a0;
   --on-accent: #ffffff;
   --good-soft: #dff1e6;
+  --good-text: #13653d;
   --bad-soft: #fbe3e3;
   --bad-text: #8a1c1c;
   --warn: #b45309;
+  --warn-soft: #eadacd;
+  --warn-text: #84400d;
+  --sunken: #f8f8f7;
+  --line-strong: #8b8b8c;
   --due: #b45309;
   --frame: #ffffff;
   --frame-2: #ebebe8;
@@ -427,6 +432,8 @@ body.cls-presenting {
   --frame-primary-hover: #463eb0;
   --frame-accent-text: #3b34a0;
   --frame-accent-soft: #e4e2f8;
+  --frame-sunken: #f8f8f7;
+  --frame-line-strong: #8b8b8c;
   --primary-hover: #463eb0;
   --danger: #c62828;
   --on-danger: #ffffff;

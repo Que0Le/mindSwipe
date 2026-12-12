@@ -1,0 +1,79 @@
+/* Text fields: one look for every field in the app (docs/THEMING.md, step 4).
+   A sunken fill, an edge that shows the field on its own (--line-strong,
+   3:1 on cards and background) and the accent on focus. Loaded after the
+   page styles, so the colours here win; sizes and corners stay with the
+   page. Inside the frame (styles.css) the names mean the frame's. */
+
+.fld input,
+.fld select,
+.fld textarea,
+.cls-pedit input,
+.cls-pedit select,
+.cls-pedit textarea,
+.cls-mfield textarea,
+.cls-title-input,
+.cls-edmeta input,
+.cls-edsubject,
+.cls-ednote,
+.cls-tags,
+.cls-tex,
+.cls-filter,
+.cls-period,
+.cls-search-box input,
+.cls-dialog input[type="datetime-local"],
+.ex-search,
+.lib-search,
+.sort-select,
+.qv-input,
+.th-hex,
+.th-import input {
+  background: var(--sunken);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.fld input:focus,
+.fld select:focus,
+.fld textarea:focus,
+.cls-pedit input:focus,
+.cls-pedit select:focus,
+.cls-pedit textarea:focus,
+.cls-mfield textarea:focus,
+.cls-title-input:focus,
+.cls-edmeta input:focus,
+.cls-edsubject:focus,
+.cls-ednote:focus,
+.cls-tags:focus-within,
+.cls-tex:focus,
+.cls-filter:focus,
+.cls-period:focus,
+.cls-search-box input:focus,
+.cls-dialog input[type="datetime-local"]:focus,
+.ex-search:focus,
+.lib-search:focus,
+.sort-select:focus-visible,
+.qv-input:focus,
+.th-hex:focus,
+.th-import input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* a field inside the tag box: the box is the field */
+.cls-tags input,
+.cls-tags input:focus {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* states, after focus so they still show while typing */
+.cls-mfield textarea[aria-invalid] {
+  border-color: var(--due);
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}

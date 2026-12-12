@@ -167,7 +167,7 @@ options:
 1. Inputs get a stronger edge, `--line-strong`, at 3:1 on Raised.
 2. Inputs keep the faint line, and the Sunken fill must differ enough from Raised to show the field.
 
-Proposal: option 1. It is one more derived colour, and the test enforces it.
+Done with option 1 (step 4): `--line-strong` is the line moved toward the text until it reaches 3:1 on the cards, the background and the Sunken fill. Tests enforce all three.
 
 ## Migration
 
@@ -189,7 +189,12 @@ Done one step at a time; each step is a commit that looks the same in Midnight.
    - That test found the brand colour at 2.4:1 on a dark frame, too faint, so a coloured frame gets its own accent, with matching button text and hover.
    - In `styles.css`, `.topbar`, `.cls-top`, `.cls-tabs` and `.lib-tree` take the frame colours and map the usual names onto them. Presenting mode sets light frame colours.
    - **The Library folder tree is a sidebar now.** It was a column of cards on the page background; it is a frame-coloured panel down the left edge with a frame line on its right, and its lists are plain rows. Hover gives a row a tint of the current-tab colour (`--frame-2`); the picked list takes that colour, an accent bar on its left and a bold title. The resize handle sits on the sidebar's edge and shows only while used. On a phone the sidebar sits above the viewer with a line under it. Two more checks cover it: muted text on `--frame-2` (the meta line of the picked list) and text on `--frame-accent-soft` (a tag chip in the sidebar), both 4.5:1.
-4. **Inputs and chips** go onto Sunken, `--line-strong` and the chip tones.
+4. **Inputs and chips — done:**
+   - `theme.ts` adds `--sunken`, `--line-strong`, and the missing chip shades `--good-text`, `--warn-soft` and `--warn-text`. The frame gets its own `--frame-sunken` and `--frame-line-strong`, mapped like the others.
+   - New checks, on every preset and a coloured frame: text (7:1) and muted text (4.5:1) in a field; the field edge at 3:1 on cards, background, its fill and the frame; and text on each chip tone (plain, brand, right, wrong, warning) at 4.5:1.
+   - `css/fields.css` holds one look for every text field, search box and select in the app: Sunken fill, strong edge, accent border plus a 1px accent ring on focus, Muted placeholders. It loads after the page styles; the page rules keep sizes and corners only. Their own focus rules are gone.
+   - Chips: "due today" is now a warning chip (it was warning-coloured text on the plain chip, which a light theme could not keep readable). Picked Explore tags and tag chips in the editor take the brand text.
+   - Not yet: the question-kind labels (open question 2).
 5. **Theme panel:** add the optional Frame colour, with "Follow cards" as the default.
 6. **Cleanup:**
    - drop the old aliases once nothing uses them;

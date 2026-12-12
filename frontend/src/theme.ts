@@ -57,10 +57,17 @@ export interface Tokens {
   "on-accent": string;
   good: string;
   "good-soft": string;
+  "good-text": string;
   bad: string;
   "bad-soft": string;
   "bad-text": string;
   warn: string;
+  "warn-soft": string;
+  "warn-text": string;
+  // text fields (css/fields.css): a sunken fill and an edge that shows the
+  // field on its own (3:1), unlike the faint divider line
+  sunken: string;
+  "line-strong": string;
   due: string;
   right: string;
   // buttons (styled in css/buttons.css): each solid kind has a background,
@@ -87,6 +94,8 @@ export interface Tokens {
   "frame-primary-hover": string;
   "frame-accent-text": string;
   "frame-accent-soft": string;
+  "frame-sunken": string;
+  "frame-line-strong": string;
 }
 
 // ---------- colour maths ----------
@@ -169,7 +178,9 @@ type FrameKey =
   | "frame-on-accent"
   | "frame-primary-hover"
   | "frame-accent-text"
-  | "frame-accent-soft";
+  | "frame-accent-soft"
+  | "frame-sunken"
+  | "frame-line-strong";
 
 /** The frame's colours: the cards' own when the theme sets no frame colour;
  *  else worked out the same way as the page's, with the frame as both
@@ -195,13 +206,15 @@ function frameTokens(base: ThemeBase, page: Omit<Tokens, FrameKey>): Pick<Tokens
     "frame-primary-hover": t["primary-hover"],
     "frame-accent-text": t["accent-text"],
     "frame-accent-soft": t["accent-soft"],
+    "frame-sunken": t.sunken,
+    "frame-line-strong": t["line-strong"],
   };
 }
 
 function pageTokens(theme: Theme): Omit<Tokens, FrameKey> {
   const { bg, surface, text, accent, good, bad, warn } = theme.base;
   const light = isLight(bg);
-  const derived: Omit<Tokens, FrameKey> = {
+  const derived: Omit<Tokens, FrameKey | "line-strong"> = {
     bg,
     surface,
     "surface-2": mix(surface, text, light ? 0.07 : 0.06),
@@ -214,10 +227,14 @@ function pageTokens(theme: Theme): Omit<Tokens, FrameKey> {
     "on-accent": textOn(accent),
     good,
     "good-soft": mix(bg, good, light ? 0.14 : 0.2),
+    "good-text": mix(good, text, light ? 0.25 : 0.55),
     bad,
     "bad-soft": mix(bg, bad, light ? 0.12 : 0.2),
     "bad-text": mix(bad, text, light ? 0.25 : 0.7),
     warn,
+    "warn-soft": mix(bg, warn, light ? 0.16 : 0.2),
+    "warn-text": mix(warn, text, light ? 0.3 : 0.55),
+    sunken: light ? mix(surface, bg, 0.6) : mix(bg, surface, 0.4),
     due: warn,
     right: good,
     "primary-hover": hoverOf(accent, textOn(accent)),
@@ -231,7 +248,18 @@ function pageTokens(theme: Theme): Omit<Tokens, FrameKey> {
     "on-warning": textOn(warn),
     "warning-hover": hoverOf(warn, textOn(warn)),
   };
-  return { ...derived, ...theme.exact };
+  const t = { ...derived, ...theme.exact };
+  return { ...t, "line-strong": theme.exact?.["line-strong"] ?? strongLine(t.border, t.text, [t.surface, t.bg, t.sunken]) };
+}
+
+/** The divider line moved toward the text until it reaches 3:1 on every
+ *  given background: an edge that shows a field without its fill. */
+function strongLine(line: string, text: string, on: string[]): string {
+  for (let s = 0; s <= 1; s += 0.05) {
+    const c = mix(line, text, s);
+    if (on.every((b) => contrast(c, b) >= 3)) return c;
+  }
+  return text;
 }
 
 // ---------- rules ----------
@@ -266,6 +294,17 @@ export function checks(t: Tokens): Check[] {
     rule("Right on cards", t.good, t.surface, 3),
     rule("Wrong on cards", t.bad, t.surface, 3),
     rule("Warning on cards", t.warn, t.surface, 3),
+    rule("Text in a field", t.text, t.sunken, 7),
+    rule("Muted text in a field", t.muted, t.sunken, 4.5),
+    rule("Field edge on cards", t["line-strong"], t.surface, 3),
+    rule("Field edge on background", t["line-strong"], t.bg, 3),
+    rule("Field edge on its fill", t["line-strong"], t.sunken, 3),
+    rule("Muted text on a plain chip", t.muted, t["surface-2"], 4.5),
+    rule("Text on a brand chip", t["accent-text"], t["accent-soft"], 4.5),
+    rule("Text on a picked option", t.text, t["accent-soft"], 4.5),
+    rule("Text on a right chip", t["good-text"], t["good-soft"], 4.5),
+    rule("Text on a wrong chip", t["bad-text"], t["bad-soft"], 4.5),
+    rule("Text on a warning chip", t["warn-text"], t["warn-soft"], 4.5),
     rule("Text on the frame", t["frame-text"], t.frame, 7),
     rule("Text on the frame's current tab", t["frame-text"], t["frame-2"], 4.5),
     rule("Muted text on the frame", t["frame-muted"], t.frame, 4.5),
@@ -273,6 +312,7 @@ export function checks(t: Tokens): Check[] {
     rule("Text on a picked chip in the frame", t["frame-text"], t["frame-accent-soft"], 4.5),
     rule("Accent text on the frame", t["frame-accent-text"], t.frame, 4.5),
     rule("Accent on the frame", t["frame-accent"], t.frame, 3),
+    rule("Field edge in the frame", t["frame-line-strong"], t.frame, 3),
     rule("Button text on the frame's accent", t["frame-on-accent"], t["frame-accent"], 4.5),
     rule("Button text on the frame's accent, hover", t["frame-on-accent"], t["frame-primary-hover"], 4.5),
   ];

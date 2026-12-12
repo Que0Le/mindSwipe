@@ -48,8 +48,8 @@
 }
 .qv-input {
   max-width: 220px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   padding: 11px 12px;
   color: var(--text);
@@ -60,10 +60,6 @@
 .qv-input-text {
   width: 100%;
   max-width: 420px;
-}
-.qv-input:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 .qv-input:disabled {
   opacity: 0.85;

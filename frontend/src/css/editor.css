@@ -21,8 +21,8 @@
 .cls-pedit input,
 .cls-pedit select,
 .cls-pedit textarea {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   padding: 8px 10px;
   color: var(--text);
@@ -160,8 +160,8 @@ textarea.cls-key {
   box-sizing: border-box;
   min-height: 0;
   padding: 8px 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   color: var(--text);
   font: inherit;
@@ -174,9 +174,6 @@ textarea.cls-key {
   text-transform: none;
   letter-spacing: normal;
   color: inherit;
-}
-.cls-mfield textarea[aria-invalid] {
-  border-color: var(--due);
 }
 .cls-mfield-warn {
   color: var(--due);
@@ -196,8 +193,8 @@ textarea.cls-key {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   color: var(--text);
   font: inherit;
@@ -208,13 +205,6 @@ textarea.cls-key {
 .cls-title-input::placeholder {
   color: var(--muted);
   font-weight: 600;
-}
-/* the list head's fields: one focus look */
-.cls-title-input:focus,
-.cls-ednote:focus,
-.cls-edmeta input:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 .cls-edmeta {
   display: flex;
@@ -233,8 +223,8 @@ textarea.cls-key {
 .cls-edmeta input {
   flex: 1;
   min-width: 0;
-  background: transparent;
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   color: var(--text);
   font: inherit;
@@ -246,17 +236,13 @@ textarea.cls-key {
 }
 .cls-edsubject {
   flex: 0 0 auto;
-  background: transparent;
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   color: var(--text);
   font: inherit;
   font-size: 13px;
   padding: 5px 9px;
-}
-.cls-edsubject:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 /* chips in a dialog's form field: one line high, the field without its own box */
 .fld > .cls-tags {
@@ -284,8 +270,8 @@ textarea.cls-key {
   min-height: 52px;
   resize: vertical;
   margin: -4px 0 14px;
-  background: transparent;
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   color: var(--text);
   font: inherit;
@@ -301,12 +287,9 @@ textarea.cls-key {
   align-items: center;
   gap: 4px;
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   padding: 2px 4px;
-}
-.cls-tags:focus-within {
-  border-color: var(--accent);
 }
 .cls-edmeta .cls-tags input {
   flex: 1 1 100px;
@@ -319,6 +302,7 @@ textarea.cls-key {
   gap: 2px;
   font-size: 12px;
   background: var(--accent-soft);
+  color: var(--accent-text);
   border-radius: 999px;
   padding: 1px 4px 1px 9px;
   white-space: nowrap;
@@ -441,9 +425,9 @@ textarea.cls-key {
 }
 .cls-tex {
   width: 100%;
-  background: var(--bg);
+  background: var(--sunken);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   padding: 10px;
   font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;

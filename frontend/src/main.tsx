@@ -13,6 +13,7 @@ import "./css/class-page.css";
 import "./css/library.css";
 import "./explore.css";
 import "./css/settings.css";
+import "./css/fields.css";
 import { applyTheme } from "./themeStore";
 
 // the chosen colours before the first paint

@@ -45,17 +45,13 @@
 .lib-search {
   flex: 1;
   min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--sunken);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   padding: 7px 10px;
   color: var(--text);
   font: inherit;
   font-size: 14px;
-}
-.lib-search:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 .lib-tags {
   display: flex;

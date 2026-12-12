@@ -13,14 +13,10 @@
   min-height: 46px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  background: var(--sunken);
   color: var(--text);
   font-size: 16px; /* 16px: phones do not zoom in on focus */
-}
-.ex-search:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 
 .ex-tags {
@@ -43,6 +39,7 @@
 .ex-tag.on {
   background: var(--accent-soft);
   border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .ex-count {
