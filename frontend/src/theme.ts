@@ -216,6 +216,13 @@ export const THEMES: readonly Theme[] = [
     base: { bg: "#0c1410", surface: "#14201a", text: "#e7f0ea", accent: "#237a50", good: "#5fd08f", bad: "#ef6f5e", warn: "#e9c46a" },
   },
   {
+    // from the palette coolors.co/264653-2a9d8f-e9c46a-f4a261-e76f51:
+    // deep sea-teal ground, sand accent, saffron warning
+    id: "coast",
+    name: "Coast",
+    base: { bg: "#0e1b21", surface: "#16282f", text: "#f3ede2", accent: "#f4a261", good: "#52c49a", bad: "#ff6b6b", warn: "#e9c46a" },
+  },
+  {
     id: "paper",
     name: "Paper",
     base: { bg: "#f5efe3", surface: "#fffcf5", text: "#2b241c", accent: "#b5482a", good: "#2d7a46", bad: "#b3261e", warn: "#9a5b00" },
