@@ -63,9 +63,7 @@ export function relDay(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
-export function pct(earned: number, possible: number): number | null {
-  return possible > 0 ? Math.round((earned / possible) * 100) : null;
-}
+export { pct } from "../../numbers";
 
 /** The editor's question in the shape students get, for the preview. Parts
  *  without an id get stable negative ids so React keys and state work. */
