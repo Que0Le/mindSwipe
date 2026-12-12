@@ -1,6 +1,6 @@
 # OCP Java question bank
 
-1000 OCP-level Java interview/exercise questions covering chapters 1–11 of the
+1076 OCP-level Java interview/exercise questions covering chapters 1–11 of the
 OCP study guide. **Raw data and the build script are separate**, so more
 question files can be stacked in later without touching the script.
 
@@ -10,23 +10,29 @@ question files can be stacked in later without touching the script.
   folder, validates, groups by chapter, and emits SQL that publishes **one
   public set per chapter** (11 sets) under poster `ocp-sensei`.
 - `questions-01.json` … `questions-05.json` — raw questions, **200 per file**.
-  Additional `questions-NN.json` files are picked up automatically.
+- `questions-06.json` — 76 code questions in exam style (what does it print,
+  does it compile, which change makes it compile). Every snippet was checked
+  on JDK 21: compiled, and run where it prints or throws (the JDBC ones only
+  compile, there is no database). For the "which change" questions every
+  option was compiled too, and only the key compiles.
 
-Current spread (1000 total):
+Additional `questions-NN.json` files are picked up automatically.
+
+Current spread (1076 total):
 
 | Ch | Topic (slug)            | Count |
 |----|-------------------------|-------|
-| 1  | basics                  | 96    |
-| 2  | flow                    | 74    |
-| 3  | oop                     | 155   |
-| 4  | exceptions              | 75    |
-| 5  | collections             | 107   |
-| 6  | streams                 | 145   |
-| 7  | modules                 | 80    |
-| 8  | concurrency             | 90    |
-| 9  | io                      | 66    |
-| 10 | jdbc                    | 62    |
-| 11 | localization            | 50    |
+| 1  | basics                  | 104   |
+| 2  | flow                    | 81    |
+| 3  | oop                     | 165   |
+| 4  | exceptions              | 81    |
+| 5  | collections             | 115   |
+| 6  | streams                 | 154   |
+| 7  | modules                 | 84    |
+| 8  | concurrency             | 98    |
+| 9  | io                      | 73    |
+| 10 | jdbc                    | 65    |
+| 11 | localization            | 56    |
 
 ## Raw question schema
 
@@ -64,8 +70,8 @@ fences stand on lines of their own. In JSON the line breaks are `\n`:
 Settings after the language: `lines` / `lines=12`, `mark=3,5-7`, `plain`,
 `title=Main.java`. A `$` inside code is never read as maths.
 
-`build.mjs` also rejects a code block that is never closed, and any text
-containing `$j$` (it would end the SQL quoting).
+`build.mjs` also rejects a code block that is never closed. A `$` anywhere
+is safe: the SQL writes it as `\u0024`, so it cannot end the `$j$` quoting.
 
 An `m` question may legitimately have a single correct answer (it just tells the
 candidate to "select all that apply").
