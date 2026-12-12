@@ -23,18 +23,11 @@ interface DbSet {
   question_set_item: { count: number }[];
 }
 
-/** Our templates and the caller's own sets. */
-export async function getLibrary(): Promise<QSet[]> {
-  await ensureAuth();
-  const uid = await currentUserId();
-  const { data, error } = await supabase
-    .from("question_set")
-    .select(
-      "id,title,folder,description,tags,subject,pack_id,owner_id,version,cloned_from,cloned_version,updated_at,pack(title),question_set_item(count)"
-    )
-    .order("title");
-  if (error) fail(error, "Loading the library");
-  return ((data ?? []) as unknown as DbSet[]).map((r) => ({
+const SET_COLS =
+  "id,title,folder,description,tags,subject,pack_id,owner_id,version,cloned_from,cloned_version,updated_at,pack(title),question_set_item(count)";
+
+function toQSet(r: DbSet, uid: string | null): QSet {
+  return {
     id: r.id,
     title: r.title,
     folder: r.folder,
@@ -49,7 +42,25 @@ export async function getLibrary(): Promise<QSet[]> {
     clonedVersion: r.cloned_version,
     questionCount: r.question_set_item?.[0]?.count ?? 0,
     updatedAt: r.updated_at,
-  }));
+  };
+}
+
+/** Our templates and the caller's own sets. */
+export async function getLibrary(): Promise<QSet[]> {
+  await ensureAuth();
+  const uid = await currentUserId();
+  const { data, error } = await supabase.from("question_set").select(SET_COLS).order("title");
+  if (error) fail(error, "Loading the library");
+  return ((data ?? []) as unknown as DbSet[]).map((r) => toQSet(r, uid));
+}
+
+/** One set of the library; null when it is gone or not visible to the caller. */
+export async function getSet(setId: number): Promise<QSet | null> {
+  await ensureAuth();
+  const uid = await currentUserId();
+  const { data, error } = await supabase.from("question_set").select(SET_COLS).eq("id", setId).maybeSingle();
+  if (error) fail(error, "Loading the list");
+  return data ? toQSet(data as unknown as DbSet, uid) : null;
 }
 
 interface DbPart {

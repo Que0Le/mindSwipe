@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { SetDraft } from "../../types";
-import { getLibrary, getSetQuestions, saveSet } from "../../api";
+import { getSet, getSetQuestions, saveSet } from "../../api";
 import { importTex, type ImportResult } from "../../texImport";
 import type { ClassCtx } from "./Classroom";
 import AssignDialog from "./AssignDialog";
@@ -32,8 +32,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
     setId == null
       ? null
       : async (): Promise<SetDraft> => {
-          const [sets, questions] = await Promise.all([getLibrary(), getSetQuestions(setId)]);
-          const s = sets.find((x) => x.id === setId);
+          const [s, questions] = await Promise.all([getSet(setId), getSetQuestions(setId)]);
           if (!s || !s.mine) throw new Error("Only your own lists can be edited. Copy a template to your library first.");
           return { id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", tags: s.tags, subject: s.subject ?? "", questions };
         },
