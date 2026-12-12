@@ -109,8 +109,14 @@ export default function QuestionPlayer(props: PlayerProps) {
     if (ready.length === 0) return;
     setBusy(true);
     setError(null);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      await props.onCheck(ready.map((p) => ({ partId: p.id, response: drafts[p.id] ?? {} })));
+      // a hanging connection must not leave the button on "Checking…"; an
+      // answer that arrives later still shows (the parent updates feedback)
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Could not send. Try again.")), CHECK_TIMEOUT_MS);
+      });
+      await Promise.race([props.onCheck(ready.map((p) => ({ partId: p.id, response: drafts[p.id] ?? {} }))), timeout]);
       setDrafts((d) => {
         const next = { ...d };
         for (const p of ready) delete next[p.id];
@@ -122,6 +128,7 @@ export default function QuestionPlayer(props: PlayerProps) {
       const msg = errText(e, "");
       if (msg) setError({ q: q.id, text: msg });
     } finally {
+      clearTimeout(timer);
       setBusy(false);
     }
   }
@@ -199,7 +206,7 @@ export default function QuestionPlayer(props: PlayerProps) {
             disabled={busy || ready.length === 0}
             onClick={() => check(q)}
           >
-            {checkLabel(busy, ready.length, open, "Tap to reveal")}
+            {checkLabel(busy, ready.length, open, q.parts.length, "Tap to reveal")}
           </button>
         )}
       </div>
@@ -301,19 +308,22 @@ export default function QuestionPlayer(props: PlayerProps) {
                 <button className="btn-secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>
                   ← Back
                 </button>
-                {openParts(questions[index]).length > 0 ? (
+                {openParts(questions[index]).length > 0 && (
                   <button
                     className="btn-primary"
                     disabled={busy || readyParts(questions[index]).length === 0}
                     onClick={() => check(questions[index])}
                   >
-                    {checkLabel(busy, readyParts(questions[index]).length, openParts(questions[index]), "Reveal")}
-                  </button>
-                ) : (
-                  <button className="btn-primary" onClick={() => goTo(index + 1)}>
-                    Next →
+                    {checkLabel(busy, readyParts(questions[index]).length, openParts(questions[index]), questions[index].parts.length, "Reveal")}
                   </button>
                 )}
+                {/* always there: a question can be skipped or left half done */}
+                <button
+                  className={openParts(questions[index]).length > 0 ? "btn-secondary" : "btn-primary"}
+                  onClick={() => goTo(index + 1)}
+                >
+                  Next →
+                </button>
               </div>
             </>
           )}
@@ -326,8 +336,20 @@ export default function QuestionPlayer(props: PlayerProps) {
 /** Only reveal parts are open: the button reveals instead of checking. */
 const isReveal = (open: PlayerPart[]) => open.length > 0 && open.every((p) => p.type === "reveal");
 
-function checkLabel(busy: boolean, ready: number, open: PlayerPart[], reveal: string): string {
+/** How long a Check may take before the player gives up waiting. */
+const CHECK_TIMEOUT_MS = 15_000;
+
+/** The Check button's text. With several parts and none filled in, it names
+ *  the parts still to answer ("Answer b to check"), so a disabled button says why. */
+function checkLabel(busy: boolean, ready: number, open: PlayerPart[], partsInQuestion: number, reveal: string): string {
   if (isReveal(open)) return busy ? "Revealing…" : reveal;
   if (busy) return "Checking…";
+  if (ready === 0 && partsInQuestion > 1) {
+    const labels = open.filter((p) => p.type !== "reveal").map((p) => p.label);
+    if (labels.length > 0) return `Answer ${joinLabels(labels)} to check`;
+  }
   return ready < open.length && ready > 0 ? `Check ${ready} of ${open.length}` : "Check";
 }
+
+/** a · a and b · a, b and c */
+const joinLabels = (l: string[]) => (l.length === 1 ? l[0] : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`);

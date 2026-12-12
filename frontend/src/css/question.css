@@ -178,8 +178,13 @@
 }
 .tp-actions {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 10px;
+}
+/* Back on the left; Check and Next together on the right */
+.tp-actions > :first-child {
+  margin-right: auto;
 }
 /* Swipe: one question per screen, like short videos (TaskPlayer mode "swipe") */
 .tp-swipe {
