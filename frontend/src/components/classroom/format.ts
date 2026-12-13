@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { PartFeedback, PartKey, Question, Task, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
 import { PART_LABELS } from "../../answers";
+import { tell } from "../Ask";
 
 export const KIND_LABEL: Record<TaskKind, string> = {
   in_class: "In class",
@@ -141,7 +142,7 @@ export async function copyText(text: string): Promise<boolean> {
     ok = document.execCommand("copy");
     ta.remove();
   }
-  if (!ok) window.alert("Copying is blocked here; select the text and press Ctrl+C.");
+  if (!ok) void tell("Copying is blocked here", "Select the text and press Ctrl+C.");
   return ok;
 }
 

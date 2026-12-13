@@ -16,6 +16,7 @@ import { useClassResults } from "./useClassResults";
 import HandedOut, { type Use } from "./HandedOut";
 import ClassStats from "./ClassStats";
 import AddToDialog from "./AddToDialog";
+import { ask, askText } from "../Ask";
 
 interface Props {
   ctx: ClassCtx;
@@ -136,7 +137,12 @@ export default function Library({ ctx, groupId }: Props) {
 
   const takeUpdate = (s: QSet) =>
     run(async () => {
-      if (!window.confirm("Take the new version of the template? Your changes to this copy are replaced. Lists already handed out don't change.")) return;
+      const ok = await ask({
+        title: "Take the new version of the template?",
+        message: "Your changes to this copy are replaced. Lists already handed out don't change.",
+        confirm: "Take the new version",
+      });
+      if (!ok) return;
       await refreshClone(s.id);
       await reload();
       setQuestions(await getSetQuestions(s.id));
@@ -145,7 +151,7 @@ export default function Library({ ctx, groupId }: Props) {
 
   const remove = (s: QSet) =>
     run(async () => {
-      if (!window.confirm(`Delete “${s.title}”? Lists already handed out keep working.`)) return;
+      if (!(await ask({ title: `Delete “${s.title}”?`, message: "Lists already handed out keep working.", confirm: "Delete", danger: true }))) return;
       await deleteSet(s.id);
       setSelected(null);
       await reload();
@@ -154,9 +160,9 @@ export default function Library({ ctx, groupId }: Props) {
 
   const saveBasket = () =>
     run(async () => {
-      const title = window.prompt("Name of the new exercise list", "My new list");
-      if (!title?.trim()) return;
-      const id = await setFromQuestions(tenantId, title.trim(), basket.map((b) => b.id));
+      const title = await askText({ title: "New exercise list", label: "Name", initial: "My new list", confirm: "Save" });
+      if (!title) return;
+      const id = await setFromQuestions(tenantId, title, basket.map((b) => b.id));
       setBasket([]);
       setSelecting(false);
       await reload();

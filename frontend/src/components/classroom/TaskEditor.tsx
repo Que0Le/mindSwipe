@@ -7,6 +7,7 @@ import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
 import { LIST_CHANNEL, useUnsavedWarning } from "./format";
 import { errText } from "../../errors";
 import EditTips from "./EditTips";
+import { ask } from "../Ask";
 
 interface Props {
   ctx: ClassCtx;
@@ -117,8 +118,8 @@ export default function TaskEditor({ ctx, taskId, groupId }: Props) {
         </button>
         <button
           className="btn-secondary"
-          onClick={() => {
-            if (dirty && !window.confirm("Leave without saving?")) return;
+          onClick={async () => {
+            if (dirty && !(await ask({ title: "Leave without saving?", message: "Your changes are lost.", confirm: "Leave", danger: true }))) return;
             window.close(); // works when opened with "Edit in new tab"
             ctx.go(classId != null ? { page: "group", groupId: classId } : { page: "home" });
           }}

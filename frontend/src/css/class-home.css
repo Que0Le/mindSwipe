@@ -73,6 +73,12 @@
   flex-direction: column;
   gap: 12px;
 }
+/* ask / askText / tell (components/Ask.tsx) */
+.ask-message {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .cls-dialog.cls-dialog-wide {
   max-width: 680px;
   width: 100%;

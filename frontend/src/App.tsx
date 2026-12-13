@@ -13,6 +13,7 @@ import { useLoad } from "./components/useLoad";
 import Settings from "./components/settings/Settings";
 import ThemePanel from "./components/settings/ThemePanel";
 import { useThemePanel } from "./themeStore";
+import AskHost, { tell } from "./components/Ask";
 
 // The app: the classroom (classes, exercise lists, tasks) and Explore (public
 // sets). Each view has its own URL path, so pages are linkable, refreshable and
@@ -38,7 +39,7 @@ async function switchPersona(p: Persona) {
   try {
     if (!(await signInAs(p))) return;
   } catch (e) {
-    window.alert(`Sign-in failed: ${errText(e, "unknown error")}`);
+    await tell("Sign-in failed", errText(e, "unknown error"));
     return;
   }
   window.location.reload();
@@ -65,6 +66,7 @@ export default function App() {
     <PersonaActionsContext.Provider value={actions}>
       <Pages />
       {themePanel && <ThemePanel />}
+      <AskHost />
       {classLogin && <ClassLogin onClose={() => setClassLogin(false)} onSignedIn={() => window.location.reload()} />}
     </PersonaActionsContext.Provider>
   );

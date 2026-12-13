@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { readText, writeText } from "./storage";
 import { DEFAULT_FLAGS, type Flags, type Identity, type Role } from "./types";
+import { askText } from "./components/Ask";
 
 // Anonymous visitors belong to the Public Network (tenant 1) for flag purposes,
 // so they get its config without being a member of anything.
@@ -50,7 +51,7 @@ export async function signInAs(p: Persona): Promise<boolean> {
     const { error } = await supabase.auth.signInAnonymously();
     if (error) throw error;
   } else {
-    const password = window.prompt(`Password for ${p.label} (${p.email})`);
+    const password = await askText({ title: `Sign in as ${p.label}`, message: p.email, label: "Password", confirm: "Sign in", secret: true });
     if (!password) return false;
     const { error } = await supabase.auth.signInWithPassword({ email: p.email as string, password });
     if (error) throw error;

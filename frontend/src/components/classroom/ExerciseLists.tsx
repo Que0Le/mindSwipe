@@ -15,6 +15,7 @@ import ListRow, { originOf } from "./ListRow";
 import { useGroupLists } from "./useGroupLists";
 import { pathOf } from "./routes";
 import { KIND_LABEL, plural, toggled } from "./format";
+import { ask } from "../Ask";
 
 /** The Exercise lists tab of a class: no names, safe to project. Lists by
  *  section, each expanding to its questions with the class's answers. */
@@ -88,16 +89,23 @@ export default function ExerciseLists(props: { ctx: ClassCtx; group: ClassGroup;
       await reload();
     });
 
-  function remove(t: Task) {
-    if (!window.confirm(`Delete “${t.title}” for good?${t.startsAt ? " All answers to it are deleted too." : ""}`)) return;
+  async function remove(t: Task) {
+    const ok = await ask({
+      title: `Delete “${t.title}”?`,
+      message: `It is deleted for good.${t.startsAt ? " All answers to it are deleted too." : ""}`,
+      confirm: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     void run("delete the list", async () => {
       await deleteTask(t.id);
       await reload();
     });
   }
 
-  function removeQuestion(t: Task, q: TaskQuestion) {
-    if (!window.confirm(`Remove question ${q.no} from “${t.title}”? Answers to it are deleted.`)) return;
+  async function removeQuestion(t: Task, q: TaskQuestion) {
+    const ok = await ask({ title: `Remove question ${q.no} from “${t.title}”?`, message: "Answers to it are deleted.", confirm: "Remove", danger: true });
+    if (!ok) return;
     void run("remove the question", async () => {
       await removeTaskQuestion(t.id, q.no);
       changed(t.id);

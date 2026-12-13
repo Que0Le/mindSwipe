@@ -6,6 +6,7 @@ import type { ClassCtx } from "./Classroom";
 import Kebab, { type KebabItem } from "./Kebab";
 import SearchPick from "./SearchPick";
 import { errText } from "../../errors";
+import { ask } from "../Ask";
 
 interface Props {
   ctx: ClassCtx;
@@ -55,20 +56,27 @@ export default function GroupStudents({ ctx, group }: Props) {
       setNewOpen(false);
     });
 
-  const newLogin = (s: GroupPerson) => {
-    if (s.username && !window.confirm(`Give ${s.name} a new password? The old one stops working.`)) return;
+  const newLogin = async (s: GroupPerson) => {
+    if (s.username && !(await ask({ title: `Give ${s.name} a new password?`, message: "The old one stops working.", confirm: "New password" }))) return;
     void run(async () => {
       const c = await issueLogin(s.userId);
       setCreds((prev) => [{ ...c, name: s.name }, ...prev.filter((p) => p.userId !== s.userId)]);
     });
   };
 
-  const remove = (s: GroupPerson) => {
+  const remove = async (s: GroupPerson) => {
     const self = s.userId === me;
-    const msg = self
-      ? `Leave ${group.name}? You won't see this class any more.`
-      : `Remove ${s.name} from ${group.name}?${s.role === "student" ? " Their account and answers stay." : ""}`;
-    if (!window.confirm(msg)) return;
+    const ok = await ask(
+      self
+        ? { title: `Leave ${group.name}?`, message: "You won't see this class any more.", confirm: "Leave", danger: true }
+        : {
+            title: `Remove ${s.name} from ${group.name}?`,
+            message: s.role === "student" ? "Their account and answers stay." : undefined,
+            confirm: "Remove",
+            danger: true,
+          }
+    );
+    if (!ok) return;
     void run(async () => {
       await removeGroupMember(group.id, s.userId);
       if (self) ctx.go({ page: "home" });
