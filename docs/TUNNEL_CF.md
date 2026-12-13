@@ -214,7 +214,9 @@ http://app.sapientoria.com {
 http://api.sapientoria.com {
 	bind 127.0.0.1
 	# Only what the app uses. Studio and the other services stay private.
-	@public path /auth/v1/* /rest/v1/*
+	# Storage: files only (upload, signed URLs, signed downloads), for audio and
+	# pictures in questions; the bucket is private and storage checks every call.
+	@public path /auth/v1/* /rest/v1/* /storage/v1/object/*
 	handle @public {
 		reverse_proxy 127.0.0.1:8000
 	}
