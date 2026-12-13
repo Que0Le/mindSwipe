@@ -17,6 +17,7 @@ interface Props {
   onOpenTask: (id: number) => void;
   /** Public sets to search and practise. */
   onOpenExplore: () => void;
+  onOpenMarket: () => void;
 }
 
 // How a student orders their exercise lists; kept on the device.
@@ -56,6 +57,7 @@ export default function Dashboard({
   onOpenClass,
   onOpenTask,
   onOpenExplore,
+  onOpenMarket,
 }: Props) {
   const isMember = identity.tenantId != null;
   const isStudent = isMember && identity.role === "student";
@@ -133,6 +135,7 @@ export default function Dashboard({
 
   const flags = identity.flags;
   const isStaff = identity.role === "teacher" || identity.role === "tenant_admin";
+  const trader = isStaff || identity.role === "author";
 
   return (
     <div className="dash">
@@ -155,6 +158,15 @@ export default function Dashboard({
               <small>Search what others made and practise it</small>
             </span>
           </button>
+          {trader && (
+            <button className="tool-card explore-entry" onClick={onOpenMarket}>
+              <span className="tool-ico">🛒</span>
+              <span>
+                Marketplace
+                <small>Buy and sell exercise lists, for your classes</small>
+              </span>
+            </button>
+          )}
         </section>
 
         {isStaff && flags.classroom && (

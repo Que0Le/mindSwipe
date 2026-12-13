@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PartFeedback } from "../../types";
-import { getMyFeedback, getTask, submitAnswers } from "../../api";
+import { getMyFeedback, getTask, getTaskCredit, submitAnswers } from "../../api";
 import QuestionPlayer from "./QuestionPlayer";
 import { Unavailable } from "./BackBar";
 import { dayTimeLabel, isClosed, KIND_LABEL, whenLabel } from "./format";
@@ -21,6 +21,8 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
     () => Promise.all([getTask(taskId), getMyFeedback(taskId).catch(() => [])]).then(([task, fb]) => ({ task, feedback: byPart(fb) })),
     [taskId]
   );
+  // Bought material: who made it ("© P1 · used and adapted by T1 under licence")
+  const credit = useLoad(() => getTaskCredit(taskId).catch(() => null), [taskId]).data ?? null;
   // The database refused an answer: the list closed while it was open here.
   const [refused, setRefused] = useState(false);
 
@@ -38,7 +40,9 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
   return (
     <QuestionPlayer
       title={t.title}
-      sub={`${KIND_LABEL[t.kind]}${t.dueAt ? ` · ${closed ? `closed ${dayTimeLabel(t.dueAt)}` : whenLabel(t.dueAt)}` : ""}`}
+      sub={`${KIND_LABEL[t.kind]}${t.dueAt ? ` · ${closed ? `closed ${dayTimeLabel(t.dueAt)}` : whenLabel(t.dueAt)}` : ""}${
+        credit ? ` · ${/^(© [^,]+)/.exec(credit)?.[1] ?? "©"}` : ""
+      }`}
       questions={t.questions}
       totalPoints={t.totalPoints}
       feedback={feedback}
@@ -51,7 +55,12 @@ export default function TaskPlayer({ taskId, onClose }: Props) {
           </p>
         )
       }
-      summaryNote={closed && <p className="cls-muted">This list is closed.</p>}
+      summaryNote={
+        <>
+          {closed && <p className="cls-muted">This list is closed.</p>}
+          {credit && <p className="cls-muted tp-credit">{credit}</p>}
+        </>
+      }
       hint="Work it out on paper, then type the result."
       draftKey={`ms_task_draft_${taskId}`}
       onCheck={async (answers) => {

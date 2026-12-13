@@ -37,6 +37,7 @@ export const PERSONAS: Persona[] = [
   { key: "teacher-clarke", label: "Mr. Clarke", sublabel: "Englisch", kind: "password", email: "clarke@school1.demo" },
   { key: "teacher-schulz", label: "Herr Schulz", sublabel: "Deutsch · Klassenleitung 9B", kind: "password", email: "schulz@school1.demo" },
   { key: "teacher-yilmaz", label: "Frau Yilmaz", sublabel: "Physik · Klassenleitung 9C", kind: "password", email: "yilmaz@school1.demo" },
+  { key: "staff-support", label: "mindSwipe Support", sublabel: "Staff · marketplace reports", kind: "password", email: "support@mindswipe.demo" },
   { key: "student-mia", label: "Mia Becker", sublabel: "Student · 9A", kind: "password", email: "mia9101@students.mindswipe" },
   { key: "student-jonas", label: "Jonas Wolf", sublabel: "Student · 9B", kind: "password", email: "jonas9201@students.mindswipe" },
   { key: "student-emre", label: "Emre Kaya", sublabel: "Student · 9C", kind: "password", email: "emre9301@students.mindswipe" },

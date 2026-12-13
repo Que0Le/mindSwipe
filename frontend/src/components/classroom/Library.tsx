@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { QSet, Question, Task } from "../../types";
-import { addToSet, cloneSet, deleteSet, getGroupTasks, getLibrary, getSetQuestions, refreshClone, setFromQuestions } from "../../api";
+import { addToSet, cloneSet, deleteSet, euro, getGroupTasks, getLibrary, getSetOrigin, getSetQuestions, refreshClone, setFromQuestions } from "../../api";
 import { readText, writeText } from "../../storage";
 import type { ClassCtx } from "./Classroom";
 import QuestionView from "./QuestionView";
@@ -17,6 +17,7 @@ import HandedOut, { type Use } from "./HandedOut";
 import ClassStats from "./ClassStats";
 import AddToDialog from "./AddToDialog";
 import ShareDialog, { ShareButton } from "./ShareDialog";
+import SellDialog from "../market/SellDialog";
 import { ask, askText } from "../Ask";
 
 interface Props {
@@ -44,6 +45,7 @@ export default function Library({ ctx, groupId }: Props) {
   const [assign, setAssign] = useState<number | null>(null);
   const [addingTo, setAddingTo] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [selling, setSelling] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [treeW, setTreeW] = useState(() => Number(readText(TREE_W_KEY)) || TREE_W);
@@ -106,6 +108,9 @@ export default function Library({ ctx, groupId }: Props) {
   }, [selected, visible]);
   const open = useLoad(selected ? () => getSetQuestions(selected) : null, [selected], "Could not load the list.");
   const questions = open.data ?? [];
+  // bought on the marketplace: where from, and under which licence
+  const origin = useLoad(cur?.mine ? () => getSetOrigin(cur.id).catch(() => null) : null, [cur?.id, cur?.mine]);
+  const bought = origin.data ?? null;
   const setQuestions = open.setData;
 
   const { results, loading: statsLoading } = useClassResults(
@@ -262,6 +267,21 @@ export default function Library({ ctx, groupId }: Props) {
                 )}
                 {cur.description && ` · ${cur.visibility === "private" ? "your note" : "description"}: ${cur.description}`}
               </p>
+              {bought && (
+                <p className={bought.blocked ? "form-error" : "cls-muted mk-origin"}>
+                  {bought.blocked
+                    ? `Removed from the marketplace: ${bought.blockReason ?? "after a report"}. It can't be handed out any more.`
+                    : <>
+                        From the marketplace: © {bought.author}, “{bought.title}”, version {bought.originVersion ?? bought.versionBought}.
+                        Your licence: use with your own classes and change it; not to be shared or sold.
+                        {" "}Bought {new Date(bought.grantedAt).toLocaleDateString()}
+                        {bought.priceCents > 0 ? ` for ${euro(bought.priceCents)}` : ", free"}
+                        {bought.orderNo ? `, order ${bought.orderNo}` : ""}.{" "}
+                        <a href={`/market/${bought.listingId}`}>Listing</a>
+                        {bought.currentVersion > bought.versionBought && ` · version ${bought.currentVersion} available there`}
+                      </>}
+                </p>
+              )}
               {updateAvailable && cur.mine && (
                 <p className="cls-notice">
                   The template has changed since you copied it.{" "}
@@ -293,7 +313,16 @@ export default function Library({ ctx, groupId }: Props) {
                   <button className="btn-secondary btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId })}>
                     Edit
                   </button>
-                  {cur.mine && <ShareButton setId={cur.id} visibility={cur.visibility} onClick={() => setSharing(true)} />}
+                  {cur.mine && !bought && origin.data !== undefined && (
+                    <>
+                      <ShareButton setId={cur.id} visibility={cur.visibility} onClick={() => setSharing(true)} />
+                      {!cur.clonedFrom && (
+                        <button className="btn-secondary btn-sm" onClick={() => setSelling(true)} title="Sell this list on the marketplace">
+                          Sell…
+                        </button>
+                      )}
+                    </>
+                  )}
                 </>
               )}
               {groups.length > 0 && (
@@ -363,6 +392,17 @@ export default function Library({ ctx, groupId }: Props) {
             setSets((all) => all && all.map((s) => (s.id === cur.id ? { ...s, visibility, publishedAt } : s)))
           }
           onClose={() => setSharing(false)}
+        />
+      )}
+      {selling && cur && (
+        <SellDialog
+          set={cur}
+          questions={questions}
+          onClose={() => setSelling(false)}
+          onPublished={() => {
+            setSelling(false);
+            flash("On the marketplace ✓");
+          }}
         />
       )}
       {addingTo && (

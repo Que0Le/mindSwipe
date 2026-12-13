@@ -12,6 +12,7 @@ import "./css/editor.css";
 import "./css/class-page.css";
 import "./css/library.css";
 import "./css/explore.css";
+import "./css/market.css";
 import "./css/settings.css";
 import "./css/fields.css";
 import { applyTheme } from "./themeStore";

@@ -613,10 +613,12 @@ years 7–10. Kept generic: nothing specific to one school system.
 
 ### 6. Sharing and the marketplace
 - [x] Share a list: private, by link, or public in Explore (migration 0037)
-- [ ] **Marketplace** (concept): anyone sells their own lists, anyone buys an
-      individual licence with an on-platform euro balance (demo credit, no
-      money in or out yet), declaration and takedown. See
-      [MARKETPLACE.md](MARKETPLACE.md)
+- [x] **Marketplace** (demo, dev box): teachers and authors sell their own lists,
+      buy an individual licence with an on-platform euro balance (100 € demo
+      credit, 10 % fee, no money in or out), declaration, reports and staff
+      takedown (migration 0038). See [MARKETPLACE.md](MARKETPLACE.md)
+- [ ] Marketplace on the VPS (after review)
+- [ ] Later: top-up and payouts, buying through the school, school allowances
 
 ### Before real pupils
 - [ ] School approval, data processing agreement, parents informed, privacy notice

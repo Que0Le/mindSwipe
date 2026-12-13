@@ -254,12 +254,27 @@ Calls: `publish_listing`, `update_listing` (new version), `withdraw_listing`,
 6. Demo data: Frau Weber sells the grade-9 exam lists, Mr. Clarke the listening
    list, a few teachers with balances who have bought something.
 
-## 14. Open
+## 14. Decided (December 2026)
 
-- Starting balance: 100,00 €?
-- Platform fee in the demo: 0 %, or show a realistic rate?
-- Minimum price: 0,50 €?
-- Students can buy too ("anyone can buy")? Pupils are mostly minors; for real
-  money this needs a decision.
-- Preview size: 3 questions, or chosen by the author?
-- Should staff be a flag on the user, or a separate platform tenant?
+- Starting balance: 100,00 € demo credit, booked on the first look at the wallet.
+- Platform fee: 10 %, shown to the author before publishing ("you get … per sale").
+- Minimum price: 0,50 €; 0 means free. Maximum 1.000 €.
+- Who trades: teachers and authors (and school admins). Students don't see the
+  marketplace; they see the credit line on a bought list they were given.
+- Preview: up to 3 questions, chosen by the author.
+- Staff: a flag on the user (`platform_staff`). Demo account "mindSwipe Support"
+  (supabase/seed/market/support.sql).
+- One open report per person and listing.
+
+## 15. Status
+
+Built on the branch `marketplace`, running on the dev box only:
+
+- Migration 0038: wallet and ledger, listings with versions, declaration,
+  licences, licensed copies, takedown cases, staff decisions (with block and refund).
+- App: /market (search, filters), /market/<id> (listing, licence in plain words,
+  buy, report), /market/<id>/try (preview), /market/sales, /market/wallet,
+  /market/staff (reports). "Sell…" on own lists in the library; a bought copy
+  shows its origin and licence and can't be shared or sold; a handed-out
+  bought list shows "© author … under licence" to students.
+- Demo data: supabase/seed/market/seed.mjs.

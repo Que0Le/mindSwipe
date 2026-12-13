@@ -5,6 +5,7 @@ import Dashboard from "./components/Dashboard";
 import Classroom from "./components/classroom/Classroom";
 import TaskPlayer from "./components/classroom/TaskPlayer";
 import Explore from "./components/explore/Explore";
+import Market from "./components/market/Market";
 import { isClassPath } from "./components/classroom/routes";
 import ClassLogin from "./components/ClassLogin";
 import { PersonaActionsContext, type PersonaActions } from "./components/personaActions";
@@ -18,7 +19,7 @@ import AskHost, { tell } from "./components/Ask";
 // The app: the classroom (classes, exercise lists, tasks) and Explore (public
 // sets). Each view has its own URL path, so pages are linkable, refreshable and
 // unwound one step at a time by the browser's Back button.
-type View = "dashboard" | "class" | "task" | "explore" | "settings";
+type View = "dashboard" | "class" | "task" | "explore" | "market" | "settings";
 
 /** The view a path shows. Old paths (/swipe, /teach, /author) land on home. */
 function pathView(): View {
@@ -26,6 +27,7 @@ function pathView(): View {
   if (isClassPath(p)) return "class"; // /classes/..., /lists/...
   if (/^\/task\/\d+/.test(p)) return "task";
   if (p === "/explore" || p.startsWith("/explore/")) return "explore";
+  if (p === "/market" || p.startsWith("/market/")) return "market";
   if (p === "/settings") return "settings";
   return "dashboard";
 }
@@ -108,7 +110,7 @@ function Pages() {
       // the history entry's marker, else the URL (a bookmarked page)
       const ms = (e.state as { ms?: string } | null)?.ms ?? pathView();
       if (ms === "task") setTaskId(pathTaskId());
-      setView(ms === "class" || ms === "explore" || ms === "task" || ms === "settings" ? ms : "dashboard");
+      setView(ms === "class" || ms === "explore" || ms === "market" || ms === "task" || ms === "settings" ? ms : "dashboard");
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -122,6 +124,11 @@ function Pages() {
   const openExplore = useCallback(() => {
     window.history.pushState({ ms: "explore" }, "", "/explore");
     setView("explore");
+  }, []);
+
+  const openMarket = useCallback(() => {
+    window.history.pushState({ ms: "market" }, "", "/market");
+    setView("market");
   }, []);
 
   const openTask = useCallback((id: number) => {
@@ -164,6 +171,14 @@ function Pages() {
     );
   }
 
+  if (view === "market") {
+    return (
+      <div className="app">
+        <Market identity={identity} onClose={upToDashboard} onOpenClass={openClass} />
+      </div>
+    );
+  }
+
   if (view === "settings") {
     return (
       <div className="app">
@@ -187,6 +202,7 @@ function Pages() {
         onOpenClass={openClass}
         onOpenTask={openTask}
         onOpenExplore={openExplore}
+        onOpenMarket={openMarket}
       />
     </div>
   );
