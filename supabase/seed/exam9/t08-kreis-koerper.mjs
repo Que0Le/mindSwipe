@@ -1,0 +1,86 @@
+import { S, Q, num, ch } from "./lib.mjs";
+
+export const topic = "Kreis und Körper";
+
+const PI = Math.PI;
+const round1 = "Runde auf eine Nachkommastelle.";
+
+export default [
+  Q("AB", S`Ein Kreis hat den Radius $r = 5\,\mathrm{cm}$. ${round1}`,
+    num("Flächeninhalt in $\\mathrm{cm^2}$?", PI * 25, { dp: 1, pi: true, wrong: [31.4, 15.7, 25], solution: S`$A = \pi r^2 = 25\pi \approx 78{,}5$` }),
+    num("Umfang in cm?", 2 * PI * 5, { dp: 1, pi: true, wrong: [15.7, 78.5], solution: S`$u = 2\pi r = 10\pi \approx 31{,}4$` })),
+  Q("A", S`Ein Kreisring hat den Außenradius $R = 6\,\mathrm{cm}$ und den Innenradius $r = 4\,\mathrm{cm}$.`,
+    num(`Flächeninhalt des Rings in $\\mathrm{cm^2}$? ${round1}`, PI * (36 - 16), { dp: 1, pi: true, wrong: [12.6, 6.3, 113.1], solution: S`$A = \pi(R^2 - r^2) = \pi(36 - 16) = 20\pi \approx 62{,}8$` })),
+  Q("A", S`Ein Kreisausschnitt hat den Radius $r = 6\,\mathrm{cm}$ und den Mittelpunktswinkel $\alpha = 60°$. ${round1}`,
+    num("Flächeninhalt in $\\mathrm{cm^2}$?", (PI * 36) / 6, { dp: 1, pi: true, wrong: [113.1, 6.3, 3.1], solution: S`$A = \dfrac{60°}{360°} \cdot \pi \cdot 6^2 = 6\pi \approx 18{,}8$` }),
+    num("Bogenlänge in cm?", (2 * PI * 6) / 6, { dp: 1, pi: true, wrong: [37.7, 18.8], solution: S`$b = \dfrac{60°}{360°} \cdot 2\pi \cdot 6 = 2\pi \approx 6{,}3$` })),
+  Q("A", S`Ein Kreis hat den Umfang $50\,\mathrm{cm}$.`,
+    num(`Radius in cm? ${round1}`, 50 / (2 * PI), { dp: 1, wrong: [15.9, 25, 3.99], solution: S`$r = \dfrac{u}{2\pi} = \dfrac{50}{2\pi} \approx 8{,}0$` })),
+  Q("AB", S`Ein Zylinder hat den Radius $r = 3\,\mathrm{cm}$ und die Höhe $h = 10\,\mathrm{cm}$. ${round1}`,
+    num("Volumen in $\\mathrm{cm^3}$?", PI * 9 * 10, { dp: 1, pi: true, wrong: [94.2, 188.5, 90], solution: S`$V = \pi r^2 h = 90\pi \approx 282{,}7$` }),
+    num("Mantelfläche in $\\mathrm{cm^2}$?", 2 * PI * 3 * 10, { dp: 1, pi: true, wrong: [94.2, 282.7], solution: S`$M = 2\pi r h = 60\pi \approx 188{,}5$` })),
+  Q("A", S`Ein Zylinder hat den Radius $r = 2\,\mathrm{cm}$ und die Höhe $h = 5\,\mathrm{cm}$.`,
+    num(`Oberfläche in $\\mathrm{cm^2}$? ${round1}`, 2 * PI * 4 + 2 * PI * 2 * 5, { dp: 1, pi: true, points: 2, wrong: [62.8, 75.4, 25.1], solution: S`$O = 2\pi r^2 + 2\pi r h = 8\pi + 20\pi = 28\pi \approx 88{,}0$` })),
+  Q("A", S`Ein Kegel hat den Radius $r = 3\,\mathrm{cm}$ und die Höhe $h = 4\,\mathrm{cm}$. ${round1}`,
+    num("Volumen in $\\mathrm{cm^3}$?", (PI * 9 * 4) / 3, { dp: 1, pi: true, wrong: [113.1, 12, 50.3], solution: S`$V = \dfrac{1}{3}\pi r^2 h = \dfrac{1}{3}\pi \cdot 9 \cdot 4 = 12\pi \approx 37{,}7$` }),
+    num("Mantelfläche in $\\mathrm{cm^2}$ (Mantellinie $s = 5\\,\\mathrm{cm}$)?", PI * 3 * 5, { dp: 1, pi: true, wrong: [94.2, 37.7], solution: S`$M = \pi r s = 15\pi \approx 47{,}1$` })),
+  Q("A", S`Eine Kugel hat den Radius $r = 6\,\mathrm{cm}$. ${round1}`,
+    num("Volumen in $\\mathrm{cm^3}$?", (4 / 3) * PI * 216, { dp: 1, pi: true, wrong: [678.6, 452.4, 288], solution: S`$V = \dfrac{4}{3}\pi r^3 = \dfrac{4}{3}\pi \cdot 216 = 288\pi \approx 904{,}8$` }),
+    num("Oberfläche in $\\mathrm{cm^2}$?", 4 * PI * 36, { dp: 1, pi: true, wrong: [113.1, 904.8], solution: S`$O = 4\pi r^2 = 144\pi \approx 452{,}4$` })),
+  Q("AB", S`Eine quadratische Pyramide hat die Grundkante $a = 6\,\mathrm{cm}$ und die Höhe $h = 10\,\mathrm{cm}$.`,
+    num("Volumen in $\\mathrm{cm^3}$?", (36 * 10) / 3, { wrong: [360, 180, 20], solution: S`$V = \dfrac{1}{3} a^2 h = \dfrac{1}{3} \cdot 36 \cdot 10 = 120$` })),
+  Q("A", S`Ein Prisma hat als Grundfläche ein rechtwinkliges Dreieck mit den Katheten $3\,\mathrm{cm}$ und $4\,\mathrm{cm}$. Es ist $10\,\mathrm{cm}$ hoch.`,
+    num("Volumen in $\\mathrm{cm^3}$?", 60, { wrong: [120, 20, 40], solution: S`$G = \dfrac{1}{2} \cdot 3 \cdot 4 = 6$, $V = G \cdot h = 60$` }),
+    num("Oberfläche in $\\mathrm{cm^2}$?", 2 * 6 + (3 + 4 + 5) * 10, { points: 2, wrong: [120, 126, 72], solution: S`Die Hypotenuse ist 5 cm. $O = 2 \cdot 6 + (3 + 4 + 5) \cdot 10 = 12 + 120 = 132$` })),
+  Q("A", S`Eine zylinderförmige Dose soll genau 1 Liter ($1000\,\mathrm{cm^3}$) fassen und hat den Radius $5\,\mathrm{cm}$.`,
+    num(`Wie hoch muss sie sein (in cm)? ${round1}`, 1000 / (PI * 25), { dp: 1, pi: true, points: 2, wrong: [40, 6.4, 25.5], solution: S`$h = \dfrac{V}{\pi r^2} = \dfrac{1000}{25\pi} \approx 12{,}7$` })),
+  Q("A", S`Der Radius einer Kugel wird verdoppelt.`,
+    num("Wie viel mal so groß wird das Volumen?", 8, { wrong: [2, 4, 6], solution: S`$V \sim r^3$: $2^3 = 8$` }),
+    num("Wie viel mal so groß wird die Oberfläche?", 4, { wrong: [2, 8], solution: S`$O \sim r^2$: $2^2 = 4$` })),
+  Q("A", S`Ein rundes Becken hat $4\,\mathrm{m}$ Durchmesser und ist $1{,}5\,\mathrm{m}$ hoch mit Wasser gefüllt.`,
+    num(`Wie viel Wasser ist darin (in $\\mathrm{m^3}$)? ${round1}`, PI * 4 * 1.5, { dp: 1, pi: true, points: 2, wrong: [75.4, 6, 9.4], solution: S`$r = 2\,\mathrm{m}$: $V = \pi \cdot 2^2 \cdot 1{,}5 = 6\pi \approx 18{,}8$` }),
+    num("Wie viele Liter sind das (gerundet auf Tausend)?", 19000, { tol: 500, wrong: [1900, 188], solution: S`$1\,\mathrm{m^3} = 1000$ Liter: $18{,}8\,\mathrm{m^3} \approx 18\,800$ Liter, gerundet $19\,000$.` })),
+  Q("A", S`In einen Würfel mit der Kantenlänge $10\,\mathrm{cm}$ passt genau eine Kugel (sie berührt alle Seiten).`,
+    num("Wie viel Prozent des Würfels füllt die Kugel? Runde auf ganze Prozent.", Math.round(((4 / 3) * PI * 125) / 10), {
+      tol: 1, points: 2, wrong: [79, 100, 42], solution: S`$V_K = \dfrac{4}{3}\pi \cdot 5^3 \approx 523{,}6$ von $1000\,\mathrm{cm^3}$, also etwa $52\,\%$.` })),
+  Q("A", S`Paul sagt: „Verdoppelt man den Radius eines Kreises, dann verdoppelt sich auch seine Fläche.“ Was stimmt?`,
+    ch("", ["Paul hat recht.", "Die Fläche wird viermal so groß.", "Die Fläche wird achtmal so groß.", "Die Fläche bleibt gleich."], 1, {
+      solution: S`$\pi(2r)^2 = 4\pi r^2$. Der Umfang verdoppelt sich, die Fläche vervierfacht sich.` })),
+  Q("A", S`Was ist mehr Pizza: zwei Pizzen mit $24\,\mathrm{cm}$ Durchmesser oder eine Pizza mit $34\,\mathrm{cm}$ Durchmesser?`,
+    ch("", ["die eine große", "die zwei kleinen", "genau gleich viel"], 0, {
+      solution: S`Zwei kleine: $2 \cdot \pi \cdot 12^2 = 288\pi$. Eine große: $\pi \cdot 17^2 = 289\pi$. Die große ist knapp mehr.` })),
+  Q("A", S`Ein Kegel und ein Zylinder haben denselben Radius und dieselbe Höhe.`,
+    num("Wie viele Kegel-Füllungen passen in den Zylinder?", 3, { wrong: [2, 1.5, 4], solution: S`$V_\text{Kegel} = \dfrac{1}{3} \pi r^2 h = \dfrac{1}{3} V_\text{Zylinder}$` })),
+  Q("A", S`Eine Kugel hat das Volumen $36\pi\,\mathrm{cm^3}$.`,
+    num("Radius in cm?", 3, { points: 2, wrong: [27, 6, 9], solution: S`$\dfrac{4}{3}\pi r^3 = 36\pi \Rightarrow r^3 = 27 \Rightarrow r = 3$` })),
+  Q("A", S`Der Erdumfang am Äquator ist etwa $40\,000\,\mathrm{km}$.`,
+    num("Wie groß ist der Erdradius (in km)? Runde auf ganze km.", 40000 / (2 * PI), { dp: 0, tol: 10, wrong: [12732, 20000, 3183], solution: S`$r = \dfrac{40\,000}{2\pi} \approx 6366$` })),
+  Q("A", S`Ein Rohr ist $1\,\mathrm{m}$ lang, hat den Außenradius $5\,\mathrm{cm}$ und den Innenradius $4\,\mathrm{cm}$.`,
+    num("Wie viel $\\mathrm{cm^3}$ Material steckt im Rohr? Runde auf ganze $\\mathrm{cm^3}$.", PI * 9 * 100, { dp: 0, pi: true, points: 2, wrong: [314, 7854, 5027], solution: S`$V = \pi(5^2 - 4^2) \cdot 100 = 900\pi \approx 2827$` })),
+  Q("A", S`Welche Formeln sind richtig? (Alle richtigen ankreuzen.)`,
+    ch("", [S`Zylinder: $V = \pi r^2 h$`, S`Kegel: $V = \pi r^2 h$`, S`Kugel: $O = 4\pi r^2$`, S`Pyramide: $V = \dfrac{1}{3} G h$`, S`Kreis: $u = \pi r^2$`], [0, 2, 3], {
+      points: 2, solution: S`Beim Kegel fehlt $\dfrac{1}{3}$. Der Kreisumfang ist $u = 2\pi r$.` })),
+  Q("A", S`Ein Eiswaffel-Kegel ist innen $12\,\mathrm{cm}$ hoch und hat oben einen Radius von $3\,\mathrm{cm}$. Darauf sitzt eine halbe Kugel Eis mit demselben Radius. Die Waffel ist ganz mit Eis gefüllt.`,
+    num(`Wie viel Eis ist es insgesamt (in $\\mathrm{cm^3}$)? ${round1}`, (PI * 9 * 12) / 3 + ((4 / 3) * PI * 27) / 2, {
+      dp: 1, pi: true, points: 2, wrong: [113.1, 226.2, 141.4], solution: S`Kegel: $\dfrac{1}{3}\pi \cdot 9 \cdot 12 = 36\pi$. Halbkugel: $\dfrac{1}{2} \cdot \dfrac{4}{3}\pi \cdot 27 = 18\pi$. Zusammen $54\pi \approx 169{,}6$` })),
+
+  // 9B
+  Q("B", S`Ein Kreis hat den Radius $r = 10\,\mathrm{cm}$. Rechne mit $\pi \approx 3{,}14$.`,
+    num("Umfang in cm?", 62.8, { tol: 0.1, wrong: [31.4, 314], solution: S`$u = 2 \cdot 3{,}14 \cdot 10 = 62{,}8$` }),
+    num("Flächeninhalt in $\\mathrm{cm^2}$?", 314, { tol: 0.2, wrong: [62.8, 31.4], solution: S`$A = 3{,}14 \cdot 10^2 = 314$` })),
+  Q("B", S`Ein Kreis hat den Durchmesser $d = 8\,\mathrm{cm}$.`,
+    num("Radius in cm?", 4, { wrong: [16, 8], solution: S`Der Radius ist der halbe Durchmesser.` })),
+  Q("B", S`Ein Würfel hat die Kantenlänge $4\,\mathrm{cm}$.`,
+    num("Volumen in $\\mathrm{cm^3}$?", 64, { wrong: [16, 12, 96], solution: S`$V = 4^3 = 64$` }),
+    num("Oberfläche in $\\mathrm{cm^2}$?", 96, { wrong: [64, 16, 24], solution: S`6 Quadrate mit je $16\,\mathrm{cm^2}$: $6 \cdot 16 = 96$` })),
+  Q("B", S`Ein Quader ist $5\,\mathrm{cm}$ lang, $3\,\mathrm{cm}$ breit und $2\,\mathrm{cm}$ hoch.`,
+    num("Volumen in $\\mathrm{cm^3}$?", 30, { wrong: [10, 62], solution: S`$V = 5 \cdot 3 \cdot 2 = 30$` })),
+  Q("B", S`Ein Zylinder hat die Grundfläche $G = 20\,\mathrm{cm^2}$ und die Höhe $h = 7\,\mathrm{cm}$.`,
+    num("Volumen in $\\mathrm{cm^3}$?", 140, { wrong: [27, 46.67], solution: S`$V = G \cdot h = 20 \cdot 7 = 140$` })),
+  Q("B", S`Eine Pyramide und ein Prisma haben dieselbe Grundfläche und dieselbe Höhe. Das Prisma hat das Volumen $90\,\mathrm{cm^3}$.`,
+    num("Volumen der Pyramide in $\\mathrm{cm^3}$?", 30, { wrong: [90, 45, 270], solution: S`$V_\text{Pyramide} = \dfrac{1}{3} G h = \dfrac{1}{3} \cdot 90 = 30$` })),
+  Q("B", S`Welche Formel gibt das Volumen eines Zylinders an?`,
+    ch("", [S`$V = \pi r^2 h$`, S`$V = 2\pi r h$`, S`$V = \pi r^2$`, S`$V = \dfrac{4}{3}\pi r^3$`], 0, { solution: S`Grundfläche (ein Kreis, $\pi r^2$) mal Höhe.` })),
+  Q("B", S`$1\,\mathrm{dm^3}$ ist 1 Liter. Ein Aquarium ist $50\,\mathrm{cm}$ lang, $30\,\mathrm{cm}$ breit und $40\,\mathrm{cm}$ hoch.`,
+    num("Wie viele Liter passen hinein?", 60, { wrong: [60000, 600, 6], solution: S`$5\,\mathrm{dm} \cdot 3\,\mathrm{dm} \cdot 4\,\mathrm{dm} = 60\,\mathrm{dm^3} = 60$ Liter` })),
+];
