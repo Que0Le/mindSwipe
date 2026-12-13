@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { ClassGroup, GroupPerson, PartKey, Task, TaskAnswer, TaskQuestion } from "../../types";
 import { getGroupPeople } from "../../api";
 import { byPart, groupAnswers } from "../../answerStats";
@@ -6,7 +6,7 @@ import { LETTERS } from "./QuestionResults";
 import RichText from "../RichText";
 import { useEscape } from "./useEscape";
 import { NAMES_WARNING, partKeyText, pct } from "./format";
-import { errText } from "../../errors";
+import { useLoad } from "../useLoad";
 
 /** What an expanded list or an overlay needs: every answer, and the keys. */
 export interface Details {
@@ -28,16 +28,13 @@ export default function AnswersOverlay({
   details?: Details;
   onClose: () => void;
 }) {
-  const [students, setStudents] = useState<GroupPerson[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data: students, error } = useLoad(
+    async () => (await getGroupPeople(group.id)).filter((x) => x.role === "student"),
+    [group.id],
+    "Could not load the class."
+  );
   const t = overlay.task;
   useEscape(onClose);
-
-  useEffect(() => {
-    getGroupPeople(group.id)
-      .then((p) => setStudents(p.filter((x) => x.role === "student")))
-      .catch((e) => setError(errText(e, "Could not load the class.")));
-  }, [group.id]);
 
   const names = useMemo(() => new Map((students ?? []).map((s) => [s.userId, s.name])), [students]);
   const name = (id: string) => names.get(id) ?? "Former member";

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { Identity } from "../types";
 import { getMyTasks, setMyTaskArchived, type MyTask } from "../api";
 import TopBar from "./TopBar";
@@ -8,6 +8,7 @@ import Kebab from "./classroom/Kebab";
 import SortSelect from "./classroom/SortSelect";
 import { useStoredChoice } from "./classroom/useStored";
 import { errText } from "../errors";
+import { useLoad } from "./useLoad";
 
 interface Props {
   identity: Identity;
@@ -57,7 +58,10 @@ export default function Dashboard({
   onOpenExplore,
 }: Props) {
   const isMember = identity.tenantId != null;
-  const [tasks, setTasks] = useState<MyTask[]>([]);
+  const isStudent = isMember && identity.role === "student";
+  const loaded = useLoad(isStudent ? getMyTasks : null, [isStudent], "Could not load your exercise lists.");
+  const tasks = useMemo(() => loaded.data ?? [], [loaded.data]);
+  const setTasks = (fn: (ts: MyTask[]) => MyTask[]) => loaded.setData((ts) => ts && fn(ts));
   const [listError, setListError] = useState<string | null>(null);
   // A student's lists come from several subjects: a switch, A to Z, remembered on the device.
   const subjects = useMemo(
@@ -130,10 +134,6 @@ export default function Dashboard({
   const flags = identity.flags;
   const isStaff = identity.role === "teacher" || identity.role === "tenant_admin";
 
-  useEffect(() => {
-    if (isMember && identity.role === "student") getMyTasks().then(setTasks);
-  }, [isMember, identity.role]);
-
   return (
     <div className="dash">
       <TopBar />
@@ -170,6 +170,13 @@ export default function Dashboard({
                 <span>Exercise lists</span>
               </button>
             </div>
+          </section>
+        )}
+
+        {loaded.error && (
+          <section className="dash-sec">
+            <h2 className="sec-title">Exercise lists</h2>
+            <p className="form-error">{loaded.error}</p>
           </section>
         )}
 

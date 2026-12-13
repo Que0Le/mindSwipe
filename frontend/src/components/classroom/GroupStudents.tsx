@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useLoad } from "../useLoad";
 import type { ClassGroup, Credentials, GroupPerson } from "../../types";
 import { addGroupMember, addStudent, getAddablePeople, getGroupPeople, issueLogin, removeGroupMember } from "../../api";
 import type { ClassCtx } from "./Classroom";
@@ -16,27 +17,19 @@ type Addable = { userId: string; name: string; role: "student" | "teacher" };
 /** The Members tab: teachers and students of the class, adding people of the
  *  school, new students with a user name and password. */
 export default function GroupStudents({ ctx, group }: Props) {
-  const [people, setPeople] = useState<GroupPerson[] | null>(null);
-  const [addable, setAddable] = useState<Addable[]>([]);
   const [creds, setCreds] = useState<Credentials[]>([]);
   const [newOpen, setNewOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const me = ctx.identity.userId;
 
-  const reload = useCallback(async () => {
-    try {
-      const [p, a] = await Promise.all([getGroupPeople(group.id), getAddablePeople(group.id)]);
-      setPeople(p);
-      setAddable(a);
-    } catch (e) {
-      setError(errText(e, "Could not load the members."));
-      setPeople([]);
-    }
-  }, [group.id]);
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  const loaded = useLoad(
+    () => Promise.all([getGroupPeople(group.id), getAddablePeople(group.id)]),
+    [group.id],
+    "Could not load the members."
+  );
+  const people: GroupPerson[] | null = loaded.data?.[0] ?? (loaded.error ? [] : null);
+  const addable: Addable[] = loaded.data?.[1] ?? [];
 
   async function run(fn: () => Promise<void>) {
     setBusy(true);
@@ -47,7 +40,7 @@ export default function GroupStudents({ ctx, group }: Props) {
       setError(errText(e, "Something went wrong."));
     } finally {
       setBusy(false);
-      await reload();
+      loaded.reload();
       void ctx.reloadGroups();
     }
   }
@@ -122,7 +115,7 @@ export default function GroupStudents({ ctx, group }: Props) {
         </button>
       </div>
       {newOpen && <NewStudents busy={busy} onAdd={addNew} onCancel={() => setNewOpen(false)} />}
-      {error && <p className="form-error">{error}</p>}
+      {(error ?? loaded.error) && <p className="form-error">{error ?? loaded.error}</p>}
 
       {creds.length > 0 && (
         <div className="cls-box cls-creds">

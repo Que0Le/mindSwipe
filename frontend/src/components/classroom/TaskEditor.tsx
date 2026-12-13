@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useLoad } from "../useLoad";
 import type { SetDraft } from "../../types";
 import { editTask, getTaskDraft } from "../../api";
 import type { ClassCtx } from "./Classroom";
@@ -26,22 +27,27 @@ export default function TaskEditor({ ctx, taskId, groupId }: Props) {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const r = await getTaskDraft(taskId);
-    if (!r) throw new Error("This list is not in one of your classes.");
+  const stored = useLoad(
+    async () => {
+      const r = await getTaskDraft(taskId);
+      if (!r) throw new Error("This list is not in one of your classes.");
+      return r;
+    },
+    [taskId],
+    "Could not load the list."
+  );
+  useEffect(() => {
+    const r = stored.data;
+    if (!r) return;
     setDraft(r.draft);
     setLocked(r.answered);
     setClassId(r.task.groupId);
     ctx.go({ page: "task", taskId, groupId: r.task.groupId, title: r.draft.title }, true); // the saved title in the URL
-  }, [taskId, ctx.go]);
-
-  useEffect(() => {
-    load().catch((e) => setError(errText(e, "Could not load the list.")));
-  }, [load]);
+  }, [stored.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useUnsavedWarning(dirty);
 
-  if (error && !draft) return <p className="form-error">{error}</p>;
+  if (stored.error && !draft) return <p className="form-error">{stored.error}</p>;
   if (!draft) return <p className="sec-empty">Loading…</p>;
 
   const update = (fn: (d: SetDraft) => SetDraft) => {
@@ -60,7 +66,7 @@ export default function TaskEditor({ ctx, taskId, groupId }: Props) {
     setSaving(true);
     try {
       await editTask(taskId, draft);
-      await load();
+      stored.reload();
       setDirty(false);
       setSaved(true);
       // tell the class page in the other tab

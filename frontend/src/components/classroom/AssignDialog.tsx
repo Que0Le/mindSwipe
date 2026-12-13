@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLoad } from "../useLoad";
 import type { QSet, TaskKind } from "../../types";
 import { createTask, getLibrary, getListUse, groupLabel } from "../../api";
 import type { ClassCtx } from "./Classroom";
@@ -36,9 +37,16 @@ function tomorrowAt(hour: number): Date {
  *  several) → type → now or later. Each class gets its own copy. */
 export default function AssignDialog({ ctx, sets: given, setId, groupId, initial, onClose, onDone }: Props) {
   const { groups } = ctx;
-  const [sets, setSets] = useState<QSet[]>(given ?? []);
-  const [recent, setRecent] = useState<Map<number, string>>(new Map());
-  const [use, setUse] = useState<{ groupId: number; setId: number | null }[]>([]);
+  const library = useLoad(given ? null : getLibrary, [given], "Could not load your lists.");
+  const sets = useMemo(() => given ?? library.data ?? [], [given, library.data]);
+  const listUse = useLoad(() => getListUse(groups.map((g) => g.id)), [groups], "Could not load which lists were used recently.");
+  const use = useMemo(() => listUse.data ?? [], [listUse.data]);
+  // Recently used with any of my groups first, then my lists, then templates.
+  const recent = useMemo(() => {
+    const m = new Map<number, string>();
+    for (const t of use) if (t.setId && (!m.has(t.setId) || m.get(t.setId)! < t.createdAt)) m.set(t.setId, t.createdAt);
+    return m;
+  }, [use]);
   const [to, setTo] = useState<Set<number>>(
     new Set(groupId != null ? [groupId] : initial ?? (groups.length === 1 ? [groups[0].id] : []))
   );
@@ -50,22 +58,6 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, initial
   const [dueAt, setDueAt] = useState(toLocalInput(tomorrowAt(8)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!given) getLibrary().then(setSets).catch(() => {});
-  }, [given]);
-
-  // Recently used with any of my groups first, then my lists, then templates.
-  useEffect(() => {
-    getListUse(groups.map((g) => g.id))
-      .then((tasks) => {
-        const m = new Map<number, string>();
-        for (const t of tasks) if (t.setId && (!m.has(t.setId) || m.get(t.setId)! < t.createdAt)) m.set(t.setId, t.createdAt);
-        setRecent(m);
-        setUse(tasks);
-      })
-      .catch(() => {});
-  }, [groups]);
 
   const ordered = useMemo(
     () =>
@@ -189,7 +181,8 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, initial
         </label>
       )}
 
-      {error && <p className="form-error">{error}</p>}
+      {(error ?? library.error) && <p className="form-error">{error ?? library.error}</p>}
+      {listUse.error && <p className="cls-muted">{listUse.error}</p>}
       <div className="author-actions">
         <button className="btn-primary" disabled={busy || !chosen || targets.length === 0} onClick={send}>
           {busy ? "Handing out…" : targets.length > 1 ? `Hand out to ${targets.length} classes` : "Hand out"}
