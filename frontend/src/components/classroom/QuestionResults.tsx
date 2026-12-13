@@ -78,7 +78,7 @@ function AnswersButton(props: { count: number; students: number; shown: boolean;
   return (
     <button
       className="cls-ans"
-      title={shown ? "Hide the answer" : "Show the answer"}
+      title={`${count} of ${students} students answered this part (right or wrong). Click to ${shown ? "hide" : "show"} their answers and the correct one.`}
       aria-pressed={shown}
       onClick={onClick}
     >
