@@ -1,0 +1,3 @@
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB">
+<voice name="Microsoft Hazel"><prosody rate="-12%">Write down this word. <break time="700ms"/> accommodation. <break time="1200ms"/> We need to find accommodation for the school trip. <break time="1200ms"/> accommodation.</prosody></voice><break time="700ms"/>
+</speak>

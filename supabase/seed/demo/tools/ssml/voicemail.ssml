@@ -1,0 +1,3 @@
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB">
+<voice name="Microsoft George"><prosody rate="-5%">Hi Emma, it's Tom. Listen, the football match on Saturday has been moved. It now starts at half past three, not at two. <break time="300ms"/> We're meeting at the sports centre on Park Road. <break time="300ms"/> Oh, and bring your blue shirt, not the red one. See you on Saturday!</prosody></voice><break time="700ms"/>
+</speak>

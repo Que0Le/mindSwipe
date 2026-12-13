@@ -1,0 +1,9 @@
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-GB">
+<voice name="Microsoft Susan"><prosody rate="-5%">Excuse me, could you tell me when the next train to Brighton leaves?</prosody></voice><break time="700ms"/>
+<voice name="Microsoft George"><prosody rate="-5%">Certainly. The next one is at ten forty-five, from platform seven.</prosody></voice><break time="700ms"/>
+<voice name="Microsoft Susan"><prosody rate="-5%">Platform seven, thank you. And how much is a single ticket?</prosody></voice><break time="700ms"/>
+<voice name="Microsoft George"><prosody rate="-5%">A single is twelve pounds fifty. If you have a railcard, you get a third off.</prosody></voice><break time="700ms"/>
+<voice name="Microsoft Susan"><prosody rate="-5%">I don't have one, unfortunately. Is there somewhere to get a coffee?</prosody></voice><break time="700ms"/>
+<voice name="Microsoft George"><prosody rate="-5%">Yes, there's a café just opposite platform six. But don't take too long. You've only got about fifteen minutes.</prosody></voice><break time="700ms"/>
+<voice name="Microsoft Susan"><prosody rate="-5%">Great. Thanks a lot!</prosody></voice><break time="700ms"/>
+</speak>
