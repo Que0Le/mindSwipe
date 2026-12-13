@@ -611,6 +611,13 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [ ] Review and override, points, grade table, release, export
 - [ ] Make-up tests and extra time
 
+### 6. Sharing and the marketplace
+- [x] Share a list: private, by link, or public in Explore (migration 0037)
+- [ ] **Marketplace** (concept): anyone sells their own lists, anyone buys an
+      individual licence with an on-platform euro balance (demo credit, no
+      money in or out yet), declaration and takedown. See
+      [MARKETPLACE.md](MARKETPLACE.md)
+
 ### Before real pupils
 - [ ] School approval, data processing agreement, parents informed, privacy notice
 - [ ] VPS online with working backups
