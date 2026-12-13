@@ -71,5 +71,5 @@ questions with a hand-built wrong solution. Roughly 50–60% of a maths list
    views, and new numbers per run in Explore. Test on the dev box with about
    10 templates, including a class of 15 with no variant repeated.
 2. **Convert** the numeric questions of the School 1 exam-preparation lists
-   (`supabase/seed/school1-exam.mjs`) to templates.
+   (`supabase/seed/exam9/build.mjs`) to templates.
 3. **VPS** after a look on the dev box.
