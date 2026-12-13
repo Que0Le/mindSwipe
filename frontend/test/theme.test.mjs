@@ -73,7 +73,7 @@ test("a button's hover shade never reads worse than the button itself", () => {
 
 test("styles.css declares every theme colour, with the default theme's value", () => {
   // the values the page shows before themeStore runs, and the list of names CSS may use
-  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/css/styles.css", import.meta.url), "utf8");
   const root = css.slice(css.indexOf(":root"), css.indexOf("}"));
   for (const [name, value] of Object.entries(tokens(themeById("midnight")))) {
     const m = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`).exec(root);
@@ -103,7 +103,7 @@ test("the frame follows the cards unless a theme gives it its own colour", () =>
 
 test("every colour written into the CSS is a variable, a black shadow or marked fixed", () => {
   const dir = (d) => readdirSync(new URL(`../src/${d}`, import.meta.url)).filter((f) => f.endsWith(".css")).map((f) => d + f);
-  const files = [...dir(""), ...dir("css/")];
+  const files = dir("css/");
   assert.ok(files.length >= 12, "found the stylesheets");
   const loose = [];
   for (const f of files) {
@@ -123,7 +123,7 @@ test("every colour written into the CSS is a variable, a black shadow or marked 
 });
 
 test("code blocks: every colour in them reads at 4.5:1 on their dark backgrounds", () => {
-  const css = readFileSync(new URL("../src/rich.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/css/rich.css", import.meta.url), "utf8");
   const block = css.slice(css.indexOf("\n.cb {"), css.indexOf("}", css.indexOf("\n.cb {")));
   const v = Object.fromEntries([...block.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]));
   const backs = ["cb-bg", "cb-compact", "cb-mark"];
