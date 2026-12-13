@@ -465,3 +465,50 @@ textarea.cls-key {
 .cls textarea {
   border-radius: var(--r-box);
 }
+
+/* Sharing a list (ShareDialog): who can find it */
+.cls-share-public {
+  border-color: var(--good);
+  color: var(--good-text);
+}
+.cls-share-unlisted {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+span.cls-share-public,
+span.cls-share-unlisted {
+  font-weight: 600;
+}
+.cls-share-options {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.cls-share-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-box);
+  background: var(--surface);
+  cursor: pointer;
+  line-height: 1.4;
+}
+.cls-share-option.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cls-share-option input {
+  margin-top: 3px;
+}
+.cls-share-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.cls-share-link code {
+  word-break: break-all;
+  font-size: 13px;
+}

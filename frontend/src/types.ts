@@ -67,7 +67,12 @@ export interface QSet {
   clonedVersion: number | null;
   questionCount: number;
   updatedAt: string;
+  /** private · unlisted (anyone with the link) · public (also in Explore) */
+  visibility: Visibility;
+  publishedAt: string | null;
 }
+
+export type Visibility = "private" | "unlisted" | "public";
 
 export interface SetDraft {
   id?: number;

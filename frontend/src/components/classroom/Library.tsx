@@ -16,6 +16,7 @@ import { useClassResults } from "./useClassResults";
 import HandedOut, { type Use } from "./HandedOut";
 import ClassStats from "./ClassStats";
 import AddToDialog from "./AddToDialog";
+import ShareDialog, { ShareButton } from "./ShareDialog";
 import { ask, askText } from "../Ask";
 
 interface Props {
@@ -42,6 +43,7 @@ export default function Library({ ctx, groupId }: Props) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [assign, setAssign] = useState<number | null>(null);
   const [addingTo, setAddingTo] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [treeW, setTreeW] = useState(() => Number(readText(TREE_W_KEY)) || TREE_W);
@@ -250,7 +252,15 @@ export default function Library({ ctx, groupId }: Props) {
                 {cur.tags.length > 0 && ` · tags ${cur.tags.join(", ")}`}
                 {" · "}
                 <HandedOut uses={usesOf(cur)} ctx={ctx} />
-                {cur.description && ` · your note: ${cur.description}`}
+                {cur.visibility !== "private" && (
+                  <>
+                    {" · "}
+                    <span className={`cls-share-state cls-share-${cur.visibility}`}>
+                      {cur.visibility === "public" ? "public in Explore" : "shared by link"}
+                    </span>
+                  </>
+                )}
+                {cur.description && ` · ${cur.visibility === "private" ? "your note" : "description"}: ${cur.description}`}
               </p>
               {updateAvailable && cur.mine && (
                 <p className="cls-notice">
@@ -279,9 +289,12 @@ export default function Library({ ctx, groupId }: Props) {
                   Copy to my library
                 </button>
               ) : (
-                <button className="btn-secondary btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId })}>
-                  Edit
-                </button>
+                <>
+                  <button className="btn-secondary btn-sm" onClick={() => go({ page: "set", setId: cur.id, groupId })}>
+                    Edit
+                  </button>
+                  {cur.mine && <ShareButton setId={cur.id} visibility={cur.visibility} onClick={() => setSharing(true)} />}
+                </>
               )}
               {groups.length > 0 && (
                 <button className="btn-primary btn-sm" onClick={() => setAssign(cur.id)}>
@@ -338,6 +351,18 @@ export default function Library({ ctx, groupId }: Props) {
             flash(`Handed out to ${ids.map(nameOf).join(", ")}.`);
             void loadTasks();
           }}
+        />
+      )}
+      {sharing && cur && (
+        <ShareDialog
+          setId={cur.id}
+          title={cur.title}
+          visibility={cur.visibility}
+          note={cur.description ?? ""}
+          onChanged={(visibility, publishedAt) =>
+            setSets((all) => all && all.map((s) => (s.id === cur.id ? { ...s, visibility, publishedAt } : s)))
+          }
+          onClose={() => setSharing(false)}
         />
       )}
       {addingTo && (

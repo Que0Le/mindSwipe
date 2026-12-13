@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { SetDraft } from "../../types";
+import type { SetDraft, Visibility } from "../../types";
 import { getSet, getSetQuestions, saveSet } from "../../api";
 import { importTex, type ImportResult } from "../../texImport";
 import type { ClassCtx } from "./Classroom";
 import AssignDialog from "./AssignDialog";
 import EditTips from "./EditTips";
+import ShareDialog, { ShareButton } from "./ShareDialog";
 import TagsInput from "./TagsInput";
 import { EXAMPLE_TEX } from "./exampleTex";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
@@ -28,6 +29,8 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [assignId, setAssignId] = useState<number | null>(null);
   const [showImport, setShowImport] = useState(false);
+  const [visibility, setVis] = useState<Visibility>("private");
+  const [sharing, setSharing] = useState(false);
 
   const saved = useLoad(
     setId == null
@@ -35,6 +38,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
       : async (): Promise<SetDraft> => {
           const [s, questions] = await Promise.all([getSet(setId), getSetQuestions(setId)]);
           if (!s || !s.mine) throw new Error("Only your own lists can be edited. Copy a template to your library first.");
+          setVis(s.visibility);
           return { id: s.id, title: s.title, folder: s.folder ?? "", description: s.description ?? "", tags: s.tags, subject: s.subject ?? "", questions };
         },
     [setId],
@@ -103,14 +107,19 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
             {showImport ? "Hide import" : "Import LaTeX"}
           </button>
           <EditTips />
+          <ShareButton setId={draft.id ?? null} visibility={visibility} onClick={() => setSharing(true)} />
         </span>
       </div>
       <textarea
         className="cls-ednote"
         rows={Math.min(8, Math.max(2, draft.description.split("\n").length))}
         value={draft.description}
-        placeholder="Note, only you see it: where it comes from, what to watch for, ideas for next time …"
-        aria-label="Note (only you see this)"
+        placeholder={
+          visibility === "private"
+            ? "Note, only you see it: where it comes from, what to watch for, ideas for next time …"
+            : "Description, shown with the shared list: what it practises, for whom …"
+        }
+        aria-label={visibility === "private" ? "Note (only you see this)" : "Description (shown with the shared list)"}
         onChange={(e) => update((d) => ({ ...d, description: e.target.value }))}
       />
 
@@ -172,6 +181,18 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
           Cancel
         </button>
       </div>
+
+      {sharing && draft.id != null && (
+        <ShareDialog
+          setId={draft.id}
+          title={draft.title}
+          visibility={visibility}
+          note={draft.description}
+          unsaved={dirty}
+          onChanged={(v) => setVis(v)}
+          onClose={() => setSharing(false)}
+        />
+      )}
 
       {assignId != null && (
         <AssignDialog

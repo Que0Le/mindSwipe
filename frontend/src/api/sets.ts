@@ -1,5 +1,5 @@
 // The library: my exercise lists and the templates, their questions.
-import type { AnswerType, Choice, PartKey, QSet, Question, SetDraft } from "../types";
+import type { AnswerType, Choice, PartKey, QSet, Question, SetDraft, Visibility } from "../types";
 import { asAnswerType } from "../answers";
 import { supabase } from "../supabase";
 import { ensureAuth } from "../auth";
@@ -19,12 +19,14 @@ interface DbSet {
   cloned_from: number | null;
   cloned_version: number | null;
   updated_at: string;
+  visibility: Visibility;
+  published_at: string | null;
   pack: { title: string } | null;
   question_set_item: { count: number }[];
 }
 
 const SET_COLS =
-  "id,title,folder,description,tags,subject,pack_id,owner_id,version,cloned_from,cloned_version,updated_at,pack(title),question_set_item(count)";
+  "id,title,folder,description,tags,subject,pack_id,owner_id,version,cloned_from,cloned_version,updated_at,visibility,published_at,pack(title),question_set_item(count)";
 
 function toQSet(r: DbSet, uid: string | null): QSet {
   return {
@@ -42,6 +44,8 @@ function toQSet(r: DbSet, uid: string | null): QSet {
     clonedVersion: r.cloned_version,
     questionCount: r.question_set_item?.[0]?.count ?? 0,
     updatedAt: r.updated_at,
+    visibility: r.visibility ?? "private",
+    publishedAt: r.published_at,
   };
 }
 
@@ -126,6 +130,15 @@ export async function saveSet(tenantId: number, draft: SetDraft): Promise<number
   const { data, error } = await supabase.rpc("save_set", { p: payload });
   if (error) fail(error, "Saving the set");
   return data as number;
+}
+
+/** Who can find the list (owner only; the server refuses an unfinished list). */
+export async function setVisibility(setId: number, visibility: Visibility): Promise<{ visibility: Visibility; publishedAt: string | null }> {
+  await ensureAuth();
+  const { data, error } = await supabase.rpc("set_visibility", { p_set: setId, p_visibility: visibility });
+  if (error) fail(error, "Sharing the list");
+  const r = data as { visibility: Visibility; published_at: string | null };
+  return { visibility: r.visibility, publishedAt: r.published_at };
 }
 
 export async function deleteSet(setId: number): Promise<void> {
