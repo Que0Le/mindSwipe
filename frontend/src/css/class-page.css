@@ -401,7 +401,8 @@ body.cls-fade #root {
   }
 }
 
-/* Presenting: light projector colours and larger text */
+/* Presenting: light projector colours and larger text.
+   The colours are tokens(PROJECTOR) from theme.ts; a test keeps them equal. */
 body.cls-presenting {
   --bg: #f4f4f2;
   --surface: #ffffff;
@@ -417,14 +418,14 @@ body.cls-presenting {
   --accent-text: #3b34a0;
   --on-accent: #ffffff;
   --good-soft: #dff1e6;
-  --good-text: #13653d;
+  --good-text: #13643c;
   --bad-soft: #fbe3e3;
   --bad-text: #8a1c1c;
   --warn: #b45309;
   --warn-soft: #eadacd;
-  --warn-text: #84400d;
+  --warn-text: #833f0c;
   --sunken: #f8f8f7;
-  --line-strong: #8b8b8c;
+  --line-strong: #898986;
   --due: #b45309;
   --frame: #ffffff;
   --frame-2: #ebebe8;
@@ -437,7 +438,7 @@ body.cls-presenting {
   --frame-accent-text: #3b34a0;
   --frame-accent-soft: #e4e2f8;
   --frame-sunken: #f8f8f7;
-  --frame-line-strong: #8b8b8c;
+  --frame-line-strong: #898986;
   --primary-hover: #463eb0;
   --danger: #c62828;
   --on-danger: #ffffff;

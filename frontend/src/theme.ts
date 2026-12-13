@@ -381,6 +381,26 @@ export const THEMES: readonly Theme[] = [
   },
 ];
 
+/** Projector mode (presenting a class's results): light, stronger lines and
+ *  text than Daylight, whatever theme the teacher uses. Not offered in the
+ *  picker; class-page.css carries these values under body.cls-presenting, and
+ *  a test keeps the two the same. */
+export const PROJECTOR: Theme = {
+  id: "projector",
+  name: "Projector",
+  base: { bg: "#f4f4f2", surface: "#ffffff", text: "#111113", accent: "#4f46c8", good: "#13804a", bad: "#c62828", warn: "#b45309" },
+  exact: {
+    "surface-2": "#ebebe8",
+    border: "#c9c9c4",
+    muted: "#4b4b52",
+    "accent-soft": "#e4e2f8",
+    "accent-text": "#3b34a0",
+    "good-soft": "#dff1e6",
+    "bad-soft": "#fbe3e3",
+    "bad-text": "#8a1c1c",
+  },
+};
+
 export const themeById = (id: string): Theme => THEMES.find((t) => t.id === id) ?? THEMES[0];
 
 // ---------- a palette from elsewhere ----------

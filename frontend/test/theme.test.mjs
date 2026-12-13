@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { THEMES, tokens, checks, contrast, mix, normHex, parsePalette, baseFromPalette, themeById, isLight, hoverOf, textOn } from "../src/theme.ts";
+import { THEMES, PROJECTOR, tokens, checks, contrast, mix, normHex, parsePalette, baseFromPalette, themeById, isLight, hoverOf, textOn } from "../src/theme.ts";
 
 test("every preset keeps the contrast rules (WCAG 2.2)", () => {
   for (const t of THEMES) {
@@ -133,4 +133,15 @@ test("code blocks: every colour in them reads at 4.5:1 on their dark backgrounds
   // line numbers: on plain lines only; a marked line's number uses --text
   for (const bg of ["cb-bg", "cb-compact"]) assert.ok(contrast(v["cb-gutter"], v[bg]) >= 4.5, `cb-gutter on ${bg}`);
   assert.ok(contrast(v.text, v["cb-mark-n"]) >= 4.5, "text on a marked line's number");
+});
+
+test("projector mode: the CSS block is the Projector theme, and it passes every rule", () => {
+  const css = readFileSync(new URL("../src/css/class-page.css", import.meta.url), "utf8");
+  const at = css.indexOf("body.cls-presenting {");
+  const block = css.slice(at, css.indexOf("}", at));
+  const inCss = Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]));
+  const t = tokens(PROJECTOR);
+  assert.deepEqual(inCss, t, "class-page.css body.cls-presenting = tokens(PROJECTOR)");
+  const failed = checks(t).filter((c) => !c.ok);
+  assert.deepEqual(failed.map((c) => `${c.label}: ${c.ratio.toFixed(2)} < ${c.min}`), []);
 });
