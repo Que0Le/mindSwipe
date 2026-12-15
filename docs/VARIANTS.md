@@ -1,7 +1,8 @@
 # Question variants: own numbers for every student (idea, parked)
 
 Status: **idea, not built** (discussed 2026-12-13). Nothing in the app or the
-database supports it yet.
+database supports it yet. The first use is planned for practice, in the
+[first classroom test](CLASSTEST.md).
 
 ## The idea
 

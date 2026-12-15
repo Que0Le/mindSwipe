@@ -1,6 +1,12 @@
 # mindSwipe — roadmap & todo
 
-Status legend: `[x]` done · `[~]` partial · `[ ]` todo
+Status legend: `[x]` done · `[~]` partial · `[ ]` todo · `[→]` moved (listed
+once, where it points) · `[✗]` dropped or replaced
+
+> **Cleanup (2026-12-15).** Phases 1 and 2 are closed: what is still open there
+> moved to Phase 3 or the [backlog](#cross-cutting-backlog-any-phase), so every
+> open item is listed once. The Phase 2 text about cards, playlists and the old
+> teacher dashboard is kept as history; their tables were dropped in `0036`.
 
 See [PROJECT.md](PROJECT.md) for what each phase is and why, and [TECH.md](TECH.md)
 for the stack and scaling path.
@@ -55,26 +61,20 @@ below, then moving on.
 
 ### Remaining to call Phase 1 "done" (durable — survives the backend swap)
 
-- [ ] **Deploy the frontend** (static PWA → CDN). A live URL is a prerequisite
-      for demoing to schools. The PWA is durable; it outlives the backend swap.
-- [ ] Loading & error states: skeleton cards, retry on failed batch, empty-filter
-      message polish
-- [ ] Accessibility pass: focus management on detail open/close, ARIA on the
-      action rail, reduced-motion handling
-- [ ] Real app icons (replace the inline SVG placeholder)
-- [ ] Frontend component tests: MCQ grading + windowing (test the UI, not the
-      soon-replaced API)
+- [x] **Deploy the frontend.** Live on the VPS since 2026-12-05
+      ([TUNNEL_CF.md](TUNNEL_CF.md)).
+- [→] Loading & error states, accessibility pass, real app icons, frontend
+      component tests → [backlog](#cross-cutting-backlog-any-phase)
 
 ### Carried into Phase 2 (not Phase 1 gates)
 
-- [→] **Sanitize `body_html` / `detail_html` (DOMPurify).** Phase 1 content is all
-      authored/trusted, so this is *not* a Phase 1 blocker — but it is the **first
-      Phase 2 gate**, mandatory on day one of user-generated content. Placeholder
-      lives at [Card.tsx](../frontend/src/components/Card.tsx) (~line 61).
-- [→] Difficulty filter in the UI (API already supports `difficulty=`) → folds
-      into Phase 2 search/browse.
-- [→] Resume position: remember last-seen card per topic → Phase 2.
-- [→] Desktop affordances: arrow-key / wheel navigation, visible scroll cue → Phase 2.
+- [✗] **Sanitize `body_html` / `detail_html` (DOMPurify).** Shipped, then no
+      longer needed: questions are plain text, shown by React (`RichText.tsx`),
+      and only KaTeX output is inserted as HTML.
+- [→] Difficulty filter in the UI → [backlog](#cross-cutting-backlog-any-phase)
+- [✗] Resume position per topic: went with the feed (`0036`).
+- [✗] Desktop affordances for the feed: went with it; lists have pages with
+      Back / Next on desktop.
 
 ### Dropped (throwaway — tied to the current Express/SQLite server)
 
@@ -142,29 +142,23 @@ flags + RLS scoping** — same codebase, same feed.
 
 ### Minimal infrastructure (just enough to make the three visibly different)
 
-- [ ] **Supabase** as the backbone: one Postgres instance + Auth + RLS + auto
-      REST API. Repoint the PWA's [api.ts](../frontend/src/api/index.ts) at it behind a
-      thin client wrapper (portability — see Tech details).
-- [ ] **Data model:** `tenant`, `membership(user, tenant, role)`,
-      `tenant_config` (plan + feature flags); add `post.tenant_id` +
-      `post.visibility (public | tenant)`; new `attempt` (grading) and `activity`
-      (tracking) tables; enable the existing `comment` write path.
-- [ ] **RLS policies:** public rows readable by all; tenant rows visible only to
-      that tenant's members; writes scoped to author + tenant. This *is* the
-      multi-tenant isolation — one set of policies, no per-query scoping code.
-- [ ] **Roles:** provider-admin · tenant-admin · expert/author · teacher/monitor
-      · student.
-- [ ] **Feature flags per tenant:** `ads`, `provider_analytics`, `authoring`,
-      `advanced`, `monitoring_dashboard` — the table above, as data.
-- [ ] **DOMPurify sanitization** before any UGC renders (the carried-over gate).
-- [ ] **Demo auth:** seeded accounts per persona + a **persona/tenant switcher**
-      to show each archetype — *not* full signup/OAuth yet.
+- [x] **Supabase** as the backbone: one Postgres instance + Auth + RLS + auto
+      REST API, behind our own client ([api](../frontend/src/api/index.ts)).
+- [x] **Data model:** `tenant`, `membership(user, tenant, role)`,
+      `tenant_config` (plan + feature flags). *(The `post`, `attempt` and
+      `comment` tables were dropped in 0036; the classroom tables replace them.)*
+- [x] **RLS policies:** tenant rows visible only to that tenant's members;
+      writes scoped to author + tenant.
+- [x] **Roles:** `student`, `teacher`, `author`, `tenant_admin`. *(No
+      provider-admin role.)*
+- [x] **Feature flags per tenant** (`tenant_config.flags`, 0005).
+- [✗] **DOMPurify sanitization:** replaced, see Phase 1 above.
+- [x] **Demo auth:** seeded accounts per persona + a persona switcher.
 
 ### Learning engine (your differentiator — no engine sells you this)
 
-- [ ] Server-side grading → `attempt` records (client grading stays for instant
-      feedback)
-- [ ] Progress tracking per card / topic (mastery)
+- [x] Server-side grading: in the database, for the classroom (0019)
+- [→] Progress tracking per topic (mastery) → Phase 3, Individual follow-up
 - [x] Spaced-repetition scheduling: fixed intervals (1 / 3 / 7 / 21 days), derived
       from `attempt` by the `my_review` view (0018); test in
       `supabase/tests/review_test.sql`. *(Removed with the feed in 0036, 2026-12-11;
@@ -190,22 +184,18 @@ flags + RLS scoping** — same codebase, same feed.
       approved/rejected`; staff publish directly. *(students-as-authors: later)*
 - [x] Admin tooling to curate, edit, retire cards — studio edit + Delete card
       (0014); staff can edit any approved tenant card.
-- [ ] Bulk import format + validation (schema checks, duplicate detection) —
-      feeds the existing [build_questions.py](../build_questions.py) content work
+- [→] Bulk import format + validation → Phase 3, Foundations (import format)
 - [x] **Moderation queue:** Review tab — pending cards, approve / reject-with-
       reason (state machine live). *No spam/toxicity engine yet.*
-- [~] Search and browse by topic / difficulty / tag — studio groups cards by
-      **topic** (folders); a global search/difficulty filter is still TODO.
+- [x] Search and browse: the Library, Explore and the marketplace each have a
+      search. Difficulty filter → [backlog](#cross-cutting-backlog-any-phase)
 
 ### Dashboards & tracking
 
-- [ ] Engagement + progress dashboard **computed from own `attempt`/`activity`
-      tables** — defer PostHog to scale
-- [~] Teacher/monitor view (Paid version). **Shipped (build-2):** a stub-free
-      `class_roster` (per-student answered/correct, RLS-scoped so a teacher reads
-      only their own students). Still a popup over one undifferentiated class.
-- [ ] Provider view that **excludes** provider-analytics-off tenants (honors
-      School A's privacy requirement)
+- [✗] Engagement + progress dashboard from `attempt`/`activity`: those tables
+      are gone (0036); class results and *Follow-up* in Phase 3 replace it.
+- [✗] Teacher/monitor view (`class_roster`): replaced by the Phase 3 group page.
+- [→] Provider view that excludes private tenants → Later, Infrastructure
 
 #### Teacher dashboard — the real thing (a selling point, deserves its own page)
 
@@ -519,29 +509,18 @@ group by a.user_id, a.tenant_id;
 
 ## Carried over from Phase 2
 
-Phase 2 is merged. Open at the merge (2026-11-29). Items that Phase 3 needs are
-also listed there; the rest waits.
+Phase 2 was merged on 2026-11-29. Its open items were sorted on 2026-12-15:
 
-**Features**
-- [ ] Create and delete a playlist in the studio (API exists, no buttons)
-- [ ] Loading and error states: placeholders, retry, empty messages
-- [ ] Search and difficulty filter
-- [ ] Progress and mastery per topic
-- [ ] Bulk card import
-- [ ] Provider view that leaves out private tenants
-- [ ] Strict subject / class access (today the subject view only filters)
-- [ ] Weekly playlist release
-
-**Before real users**
-- [ ] Privacy notice (includes the 14-day access log with IP addresses)
-- [ ] CI, frontend tests, accessibility pass, real app icons
-
-**Operations**
-- [ ] Backups: a sign-in returned 500 after a test run; find the cause, enable the
-      nightly timer, copy backups off the server ([backup.md](backup.md))
-- [ ] VPS is offline; going live needs migration `0018` and a new build
-- [ ] Cloudflare: "Always Use HTTPS" and a rate limit on `/auth/`
-- [ ] Card editor: the "Write" tab and the studio editor overlap; merge them
+- [x] VPS back online (2026-12-05, migrations up to `0036`)
+- [x] Subject access: a teacher sees only their subjects' lists (`0028`, `0029`)
+- [✗] Playlist buttons and the weekly playlist release: playlists were dropped
+      (`0036`); lists can be handed out now or later
+- [✗] Merge the "Write" tab and the card studio: both are gone
+- [→] Bulk import, progress per topic, backups, Cloudflare, privacy notice →
+      Phase 3
+- [→] Loading and error states, difficulty filter, CI, frontend tests,
+      accessibility, app icons → [backlog](#cross-cutting-backlog-any-phase)
+- [→] Provider view that leaves out private tenants → Later, Infrastructure
 
 ---
 
@@ -563,7 +542,8 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [x] Answer keys unreadable by students; grading in the database
 - [ ] Import format, agreed from real worksheets. A draft is built
       (`\aufgabe`, `\teil`, `\loesung`, …) and the `exam` class is read;
-      both wait for the two real worksheets (open question 1)
+      both wait for the two real worksheets (open question 1). Also for bulk
+      import: schema checks and duplicate detection
 
 ### 2. Library and templates
 - [x] Browse, preview, tick questions into a new list or *Add to list*
@@ -573,7 +553,7 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [x] Form editor with split preview and *Edit tips*; LaTeX paste / import
       with preview; printable style file (`frontend/public/latex/mindswipe.sty`)
 - [x] Create and delete sets
-- [ ] Drawings attached as images (needs Supabase Storage)
+- [x] Pictures and audio in questions: *Add picture* / *Add audio* (`0034`, `0035`)
 
 ### 3. Classroom
 - [x] Hand out by type (in class, homework, extra), now or later, to one or
@@ -599,12 +579,12 @@ years 7–10. Kept generic: nothing specific to one school system.
 ### 4. Individual follow-up
 - [x] *Follow-up* tab (private): who hasn't finished an open list, who is
       well below the class; progress per student for each list
-- [ ] Student details: daily progress, trends with reasons
+- [ ] Student details: daily progress, mastery per topic, trends with reasons
 - [ ] Hand out to individuals, with support / stretch suggestions
 - [ ] "Accept this answer" on the results (a spelling the key missed)
 
 ### 5. Graded tests
-- [ ] **Question variants** (idea, parked): own numbers for every student, so
+- [ ] **Question variants** in graded tests (practice comes first, see 7): own numbers for every student, so
       copying is useless and grading stays automatic. Options and the
       recommended approach in [VARIANTS.md](VARIANTS.md)
 - [ ] Hidden until open, one attempt, time window, autosave and recovery
@@ -620,9 +600,31 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [ ] Marketplace on the VPS (after review)
 - [ ] Later: top-up and payouts, buying through the school, school allowances
 
+### 7. First classroom test
+Concept and targets: [CLASSTEST.md](CLASSTEST.md).
+- [x] Interactive graph with a demo page for the projector, `/graph`: [GRAPH.md](GRAPH.md)
+- [ ] Show `/graph` to the teachers and write down their reaction
+- [ ] Questions answered by moving the graph
+- [ ] Questions with changing numbers: 30 checked templates on linear or
+      quadratic functions
+- [ ] Join by QR code with a nickname; the teacher admits
+- [ ] Next question by level, with the reason shown
+- [ ] Teacher's live overview and *Suggest*
+- [ ] Rehearsal with 30 devices behind one IP address (sign-in limits)
+
+### 8. MSA preparation (investigation)
+Findings, risks and gates: [MSA.md](MSA.md). Nothing paid before step 4 there.
+- [ ] Talk to 2–3 ISS teachers and 5 parents (Berlin Gymnasien have no MSA exam)
+- [ ] Check the topic map against a teacher's judgement in one ISS class
+- [ ] Lawyer: distance-learning law, pupils' data, school law
+
 ### Before real pupils
-- [ ] School approval, data processing agreement, parents informed, privacy notice
-- [ ] VPS online with working backups
+- [ ] School approval, data processing agreement, parents informed
+- [ ] Privacy notice and data policy (includes the 14-day access log with IP
+      addresses, per-tenant analytics flags and data residency)
+- [ ] Backups (parked): a sign-in returned 500 after a test run; find the cause,
+      enable the nightly timer, copy backups off the server ([backup.md](backup.md))
+- [ ] Cloudflare: "Always Use HTTPS" and a rate limit on `/auth/`
 - [ ] Tell open tabs when a new version is deployed
 
 ---
@@ -644,20 +646,23 @@ Deliver the original vision and prepare for going international.
 
 ### Media
 
-- [ ] Video + image posts as flashcards
+- [ ] Video in questions (pictures and audio are done)
 - [ ] Media pipeline: object storage (S3 / R2) + CDN + HLS
 - [ ] Revisit feed virtualization for heavy media cards (preload / unload video)
 
 ### Infrastructure & going international (public cloud)
 
 - [ ] Product analytics at scale (PostHog) — graduating from own-table dashboards
+- [ ] Provider view over consenting tenants only: leaves out those with
+      `provider_analytics` off
 - [ ] Data residency per region (GDPR; honors "data stays with us"): standard
       Postgres means per-region instances, or DB-per-tenant for sensitive schools
 - [ ] Portability move if/when leaving Supabase Cloud: schema + data + RLS port
       as-is; PostgREST/Storage/GoTrue self-host or swap (Cognito/Keycloak);
       Edge Functions are the only rewrite
 - [ ] Distributed database + read replicas; caching / CDN for feeds and bundles
-- [ ] Observability: logging, metrics, error tracking; abuse / spam controls
+- [ ] Observability: logging, metrics; abuse / spam controls (error tracking: see
+      the backlog)
 
 ### Tech details
 
@@ -717,14 +722,18 @@ Deliver the original vision and prepare for going international.
       with even loudness; pictures to WebP (needs the parked backend or a worker).
 - [ ] **Import LaTeX: code** — `lstlisting`, `verbatim` and `minted` become
       fences (docs/CARDS.md §4).
-- [ ] **OCP questions with code:** the format and the seed check are ready
-      (`supabase/seed/ocp/README.md`); the 1000 questions have no code blocks yet.
+- [x] **OCP questions with code:** code in backticks, plus 76 exam-style code
+      questions (`supabase/seed/ocp/README.md`).
+- [~] **Loading and error states:** load errors are shown everywhere
+      (`useLoad`); still missing: placeholders while loading and a retry button.
+- [ ] Difficulty filter for lists
+- [ ] Accessibility pass: focus management, ARIA, reduced motion everywhere
+- [ ] Real app icons (replace the inline SVG placeholder)
+- [ ] Frontend component tests (today only the plain logic in `frontend/test/`)
 - [ ] CI (lint, typecheck, test on push)
 - [ ] Error tracking (frontend + backend)
 - [ ] Performance budget + measurement on low-end phones
 - [ ] i18n readiness (content is topic-scoped; UI strings are not yet externalized)
-- [ ] Privacy / data policy once accounts exist (ties to per-tenant analytics
-      flags and data residency)
 - [x] **Opaque public id for cards (deep-link URLs).** *Shipped (build-2,
       migration 0016).* `post.public_id` is a random URL-safe token (backfilled,
       unique, default on insert); deep links use `/swipe?c=<token>` and the feed
