@@ -14,6 +14,7 @@ import "./css/library.css";
 import "./css/explore.css";
 import "./css/market.css";
 import "./css/settings.css";
+import "./css/graph.css";
 import "./css/fields.css";
 import { applyTheme } from "./themeStore";
 

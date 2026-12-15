@@ -6,6 +6,7 @@ import Classroom from "./components/classroom/Classroom";
 import TaskPlayer from "./components/classroom/TaskPlayer";
 import Explore from "./components/explore/Explore";
 import Market from "./components/market/Market";
+import GraphPage from "./components/graph/GraphPage";
 import { isClassPath } from "./components/classroom/routes";
 import ClassLogin from "./components/ClassLogin";
 import { PersonaActionsContext, type PersonaActions } from "./components/personaActions";
@@ -19,7 +20,7 @@ import AskHost, { tell } from "./components/Ask";
 // The app: the classroom (classes, exercise lists, tasks) and Explore (public
 // sets). Each view has its own URL path, so pages are linkable, refreshable and
 // unwound one step at a time by the browser's Back button.
-type View = "dashboard" | "class" | "task" | "explore" | "market" | "settings";
+type View = "dashboard" | "class" | "task" | "explore" | "market" | "graph" | "settings";
 
 /** The view a path shows. Old paths (/swipe, /teach, /author) land on home. */
 function pathView(): View {
@@ -28,6 +29,7 @@ function pathView(): View {
   if (/^\/task\/\d+/.test(p)) return "task";
   if (p === "/explore" || p.startsWith("/explore/")) return "explore";
   if (p === "/market" || p.startsWith("/market/")) return "market";
+  if (p === "/graph") return "graph";
   if (p === "/settings") return "settings";
   return "dashboard";
 }
@@ -88,8 +90,10 @@ const ANONYMOUS: Identity = {
 function Pages() {
   const initialView = useRef<View>(pathView()).current;
   // Sign in (remembered persona, default Public/anon) and load who that is.
-  const identity = useLoad(() => ensureAuth().then(getIdentity).catch((): Identity => ANONYMOUS), []).data;
+  // Not for the graph page: a class opening it needs no 30 sign-ins.
   const [view, setView] = useState<View>(initialView);
+  const [signIn, setSignIn] = useState(initialView !== "graph");
+  const identity = useLoad(signIn ? () => ensureAuth().then(getIdentity).catch((): Identity => ANONYMOUS) : null, [signIn]).data;
   const [taskId, setTaskId] = useState<number | null>(() => pathTaskId());
 
   // A deep load (not home) gets a home entry underneath, so Back and "up"
@@ -106,11 +110,15 @@ function Pages() {
   }, []);
 
   useEffect(() => {
+    if (view !== "graph") setSignIn(true);
+  }, [view]);
+
+  useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       // the history entry's marker, else the URL (a bookmarked page)
       const ms = (e.state as { ms?: string } | null)?.ms ?? pathView();
       if (ms === "task") setTaskId(pathTaskId());
-      setView(ms === "class" || ms === "explore" || ms === "market" || ms === "task" || ms === "settings" ? ms : "dashboard");
+      setView(ms === "class" || ms === "explore" || ms === "market" || ms === "task" || ms === "graph" || ms === "settings" ? ms : "dashboard");
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -143,6 +151,14 @@ function Pages() {
     setView("dashboard");
     window.history.pushState({ ms: "dashboard" }, "", "/");
   }, []);
+
+  if (view === "graph") {
+    return (
+      <div className="app">
+        <GraphPage onClose={upToDashboard} />
+      </div>
+    );
+  }
 
   if (!identity) {
     return (
