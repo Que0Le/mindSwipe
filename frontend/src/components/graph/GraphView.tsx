@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { formula, getParam, limits, num, stepOf, type Curve, type GraphSpec, type Param } from "../../graphSpec";
+import { limits, num, stepOf, type Curve, type GraphSpec } from "../../graphSpec";
+import { change, formula, valuesOf, zeros, type Form, type FormParam } from "../../graphForms";
 import {
   curvePath,
   dragTo,
   fromPx,
+  handleForm,
   handles,
   inside,
   labelPoint,
@@ -12,7 +14,6 @@ import {
   toPx,
   UNIT,
   valueAt,
-  zeros,
   type Handle,
   type HandleId,
   type Point,
@@ -21,8 +22,10 @@ import { useGlide } from "./useGlide";
 
 interface Props {
   spec: GraphSpec;
-  /** Called with the new values while a handle is moved. Left out: a still picture. */
-  onMove?: (patch: Partial<Record<Param, number>>) => void;
+  /** Called with the new curve while a handle is moved. Left out: a still picture. */
+  onMove?: (next: Curve) => void;
+  /** How a parabola is written; decides which points can be dragged. */
+  form?: Form;
   /** A curve to compare with, drawn faint and dashed. */
   copy?: Curve | null;
   /** Leaves the curves of the spec out (the copy stays). */
@@ -32,6 +35,17 @@ interface Props {
   /** Dots on the first curve at these x (its table of values). */
   marks?: number[];
 }
+
+/** A handle's name for screen readers. */
+function handleLabel(id: HandleId, c: Curve): string {
+  if (id === "x1") return "Left zero";
+  if (id === "x2") return "Right zero";
+  if (id === "c") return "Where the graph meets the y-axis";
+  if (id === "shape") return c.kind === "line" ? "Slope" : "Width";
+  return c.kind === "line" ? "Where the line meets the y-axis" : "Vertex";
+}
+/** These go left and right, all others up and down. */
+const ACROSS: FormParam[] = ["d", "x1", "x2"];
 
 /** The half of a finger a handle catches, in picture units. */
 const GRAB = 38;
@@ -45,7 +59,7 @@ function keyPoints(spec: GraphSpec, c: Curve): Point[] {
 
 /** A graph: grid, axes, curves, and handles to drag (docs/GRAPH.md). Sizes are
  *  in picture units, so text and handles grow with the picture. */
-export default function GraphView({ spec, onMove, copy, hidden = false, points = false, marks = [] }: Props) {
+export default function GraphView({ spec, onMove, form = "vertex", copy, hidden = false, points = false, marks = [] }: Props) {
   const clip = useId();
   const svg = useRef<SVGSVGElement>(null);
   // the handle being dragged, and how far from its middle it was caught
@@ -54,10 +68,10 @@ export default function GraphView({ spec, onMove, copy, hidden = false, points =
   const h = (spec.y[1] - spec.y[0]) * UNIT;
   const curve = spec.curves[0];
   // what is drawn follows the values a moment later
-  const { shown, trail } = useGlide(curve, hidden);
+  const { shown, trail } = useGlide(curve, form, hidden);
   const drawn = [shown, ...spec.curves.slice(1)];
-  const grips = onMove && !hidden ? handles(spec) : [];
-  const gripsDrawn = handles({ ...spec, curves: drawn });
+  const grips = onMove && !hidden ? handles(spec, form) : [];
+  const gripsDrawn = handles({ ...spec, curves: drawn }, form);
 
   // Only the handles hold the page still; everywhere else a finger scrolls.
   // (touch-action alone is not enough inside an SVG in every browser.)
@@ -88,7 +102,18 @@ export default function GraphView({ spec, onMove, copy, hidden = false, points =
     if (!drag.current || !onMove) return;
     const at = pointer(e);
     const { id, dx, dy } = drag.current;
-    onMove(dragTo(spec, id, { x: at.x + dx, y: at.y + dy }));
+    const next = dragTo(spec, id, { x: at.x + dx, y: at.y + dy });
+    const form = handleForm(id);
+    const v = valuesOf(curve, form);
+    if ((id === "x1" || id === "x2") && v.x1 !== undefined) {
+      // a zero dragged past the other one: they change places
+      const to = next[id]!;
+      const other = (id === "x1" ? v.x2 : v.x1)!;
+      if (to !== other) drag.current.id = to < other ? "x1" : "x2";
+      onMove(change(curve, form, { x1: Math.min(to, other), x2: Math.max(to, other) }));
+      return;
+    }
+    onMove(change(curve, form, next));
   };
   const onDrop = () => {
     drag.current = null;
@@ -99,9 +124,10 @@ export default function GraphView({ spec, onMove, copy, hidden = false, points =
     const up = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
     if (!across && !up) return;
     e.preventDefault();
-    // left and right move the vertex; any other handle only goes up and down
-    const p = g.params.includes("d") && across ? "d" : g.params.find((q) => q !== "d");
-    if (p) onMove?.({ [p]: snap(spec, p, getParam(curve, p) + (across || up) * stepOf(spec, p)) });
+    // a handle that goes only one way follows all four arrows
+    const p = g.params.find((q) => ACROSS.includes(q) === (across !== 0)) ?? g.params[0];
+    const form = handleForm(g.id);
+    onMove?.(change(curve, form, { [p]: snap(spec, p, valuesOf(curve, form)[p]! + (across || up) * stepOf(spec, p)) }));
   };
 
   // the axes; at the edge when 0 is not in the picture
@@ -128,8 +154,8 @@ export default function GraphView({ spec, onMove, copy, hidden = false, points =
   };
 
   const says = [
-    ...(hidden ? [] : spec.curves.map((c) => `${c.id}(x) = ${formula(c)}`)),
-    ...(copy ? [`for comparison ${copy.id}(x) = ${formula(copy)}`] : []),
+    ...(hidden ? [] : spec.curves.map((c) => `${c.id}(x) = ${formula(c, form)}`)),
+    ...(copy ? [`for comparison ${copy.id}(x) = ${formula(copy, form)}`] : []),
   ].join("; ");
 
   return (
@@ -216,24 +242,23 @@ export default function GraphView({ spec, onMove, copy, hidden = false, points =
         const at = toPx(spec, gripsDrawn.find((d) => d.id === g.id) ?? g);
         const p = g.params[g.params.length - 1];
         const [min, max] = limits(spec, p);
-        const label =
-          g.id === "shape" ? (curve.kind === "line" ? "Slope" : "Width") : curve.kind === "line" ? "Where the line meets the y-axis" : "Vertex";
+        const v = valuesOf(curve, handleForm(g.id));
         return (
           <g
             key={g.id}
             className={`gv-handle gv-${g.id}`}
             role="slider"
             tabIndex={0}
-            aria-label={label}
+            aria-label={handleLabel(g.id, curve)}
             aria-valuemin={min}
             aria-valuemax={max}
-            aria-valuenow={getParam(curve, p)}
-            aria-valuetext={g.params.map((q) => `${q} = ${num(getParam(curve, q))}`).join(", ")}
+            aria-valuenow={v[p]}
+            aria-valuetext={g.params.map((q) => num(v[q]!)).join(", ")}
             onPointerDown={onDown}
             onKeyDown={(e) => onKey(e, g)}
           >
             <circle className="gv-grab" cx={at.x} cy={at.y} r={GRAB} />
-            {g.id === "place" ? (
+            {g.id !== "shape" ? (
               <circle className="gv-dot" cx={at.x} cy={at.y} r={12} />
             ) : (
               <rect className="gv-dot" x={at.x - 10} y={at.y - 10} width={20} height={20} rx={3} />

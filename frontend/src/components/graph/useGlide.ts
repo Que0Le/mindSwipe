@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Curve } from "../../graphSpec";
-import { glide } from "../../graphMath";
+import { glide, type Form } from "../../graphForms";
 
 /** The trail stays visible this long after the curve has arrived (graph.css). */
 const FADE_MS = 1000;
@@ -15,7 +15,7 @@ export interface Trail {
  *  it came from stays faintly until it has arrived. While `hold` it stays put
  *  and catches up afterwards. When the device asks for less motion the curve
  *  jumps, and only the fading trail shows the change. */
-export function useGlide(target: Curve, hold: boolean): { shown: Curve; trail: Trail | null } {
+export function useGlide(target: Curve, form: Form, hold: boolean): { shown: Curve; trail: Trail | null } {
   const [shown, setShown] = useState(target);
   const [trail, setTrail] = useState<Trail | null>(null);
   const now = useRef(target);
@@ -43,7 +43,7 @@ export function useGlide(target: Curve, hold: boolean): { shown: Curve; trail: T
     setTrail((t) => ({ curve: t?.curve ?? from, fading: false }));
     let last = performance.now();
     let raf = requestAnimationFrame(function frame(t) {
-      const next = glide(now.current, target, Math.max(0, t - last));
+      const next = glide(now.current, target, Math.max(0, t - last), form);
       last = t;
       if (!next) return arrive();
       now.current = next;

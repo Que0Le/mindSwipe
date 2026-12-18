@@ -1,12 +1,17 @@
 // The graph page's settings in its address, so a teacher can prepare a graph
 // and bookmark it: /graph?f=parabola,1,0,0&g=line,1,2&points=1&predict=1&table=-3
+// A parabola is a, d, e (vertex form), or f=general,a,b,c; form=zeros shows the
+// factored form of any parabola.
 import { limits, PARAMS, getParam, type Curve, type CurveKind, type GraphSpec } from "./graphSpec.ts";
+import { change, clean, valuesOf, type Form } from "./graphForms.ts";
 import { inside, tableStarts } from "./graphMath.ts";
 
 export interface GraphSettings {
   curve: Curve;
   /** The kept copy, drawn faintly. */
   copy: Curve | null;
+  /** How a parabola is written. */
+  form: Form;
   points: boolean;
   predict: boolean;
   /** The first x of the table of values; null: no table. */
@@ -20,21 +25,28 @@ const START = {
 
 export const startCurve = (kind: CurveKind): Curve => START[kind];
 
-const write = (c: Curve) => [c.kind, ...PARAMS[c.kind].map((p) => getParam(c, p))].join(",");
+const write = (c: Curve, form: Form) =>
+  c.kind === "parabola" && c.a !== 0 && form === "general"
+    ? ["general", ...Object.values(valuesOf(c, form))].join(",")
+    : [c.kind, ...PARAMS[c.kind].map((p) => clean(getParam(c, p)))].join(",");
+
+/** The vertex and c may lie far outside the picture, but not anywhere. */
+const FAR = 1000;
 
 /** A curve from the address; null when anything about it is wrong. */
 function read(text: string | null, id: string, view: Pick<GraphSpec, "x" | "y">): Curve | null {
   const [kind, ...parts] = (text ?? "").split(",");
-  if (kind !== "line" && kind !== "parabola") return null;
-  const params = PARAMS[kind];
+  if (kind !== "line" && kind !== "parabola" && kind !== "general") return null;
+  const params = kind === "general" ? ["a", "b", "c"] : PARAMS[kind];
   if (parts.length !== params.length) return null;
   const out: Record<string, number> = {};
   for (const [i, p] of params.entries()) {
     const n = Number(parts[i]);
-    const [from, to] = limits(view, p);
+    const [from, to] = kind === "line" || p === "a" ? limits(view, p) : [-FAR, FAR];
     if (!/^-?\d+(\.\d+)?$/.test(parts[i]) || n < from || n > to) return null;
     out[p] = n;
   }
+  if (kind === "general") return out.a === 0 ? null : change({ id, kind: "parabola", a: out.a, d: 0, e: 0 }, "general", out);
   return { id, kind, ...out } as unknown as Curve;
 }
 
@@ -44,6 +56,7 @@ export function readLink(search: string, view: Pick<GraphSpec, "x" | "y">): Grap
   return {
     curve: read(q.get("f"), "f", view) ?? startCurve("parabola"),
     copy: read(q.get("g"), "g", view),
+    form: /^general,/.test(q.get("f") ?? "") ? "general" : q.get("form") === "zeros" ? "zeros" : "vertex",
     points: q.get("points") === "1",
     predict: q.get("predict") === "1",
     table: /^-?\d+$/.test(table) && inside(Number(table), tableStarts(view.x)) ? Number(table) : null,
@@ -51,5 +64,5 @@ export function readLink(search: string, view: Pick<GraphSpec, "x" | "y">): Grap
 }
 
 export function writeLink(s: GraphSettings): string {
-  return `?f=${write(s.curve)}${s.copy ? `&g=${write(s.copy)}` : ""}${s.points ? "&points=1" : ""}${s.predict ? "&predict=1" : ""}${s.table === null ? "" : `&table=${s.table}`}`;
+  return `?f=${write(s.curve, s.form)}${s.copy ? `&g=${write(s.copy, s.form)}` : ""}${s.form === "zeros" ? "&form=zeros" : ""}${s.points ? "&points=1" : ""}${s.predict ? "&predict=1" : ""}${s.table === null ? "" : `&table=${s.table}`}`;
 }

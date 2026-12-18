@@ -40,6 +40,10 @@ A block in a question's text, like code today ([CARDS.md](CARDS.md)):
 ## Demo page `/graph`
 
 - Switch *Line* / *Parabola*; sliders; the formula changes as the graph moves.
+- Three forms of a parabola: *Allgemeine Form*, *Scheitelpunktform*,
+  *Nullstellenform*. Switching changes the formula, the sliders and the points
+  to drag, never the graph. In the general form $(0 | c)$ can be dragged, in the
+  factored form both zeros. Without zeros the page says so and keeps the vertex form.
 - *Keep a copy*: the starting graph stays as a faint line.
 - *Predict first*: hides the graph while the sliders move; *Show* reveals it.
 - *Table*: values for seven whole x, movable with ‹ ›, as dots on the graph.
@@ -51,11 +55,34 @@ A block in a question's text, like code today ([CARDS.md](CARDS.md)):
 - No sign-in needed, nothing is saved; the page makes no call to the database.
 
 The link, for preparing a graph by hand: `/graph?f=parabola,0.5,1,-2&g=parabola,1,0,0`
-(`line,m,b` or `parabola,a,d,e`, decimal point; `g` is the copy), plus
+(`line,m,b`, `parabola,a,d,e` or `general,a,b,c`, decimal point; `g` is the copy), plus
+`&form=zeros` for the factored form,
 `&points=1`, `&predict=1` and `&table=-3` (the first x). Nothing in the app leads to the page yet.
 
-Code: `graphSpec.ts`, `graphMath.ts`, `graphLink.ts`, `components/graph/`,
+Code: `graphSpec.ts`, `graphForms.ts`, `graphMath.ts`, `graphLink.ts`, `components/graph/`,
 `css/graph.css`; tests in `test/graph.test.mjs`.
+
+## Idea: the teacher asks, the page helps (not built)
+
+While showing a graph, the teacher asks the class for a result: "What is …?"
+The page should help with asking, waiting and revealing.
+
+Possible questions, to check with the teachers:
+
+- What is $f(2)$? For which $x$ is $f(x) = 3$?
+- Where are the zeros, the vertex, the point on the y-axis?
+- What happens if $a$ becomes negative, or $x_s$ grows by 2?
+- What is this function in the Nullstellenform?
+
+Possible help on the page:
+
+- *Ask*: pick a question for the graph on screen; it appears in large type.
+- The answer is worked out from the curve, but stays hidden until *Show*. Until
+  then, anything that gives it away (formula, key points, table) is hidden too.
+- *Show* gives the result and marks it on the graph, e.g. the point $(2 | f(2))$.
+
+*Predict first* already does this for one case: where the graph will move.
+Open: does the class answer aloud, or on their phones (needs steps 4 and 5)?
 
 ## Steps
 

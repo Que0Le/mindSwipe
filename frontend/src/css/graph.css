@@ -163,12 +163,22 @@
   margin: 0;
 }
 .gp-general {
-  margin: 0 0 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 8px 0 4px;
   font-size: 15px;
+}
+.gp-general small {
+  font-size: 12px;
+}
+.gp-lost {
+  margin: 4px 0;
 }
 .gp-slider {
   display: grid;
-  grid-template-columns: 1.4em 1fr 3.2em;
+  grid-template-columns: 1.6em 1fr 4em;
   align-items: center;
   column-gap: 10px;
   padding: 4px 0;
@@ -265,6 +275,18 @@
   font-weight: 600;
 }
 
+/* a phone: the longest usual formula fits; a longer one scrolls by itself */
+@media (max-width: 799px) {
+  .gp-formulas {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .gp-formula {
+    font-size: min(20px, 4.4vw);
+  }
+}
+
 /* wide: the graph on the left, formula and sliders beside it */
 @media (min-width: 800px) {
   .gp-page {
@@ -280,6 +302,10 @@
   .gp-graph {
     grid-column: 1;
     grid-row: 1 / span 2;
+    /* stays in view while a long side column scrolls */
+    position: sticky;
+    top: 0;
+    align-self: start;
   }
   .gp-side {
     grid-column: 2;
@@ -306,10 +332,10 @@ body.cls-presenting .gv-grid line {
   stroke-width: 1.5px;
 }
 body.cls-presenting .gp-formula {
-  font-size: clamp(20px, 2.1vw, 30px);
+  font-size: min(4.4vw, clamp(20px, 2.1vw, 30px));
 }
 body.cls-presenting .gp-formula.gp-faint {
-  font-size: clamp(17px, 1.9vw, 24px);
+  font-size: min(3.9vw, clamp(17px, 1.9vw, 24px));
 }
 body.cls-presenting .gp-slider {
   grid-template-columns: 1.6em 1fr 5em;
@@ -324,7 +350,7 @@ body.cls-presenting .gp-side {
   gap: 10px;
 }
 /* the teacher says these; the room goes to the table and the key points */
-body.cls-presenting .gp-slider small {
+body.cls-presenting :is(.gp-slider, .gp-general) small {
   display: none;
 }
 body.cls-presenting :is(.gp-general, .gp-points, .gp-predict) {

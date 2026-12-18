@@ -3,21 +3,32 @@ import TopBar from "../TopBar";
 import GraphView from "./GraphView";
 import { usePresenting } from "../classroom/usePresenting";
 import { renderMath } from "../../math";
-import { approx, formulaTex, getParam, limits, num, PARAMS, stepOf, withParams, type Curve, type CurveKind, type GraphSpec, type Param } from "../../graphSpec";
-import { TABLE_COLUMNS, tableStarts, tableXs, valueAt, zeros } from "../../graphMath";
+import { approx, limits, num, PARAMS, stepOf, type Curve, type CurveKind, type GraphSpec } from "../../graphSpec";
+import { TABLE_COLUMNS, tableStarts, tableXs, valueAt } from "../../graphMath";
+import { change, equationTex, formFor, FORMS, valuesOf, zeros, type Form, type FormParam } from "../../graphForms";
 import { readLink, startCurve, writeLink, type GraphSettings } from "../../graphLink";
 
 const VIEW = { x: [-6, 6], y: [-6, 6] } satisfies Pick<GraphSpec, "x" | "y">;
 const KINDS: CurveKind[] = ["line", "parabola"];
 const KIND_NAME: Record<CurveKind, string> = { line: "Line", parabola: "Parabola" };
-const GENERAL: Record<CurveKind, string> = { line: "y = mx + b", parabola: "y = a(x - d)^2 + e" };
-const WHAT: Record<Param, string> = {
-  m: "slope",
-  b: "up and down",
-  a: "wide, narrow, upside down",
-  d: "left and right",
-  e: "up and down",
+/** The forms by their school names, and what each one shows at a glance. */
+const FORM: Record<Form, { name: string; general: string; hint: string }> = {
+  general: { name: "Allgemeine Form", general: "y = ax^2 + bx + c", hint: "c is where the graph meets the y-axis. Zeros: pq or abc formula." },
+  vertex: { name: "Scheitelpunktform", general: "y = a(x - x_s)^2 + y_s", hint: "Vertex S(xₛ | yₛ). Mind the opposite sign in the bracket." },
+  zeros: { name: "Nullstellenform", general: "y = a(x - x_1)(x - x_2)", hint: "Zeros x₁ and x₂. Mind the opposite signs in the brackets." },
 };
+/** A slider's name and what it does. */
+const SLIDER: Record<FormParam, { tex: string; what: string }> = {
+  m: { tex: "m", what: "slope" },
+  b: { tex: "b", what: "up and down" },
+  a: { tex: "a", what: "wide, narrow, upside down" },
+  d: { tex: "x_s", what: "vertex left and right" },
+  e: { tex: "y_s", what: "vertex up and down" },
+  c: { tex: "c", what: "up and down" },
+  x1: { tex: "x_1", what: "left zero" },
+  x2: { tex: "x_2", what: "right zero" },
+};
+const B_OF_PARABOLA = "slope where it meets the y-axis";
 /** The address follows this long after the last change: browsers limit how
  *  often it may change. */
 const LINK_MS = 300;
@@ -121,7 +132,7 @@ function Changed({ text }: { text: string }) {
  *  sign-in and saves nothing: the settings are in the address. */
 export default function GraphPage({ onClose }: { onClose: () => void }) {
   const [s, setS] = useState<GraphSettings>(() => readLink(window.location.search, VIEW));
-  const { curve, copy, points, predict, table } = s;
+  const { curve, copy, form, points, predict, table } = s;
   // Predict first: the graph last shown, from the first change until Show.
   const [before, setBefore] = useState<Curve | null>(null);
   const hidden = before !== null;
@@ -135,15 +146,22 @@ export default function GraphPage({ onClose }: { onClose: () => void }) {
     return () => window.clearTimeout(t);
   }, [link]);
 
-  const change = (patch: Partial<Record<Param, number>>) => {
+  const move = (next: Curve) => {
     if (predict && !hidden) setBefore({ ...curve, id: "g" });
-    setS((cur) => ({ ...cur, curve: withParams(cur.curve, patch) }));
+    setS((cur) => ({ ...cur, curve: next }));
   };
   const start = (kind: CurveKind) => {
     setBefore(null);
     setS((cur) => ({ ...cur, curve: startCurve(kind) }));
   };
   const faint = copy ?? before;
+  const isParabola = curve.kind === "parabola";
+  // No zeros, no factored form: shown in vertex form, with only the slider that
+  // stays when the zeros are back.
+  const written = formFor(curve, form);
+  const lost = isParabola && written !== form;
+  const values = valuesOf(curve, form);
+  const sliders = (Object.keys(values) as FormParam[]).filter((p) => !lost || p === "a");
 
   return (
     <div className="cls gp">
@@ -186,19 +204,19 @@ export default function GraphPage({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="gp-graph">
-            <GraphView spec={spec} onMove={change} copy={faint} hidden={hidden} points={points} marks={table === null ? [] : tableXs(table)} />
+            <GraphView spec={spec} onMove={move} form={form} copy={faint} hidden={hidden} points={points} marks={table === null ? [] : tableXs(table)} />
           </div>
 
           <div className="gp-side">
             <div className="gp-formulas">
               <p className="gp-formula" aria-live="polite">
                 <i className="gp-key" aria-hidden="true" />
-                <Tex tex={`f(x) = ${formulaTex(curve)}`} />
+                <Tex tex={equationTex(curve, form)} />
               </p>
               {faint && (
                 <p className="gp-formula gp-faint">
                   <i className="gp-key gp-key-copy" aria-hidden="true" />
-                  <Tex tex={`g(x) = ${formulaTex(faint)}`} />
+                  <Tex tex={equationTex(faint, form)} />
                 </p>
               )}
             </div>
@@ -213,16 +231,39 @@ export default function GraphPage({ onClose }: { onClose: () => void }) {
             )}
 
             <div className="gp-sliders">
+              {isParabola && (
+                <div className="cls-chips" role="radiogroup" aria-label="Form">
+                  {FORMS.map((f) => (
+                    <button
+                      key={f}
+                      role="radio"
+                      aria-checked={form === f}
+                      className={`seg-chip ${form === f ? "on" : ""}`}
+                      onClick={() => setS({ ...s, form: f })}
+                    >
+                      {FORM[f].name}
+                    </button>
+                  ))}
+                </div>
+              )}
               <p className="cls-muted gp-general">
-                <Tex tex={GENERAL[curve.kind]} />
+                <Tex tex={isParabola ? FORM[form].general : "y = mx + b"} />
+                {isParabola && <small>{FORM[form].hint}</small>}
               </p>
-              {PARAMS[curve.kind].map((p) => {
+              {lost && (
+                <p className="cls-notice gp-lost" role="status">
+                  {curve.a === 0 ? "With a = 0 this is no parabola." : "No zeros, so there is no Nullstellenform. Drag the vertex across the x-axis."}
+                </p>
+              )}
+              {sliders.map((p) => {
                 const [min, max] = limits(VIEW, p);
-                const value = getParam(curve, p);
+                const value = values[p]!;
+                const { tex } = SLIDER[p];
+                const what = isParabola && p === "b" ? B_OF_PARABOLA : SLIDER[p].what;
                 return (
                   <label key={p} className="gp-slider">
                     <span className="gp-param">
-                      <Tex tex={p} />
+                      <Tex tex={tex} />
                     </span>
                     <input
                       type="range"
@@ -230,14 +271,15 @@ export default function GraphPage({ onClose }: { onClose: () => void }) {
                       max={max}
                       step={stepOf(spec, p)}
                       value={value}
-                      aria-label={`${p}: ${WHAT[p]}`}
+                      aria-label={`${tex.replace("_", "")}: ${what}`}
+                      disabled={p === "b" && isParabola && curve.a === 0}
                       aria-valuetext={num(value)}
-                      onChange={(e) => change({ [p]: Number(e.target.value) })}
+                      onChange={(e) => move(change(curve, form, { [p]: Number(e.target.value) }))}
                     />
                     <output>
                       <Changed text={num(value)} />
                     </output>
-                    <small className="cls-muted">{WHAT[p]}</small>
+                    <small className="cls-muted">{what}</small>
                   </label>
                 );
               })}

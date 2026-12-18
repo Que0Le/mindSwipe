@@ -1,6 +1,7 @@
 // The numbers behind a graph: points, zeros, snapping, and where things go in
 // the picture. One unit is UNIT long on both axes, or slopes would look wrong.
-import { getParam, limits, PARAMS, stepOf, withParams, type Curve, type GraphSpec, type Param, type Range } from "./graphSpec.ts";
+import { getParam, limits, stepOf, type Curve, type GraphSpec, type Param, type Range } from "./graphSpec.ts";
+import { clean, formFor, valuesOf, type Form, type FormParam, type Values } from "./graphForms.ts";
 
 export const UNIT = 50;
 
@@ -9,31 +10,14 @@ export interface Point {
   y: number;
 }
 
-/** Without floating point dust (0.1 + 0.2) and without -0. */
-const clean = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
-
 export function valueAt(c: Curve, x: number): number {
   return clean(c.kind === "line" ? c.m * x + c.b : c.a * (x - c.d) ** 2 + c.e);
-}
-
-/** Where the curve meets the x-axis, left to right; "all" when it is the axis. */
-export function zeros(c: Curve): number[] | "all" {
-  if (c.kind === "line") {
-    if (c.m === 0) return c.b === 0 ? "all" : [];
-    return [clean(-c.b / c.m)];
-  }
-  if (c.a === 0) return c.e === 0 ? "all" : [];
-  const q = -c.e / c.a;
-  if (q < 0) return [];
-  if (q === 0) return [clean(c.d)];
-  const r = Math.sqrt(q);
-  return [clean(c.d - r), clean(c.d + r)];
 }
 
 export const inside = (n: number, [from, to]: Range) => n >= from && n <= to;
 
 /** The nearest allowed value of a parameter: on its step, within its limits. */
-export function snap(spec: Pick<GraphSpec, "x" | "y" | "step">, p: Param, value: number): number {
+export function snap(spec: Pick<GraphSpec, "x" | "y" | "step">, p: FormParam, value: number): number {
   const step = stepOf(spec, p);
   const [from, to] = limits(spec, p);
   // the limits may lie between two steps
@@ -51,24 +35,6 @@ export const tableXs = (first: number): number[] => Array.from({ length: TABLE_C
 
 /** Where a table may begin, so that it stays inside the picture. */
 export const tableStarts = ([from, to]: Range): Range => [Math.ceil(from), Math.floor(to) - TABLE_COLUMNS + 1];
-
-// ---------- gliding ----------
-
-/** A change covers about two thirds of its way in this time, then slows down. */
-const GLIDE_MS = 130;
-
-/** The curve `ms` later on its way to another of its kind; null: it is there. */
-export function glide(from: Curve, to: Curve, ms: number): Curve | null {
-  const k = 1 - Math.exp(-ms / GLIDE_MS);
-  const patch: Partial<Record<Param, number>> = {};
-  let there = true;
-  for (const p of PARAMS[to.kind]) {
-    const left = (getParam(to, p) - getParam(from, p)) * (1 - k);
-    if (Math.abs(left) > 0.005) there = false;
-    patch[p] = getParam(to, p) - left;
-  }
-  return there ? null : withParams(to, patch);
-}
 
 // ---------- the picture ----------
 
@@ -120,18 +86,33 @@ export function labelPoint(spec: Pick<GraphSpec, "x" | "y">, c: Curve, side: "le
 // ---------- dragging ----------
 
 /** place: moves the curve (vertex, y-intercept).
- *  shape: one to the right of it, sets a or m: one right, a (or m) up. */
-export type HandleId = "place" | "shape";
+ *  shape: one to the right of it, sets a or m: one right, a (or m) up.
+ *  c, x1, x2: where the curve meets the axes, in the forms that show it. */
+export type HandleId = "place" | "shape" | "c" | "x1" | "x2";
 export interface Handle extends Point {
   id: HandleId;
-  params: Param[];
+  params: FormParam[];
 }
+/** The form whose numbers a handle changes. */
+export const handleForm = (id: HandleId): Form => (id === "c" ? "general" : id === "x1" || id === "x2" ? "zeros" : "vertex");
 
 const anchor = (c: Curve): Point => (c.kind === "line" ? { x: 0, y: c.b } : { x: c.d, y: c.e });
 
 /** The points to drag. One outside the picture is left out: the slider still works. */
-export function handles(spec: GraphSpec): Handle[] {
+export function handles(spec: GraphSpec, wanted: Form = "vertex"): Handle[] {
   const c = spec.curves[0];
+  const form = formFor(c, wanted);
+  if (form !== "vertex") {
+    const v = valuesOf(c, form);
+    const on: Handle[] =
+      form === "general"
+        ? [{ id: "c", x: 0, y: v.c!, params: ["c"] }]
+        : [
+            { id: "x1", x: v.x1!, y: 0, params: ["x1"] },
+            { id: "x2", x: v.x2!, y: 0, params: ["x2"] },
+          ];
+    return on.filter((h) => spec.move.length > 0 && inside(h.x, spec.x) && inside(h.y, spec.y));
+  }
   const at = anchor(c);
   const place: Param[] = c.kind === "line" ? ["b"] : ["d", "e"];
   const shape: Param = c.kind === "line" ? "m" : "a";
@@ -142,10 +123,12 @@ export function handles(spec: GraphSpec): Handle[] {
   return all.filter((h) => h.params.length > 0 && inside(h.x, spec.x) && inside(h.y, spec.y));
 }
 
-/** The parameters after dragging a handle to a point. */
-export function dragTo(spec: GraphSpec, id: HandleId, to: Point): Partial<Record<Param, number>> {
+/** The numbers (of handleForm) after dragging a handle to a point. */
+export function dragTo(spec: GraphSpec, id: HandleId, to: Point): Values {
+  if (id === "c") return { c: snap(spec, "c", to.y) };
+  if (id === "x1" || id === "x2") return { [id]: snap(spec, id, to.x) };
   const c = spec.curves[0];
-  const out: Partial<Record<Param, number>> = {};
+  const out: Values = {};
   const set = (p: Param, value: number) => {
     if (spec.move.includes(p)) out[p] = snap(spec, p, value);
   };

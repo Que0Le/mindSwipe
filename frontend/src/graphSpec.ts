@@ -1,5 +1,5 @@
-// Interactive graphs (docs/GRAPH.md): the format, checking it, and a curve's
-// formula as text. Only numbers are read; nothing in a graph is ever executed.
+// Interactive graphs (docs/GRAPH.md): the format, checking it, and how numbers
+// are written. Only numbers are read; nothing in a graph is ever executed.
 
 export interface Line {
   id: string;
@@ -32,7 +32,7 @@ export interface GraphSpec {
 }
 
 export const PARAMS: Record<CurveKind, Param[]> = { line: ["m", "b"], parabola: ["a", "d", "e"] };
-const STEP: Record<Param, number> = { m: 0.25, a: 0.25, b: 0.5, d: 0.5, e: 0.5 };
+const STEP: Partial<Record<string, number>> = { m: 0.25, a: 0.25 };
 
 const MAX_NUMBER = 1000;
 const MAX_CURVES = 6;
@@ -97,20 +97,22 @@ export function withParams(c: Curve, patch: Partial<Record<Param, number>>): Cur
   return { ...c, ...patch } as Curve;
 }
 
-export const stepOf = (spec: Pick<GraphSpec, "step">, p: Param): number => spec.step ?? STEP[p];
+export const stepOf = (spec: Pick<GraphSpec, "step">, p: string): number => spec.step ?? STEP[p] ?? 0.5;
 
-/** How far a parameter goes: positions stay in the picture. */
-export function limits(spec: Pick<GraphSpec, "x" | "y">, p: Param): Range {
-  if (p === "d") return spec.x;
-  if (p === "b" || p === "e") return spec.y;
-  return p === "a" ? [-3, 3] : [-5, 5];
+/** How far a parameter goes, also one of another form (graphForms.ts):
+ *  positions stay in the picture. */
+export function limits(spec: Pick<GraphSpec, "x" | "y">, p: string): Range {
+  if (p === "a") return [-3, 3];
+  if (p === "m") return [-5, 5];
+  return p === "d" || p === "x1" || p === "x2" ? spec.x : spec.y;
 }
 
-// ---------- the formula ----------
+// ---------- numbers ----------
 
-/** A number the German way: decimal comma, a real minus. Halves round away
- *  from 0, as taught in school. */
-export function num(n: number, decimals = 3): string {
+/** A number the German way: decimal comma, a real minus. With up to 4 decimals
+ *  when that is all of it, else rounded to 2. Halves round away from 0, as
+ *  taught in school. */
+export function num(n: number, decimals = Math.abs(n * 1e4 - Math.round(n * 1e4)) < 0.05 ? 4 : 2): string {
   const ten = 10 ** decimals;
   const r = Math.round(Math.abs(n) * ten) / ten;
   return (n < 0 && r > 0 ? "−" : "") + String(r).replace(".", ",");
@@ -120,24 +122,4 @@ export function num(n: number, decimals = 3): string {
 export function approx(n: number): string {
   const exact = Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
   return (exact ? "" : "≈ ") + num(n, 2);
-}
-
-const same = (a: number, b: number) => num(a) === num(b);
-
-/** A factor before x: nothing for 1, only the sign for -1. */
-const factor = (n: number) => (same(n, 1) ? "" : same(n, -1) ? "−" : num(n));
-/** An added number: " + 2", " − 2", nothing for 0. */
-const added = (n: number) => (same(n, 0) ? "" : n < 0 ? ` − ${num(-n)}` : ` + ${num(n)}`);
-
-/** The curve's right side as plain text: "−0,5(x − 2)² + 1". */
-export function formula(c: Curve): string {
-  if (c.kind === "line") return same(c.m, 0) ? num(c.b) : `${factor(c.m)}x${added(c.b)}`;
-  if (same(c.a, 0)) return num(c.e);
-  const base = same(c.d, 0) ? "x²" : `(x${added(-c.d)})²`;
-  return `${factor(c.a)}${base}${added(c.e)}`;
-}
-
-/** The same for KaTeX; {,} keeps it from putting a space after the comma. */
-export function formulaTex(c: Curve): string {
-  return formula(c).replace(/,/g, "{,}").replace(/−/g, "-").replace(/²/g, "^2");
 }
