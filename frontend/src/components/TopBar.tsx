@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import PersonaSwitcher from "./PersonaSwitcher";
-import { okToLeave } from "./classroom/format";
+import { okToLeave } from "../nav";
 import { usePersonaActions } from "./personaActions";
 
 interface Props {
@@ -15,12 +15,11 @@ interface Props {
   onGraphPage?: boolean;
 }
 
-/** A link that stays in the app, after asking about unsaved changes; a new tab
- *  or window is left to the browser. */
+/** A link that stays in the app; a new tab or window is left to the browser. */
 const inApp = (go: () => void) => (e: MouseEvent) => {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
-  void okToLeave().then((ok) => ok && go());
+  go();
 };
 
 /** The bar on top of the home page, the classroom and Explore: the logo (a
@@ -34,7 +33,10 @@ export default function TopBar({ onHome, nav, navLabel, onGraphPage }: Props) {
         className="brand"
         href="/"
         aria-label="mindSwipe"
-        onClick={inApp(onHome ?? (() => window.scrollTo({ top: 0, behavior: "smooth" })))}
+        onClick={inApp(() => {
+          if (onHome) void okToLeave().then((ok) => ok && onHome());
+          else window.scrollTo({ top: 0, behavior: "smooth" });
+        })}
       >
         <span className="brand-long">mindSwipe</span>
         <span className="brand-short" aria-hidden="true">

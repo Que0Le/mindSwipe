@@ -28,6 +28,7 @@ import { Unavailable } from "../classroom/BackBar";
 import { errText } from "../../errors";
 import { useLoad } from "../useLoad";
 import { ask } from "../Ask";
+import { navigate, usePath } from "../../nav";
 
 // The marketplace (docs/MARKETPLACE.md): /market (browse), /market/<id> (a
 // listing), /market/<id>/try (its preview), /market/sales, /market/wallet,
@@ -40,8 +41,7 @@ type Page =
   | { page: "wallet" }
   | { page: "staff" };
 
-function pageFromPath(): Page {
-  const p = window.location.pathname;
+function pageOf(p: string): Page {
   let m = /^\/market\/(\d+)\/try/.exec(p);
   if (m) return { page: "try", id: Number(m[1]) };
   m = /^\/market\/(\d+)/.exec(p);
@@ -81,7 +81,7 @@ interface Props {
 }
 
 export default function Market({ identity, onClose, onOpenClass }: Props) {
-  const [pg, setPg] = useState<Page>(pageFromPath);
+  const pg = pageOf(usePath());
   const [wallet, setWallet] = useState<Wallet | null | undefined>(undefined);
   const trader = identity.role === "teacher" || identity.role === "author" || identity.role === "tenant_admin";
 
@@ -91,18 +91,10 @@ export default function Market({ identity, onClose, onOpenClass }: Props) {
   }, [trader]);
   useEffect(reloadWallet, [reloadWallet]);
 
-  useEffect(() => {
-    const onPop = () => window.location.pathname.startsWith("/market") && setPg(pageFromPath());
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
-  const go = useCallback((next: Page, replace = false) => {
-    const url = pathOf(next);
-    if (replace) window.history.replaceState({ ms: "market" }, "", url);
-    else window.history.pushState({ ms: "market" }, "", url);
-    setPg(next);
+  const go = (next: Page) => {
+    navigate(pathOf(next));
     window.scrollTo({ top: 0 });
-  }, []);
+  };
 
   if (pg.page === "try")
     return <TryPreview key={pg.id} id={pg.id} onBack={() => go({ page: "listing", id: pg.id })} />;
@@ -170,7 +162,7 @@ function Browse({ onOpen }: { onOpen: (id: number) => void }) {
   useEffect(() => {
     const n = ++latest.current;
     const t = window.setTimeout(() => {
-      window.history.replaceState({ ms: "market" }, "", query.trim() ? `/market?q=${encodeURIComponent(query.trim())}` : "/market");
+      navigate(query.trim() ? `/market?q=${encodeURIComponent(query.trim())}` : "/market", true);
       searchMarket(query, { subject, grade, price }).then(
         (r) => n === latest.current && (setList(r), setError(null)),
         (e) => n === latest.current && setError(errText(e, "Could not search."))

@@ -8,7 +8,7 @@ import SetEditor from "./SetEditor";
 import GroupPage from "./GroupPage";
 import TaskEditor from "./TaskEditor";
 import ClassNav from "./ClassNav";
-import { okToLeave } from "./format";
+import { navigate, okToLeave, useOnBack } from "../../nav";
 import { isClassPath, pathOf, routeFromPath, type GroupTab, type Route } from "./routes";
 import { errText } from "../../errors";
 
@@ -50,13 +50,9 @@ export default function Classroom({ identity, onClose }: Props) {
     void reloadGroups();
   }, [reloadGroups]);
 
-  useEffect(() => {
-    const onPop = () => {
-      if (isClassPath(window.location.pathname)) setRoute(routeFromPath(window.location.pathname, window.location.search));
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  useOnBack(() => {
+    if (isClassPath(window.location.pathname)) setRoute(routeFromPath(window.location.pathname, window.location.search));
+  });
 
   // class names for the links; a ref so `go` stays stable
   const groupsRef = useRef<ClassGroup[]>([]);
@@ -67,9 +63,7 @@ export default function Classroom({ identity, onClose }: Props) {
   }, []);
 
   const go = useCallback((r: Route, replace = false) => {
-    const url = pathOf(r, nameOf);
-    if (replace) window.history.replaceState({ ms: "class" }, "", url);
-    else window.history.pushState({ ms: "class" }, "", url);
+    navigate(pathOf(r, nameOf), replace);
     setRoute(r);
     if (!replace) document.querySelector(".cls-body")?.scrollTo(0, 0);
   }, [nameOf]);
@@ -78,7 +72,7 @@ export default function Classroom({ identity, onClose }: Props) {
   useEffect(() => {
     if (groups === null) return;
     const url = pathOf(route, nameOf);
-    if (url !== window.location.pathname + window.location.search) window.history.replaceState({ ms: "class" }, "", url);
+    if (url !== window.location.pathname + window.location.search) navigate(url, true);
   }, [route, groups, nameOf]);
 
 

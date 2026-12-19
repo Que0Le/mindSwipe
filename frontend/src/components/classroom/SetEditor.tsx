@@ -9,7 +9,8 @@ import ShareDialog, { ShareButton } from "./ShareDialog";
 import TagsInput from "./TagsInput";
 import { EXAMPLE_TEX } from "./exampleTex";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
-import { copyText, okToLeave, plural, useUnsavedWarning } from "./format";
+import { copyText, plural, useUnsavedWarning } from "./format";
+import { okToLeave } from "../../nav";
 import { errText } from "../../errors";
 import { useLoad } from "../useLoad";
 

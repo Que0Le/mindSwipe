@@ -36,7 +36,8 @@ self.addEventListener("fetch", (event) => {
       (hit) =>
         hit ||
         fetch(request).then((res) => {
-          if (res.ok) {
+          // a missing file is answered with the app page: never keep that as a script
+          if (res.ok && !(res.headers.get("content-type") ?? "").includes("text/html")) {
             const copy = res.clone();
             caches.open(SHELL).then((c) => c.put(request, copy));
           }

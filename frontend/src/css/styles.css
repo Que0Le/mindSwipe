@@ -248,6 +248,12 @@ body {
   height: 100dvh;
   color: var(--muted);
 }
+.page-failed {
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 20px;
+  text-align: center;
+}
 
 /* ---------- dashboard shell ---------- */
 .dash {

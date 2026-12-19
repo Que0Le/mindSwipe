@@ -7,14 +7,15 @@ import { Unavailable } from "../classroom/BackBar";
 import { shuffleQuestions } from "../../shuffle";
 import { errText } from "../../errors";
 import { useLoad } from "../useLoad";
+import { navigate, useOnBack, usePath } from "../../nav";
 
 interface Props {
   onClose: () => void;
 }
 
 /** /explore/<id>: practising set <id>; /explore?q=…: the search. */
-function setIdFromPath(): number | null {
-  const m = /^\/explore\/(\d+)/.exec(window.location.pathname);
+function setIdOf(path: string): number | null {
+  const m = /^\/explore\/(\d+)/.exec(path);
   return m ? Number(m[1]) : null;
 }
 const queryFromUrl = () => new URLSearchParams(window.location.search).get("q") ?? "";
@@ -23,32 +24,20 @@ const searchUrl = (q: string) => (q.trim() ? `/explore?q=${encodeURIComponent(q.
 /** Public sets anyone signed in can find and practise: search a word or a
  *  tag, open a set, swipe through it. Answers are graded on the server. */
 export default function Explore({ onClose }: Props) {
-  const [setId, setSetId] = useState<number | null>(() => setIdFromPath());
+  const setId = setIdOf(usePath());
   const [query, setQuery] = useState(queryFromUrl);
   // whether the set was opened from the search here, so "back" can go back
   const fromSearch = useRef(false);
 
-  useEffect(() => {
-    const onPop = () => {
-      if (!window.location.pathname.startsWith("/explore")) return;
-      setSetId(setIdFromPath());
-      setQuery(queryFromUrl());
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  useOnBack(() => setQuery(queryFromUrl()));
 
   const openSet = (id: number) => {
     fromSearch.current = true;
-    window.history.pushState({ ms: "explore" }, "", `/explore/${id}`);
-    setSetId(id);
+    navigate(`/explore/${id}`);
   };
   const backToSearch = () => {
     if (fromSearch.current) window.history.back();
-    else {
-      window.history.replaceState({ ms: "explore" }, "", searchUrl(query));
-      setSetId(null);
-    }
+    else navigate(searchUrl(query), true);
   };
 
   if (setId != null) return <Practice key={setId} setId={setId} onBack={backToSearch} />;
@@ -57,7 +46,7 @@ export default function Explore({ onClose }: Props) {
       query={query}
       onQuery={(q) => {
         setQuery(q);
-        window.history.replaceState({ ms: "explore" }, "", searchUrl(q));
+        navigate(searchUrl(q), true);
       }}
       onOpen={openSet}
       onClose={onClose}

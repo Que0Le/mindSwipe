@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { navigate } from "../../nav";
 import TopBar from "../TopBar";
 import GraphView from "./GraphView";
 import { usePresenting } from "../classroom/usePresenting";
@@ -142,7 +143,7 @@ export default function GraphPage({ onClose }: { onClose: () => void }) {
   const link = writeLink(s);
   useEffect(() => {
     if (window.location.search === link) return;
-    const t = window.setTimeout(() => window.history.replaceState({ ms: "graph" }, "", `/graph${link}`), LINK_MS);
+    const t = window.setTimeout(() => navigate(`/graph${link}`, true), LINK_MS);
     return () => window.clearTimeout(t);
   }, [link]);
 

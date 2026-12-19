@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { PartFeedback, PartKey, Question, Task, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
 import { PART_LABELS } from "../../answers";
 import { ask, tell } from "../Ask";
+import { guardLeaving } from "../../nav";
 
 export const KIND_LABEL: Record<TaskKind, string> = {
   in_class: "In class",
@@ -157,26 +158,21 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-let unsaved = false;
-
 /** Ask before leaving the page while there are unsaved changes: the browser
- *  when the tab closes, okToLeave for the app's own links. */
+ *  when the tab closes, the app for its own links and Back (nav.ts). */
 export function useUnsavedWarning(dirty: boolean): void {
   useEffect(() => {
     if (!dirty) return;
-    unsaved = true;
+    const off = guardLeaving(() =>
+      ask({ title: "Leave without saving?", message: "Your changes are lost.", confirm: "Leave", danger: true })
+    );
     const h = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", h);
     return () => {
-      unsaved = false;
+      off();
       window.removeEventListener("beforeunload", h);
     };
   }, [dirty]);
-}
-
-/** True when nothing is unsaved, or the teacher chooses to lose it. */
-export async function okToLeave(): Promise<boolean> {
-  return !unsaved || ask({ title: "Leave without saving?", message: "Your changes are lost.", confirm: "Leave", danger: true });
 }
 
 /** Tabs of the app tell each other here when a handed-out list was saved. */
