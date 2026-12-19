@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { PartFeedback, PartKey, Question, Task, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
 import { PART_LABELS } from "../../answers";
-import { tell } from "../Ask";
+import { ask, tell } from "../Ask";
 
 export const KIND_LABEL: Record<TaskKind, string> = {
   in_class: "In class",
@@ -157,14 +157,26 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** Ask before leaving the page while there are unsaved changes. */
+let unsaved = false;
+
+/** Ask before leaving the page while there are unsaved changes: the browser
+ *  when the tab closes, okToLeave for the app's own links. */
 export function useUnsavedWarning(dirty: boolean): void {
   useEffect(() => {
     if (!dirty) return;
+    unsaved = true;
     const h = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
+    return () => {
+      unsaved = false;
+      window.removeEventListener("beforeunload", h);
+    };
   }, [dirty]);
+}
+
+/** True when nothing is unsaved, or the teacher chooses to lose it. */
+export async function okToLeave(): Promise<boolean> {
+  return !unsaved || ask({ title: "Leave without saving?", message: "Your changes are lost.", confirm: "Leave", danger: true });
 }
 
 /** Tabs of the app tell each other here when a handed-out list was saved. */

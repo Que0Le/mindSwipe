@@ -9,10 +9,9 @@ import ShareDialog, { ShareButton } from "./ShareDialog";
 import TagsInput from "./TagsInput";
 import { EXAMPLE_TEX } from "./exampleTex";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
-import { copyText, plural, useUnsavedWarning } from "./format";
+import { copyText, okToLeave, plural, useUnsavedWarning } from "./format";
 import { errText } from "../../errors";
 import { useLoad } from "../useLoad";
-import { ask } from "../Ask";
 
 interface Props {
   ctx: ClassCtx;
@@ -175,7 +174,7 @@ export default function SetEditor({ ctx, setId, groupId }: Props) {
         <button
           className="btn-secondary"
           onClick={async () => {
-            if (!dirty || (await ask({ title: "Leave without saving?", message: "Your changes are lost.", confirm: "Leave", danger: true }))) go({ page: "library", groupId });
+            if (await okToLeave()) go({ page: "library", groupId });
           }}
         >
           Cancel

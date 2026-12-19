@@ -8,6 +8,7 @@ import Explore from "./components/explore/Explore";
 import Market from "./components/market/Market";
 import GraphPage from "./components/graph/GraphPage";
 import { isClassPath } from "./components/classroom/routes";
+import { okToLeave } from "./components/classroom/format";
 import ClassLogin from "./components/ClassLogin";
 import { PersonaActionsContext, type PersonaActions } from "./components/personaActions";
 import { errText } from "./errors";
@@ -49,12 +50,12 @@ async function switchPersona(p: Persona) {
   window.location.reload();
 }
 
-/** To the Settings page from anywhere: a new history entry that the page
- *  switch (Pages' popstate handler) follows. */
-function openSettings() {
-  if (window.location.pathname === "/settings") return;
-  window.history.pushState({ ms: "settings" }, "", "/settings");
-  window.dispatchEvent(new PopStateEvent("popstate", { state: { ms: "settings" } }));
+/** To the Settings or graph page from anywhere: a new history entry that the
+ *  page switch (Pages' popstate handler) follows. */
+function openPage(page: "settings" | "graph") {
+  if (window.location.pathname === `/${page}`) return;
+  window.history.pushState({ ms: page }, "", `/${page}`);
+  window.dispatchEvent(new PopStateEvent("popstate", { state: { ms: page } }));
 }
 
 /** The app with what the top bar's person switcher needs: switching and
@@ -63,7 +64,12 @@ export default function App() {
   const [classLogin, setClassLogin] = useState(false);
   const themePanel = useThemePanel();
   const actions = useMemo<PersonaActions>(
-    () => ({ onSwitch: switchPersona, onClassLogin: () => setClassLogin(true), onSettings: openSettings }),
+    () => ({
+      onSwitch: switchPersona,
+      onClassLogin: () => setClassLogin(true),
+      onSettings: () => void okToLeave().then((ok) => ok && openPage("settings")),
+      onGraph: () => openPage("graph"),
+    }),
     []
   );
   return (

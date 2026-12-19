@@ -8,6 +8,7 @@ import SetEditor from "./SetEditor";
 import GroupPage from "./GroupPage";
 import TaskEditor from "./TaskEditor";
 import ClassNav from "./ClassNav";
+import { okToLeave } from "./format";
 import { isClassPath, pathOf, routeFromPath, type GroupTab, type Route } from "./routes";
 import { errText } from "../../errors";
 
@@ -102,7 +103,7 @@ export default function Classroom({ identity, onClose }: Props) {
       <TopBar
         onHome={onClose}
         navLabel="Classroom"
-        nav={<ClassNav route={route} go={go} current={current} />}
+        nav={<ClassNav route={route} go={(r) => void okToLeave().then((ok) => ok && go(r))} current={current} />}
       />
 
       {/* Exercise lists is a full-screen app: its columns scroll, not the page */}

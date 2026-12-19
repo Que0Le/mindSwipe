@@ -167,6 +167,7 @@ export default function GraphPage({ onClose }: { onClose: () => void }) {
     <div className="cls gp">
       <TopBar
         onHome={onClose}
+        onGraphPage
         navLabel="Graph"
         nav={
           <span className="cls-tab on" aria-current="page">

@@ -57,12 +57,14 @@ A block in a question's text, like code today ([CARDS.md](CARDS.md)):
 The link, for preparing a graph by hand: `/graph?f=parabola,0.5,1,-2&g=parabola,1,0,0`
 (`line,m,b`, `parabola,a,d,e` or `general,a,b,c`, decimal point; `g` is the copy), plus
 `&form=zeros` for the factored form,
-`&points=1`, `&predict=1` and `&table=-3` (the first x). Nothing in the app leads to the page yet.
+`&points=1`, `&predict=1` and `&table=-3` (the first x). The *Graph* button in the top bar leads to the page.
 
 Code: `graphSpec.ts`, `graphForms.ts`, `graphMath.ts`, `graphLink.ts`, `components/graph/`,
 `css/graph.css`; tests in `test/graph.test.mjs`.
 
-## Idea: the teacher asks, the page helps (not built)
+## Later, needs teacher input: the teacher asks, the page helps
+
+**Not built. Ask the teachers first** whether they want this, and which questions.
 
 While showing a graph, the teacher asks the class for a result: "What is …?"
 The page should help with asking, waiting and revealing.

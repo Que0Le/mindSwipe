@@ -4,10 +4,9 @@ import type { SetDraft } from "../../types";
 import { editTask, getTaskDraft } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import QuestionsForm, { draftProblem, missingAnswers } from "./QuestionsForm";
-import { LIST_CHANNEL, useUnsavedWarning } from "./format";
+import { LIST_CHANNEL, okToLeave, useUnsavedWarning } from "./format";
 import { errText } from "../../errors";
 import EditTips from "./EditTips";
-import { ask } from "../Ask";
 
 interface Props {
   ctx: ClassCtx;
@@ -119,7 +118,7 @@ export default function TaskEditor({ ctx, taskId, groupId }: Props) {
         <button
           className="btn-secondary"
           onClick={async () => {
-            if (dirty && !(await ask({ title: "Leave without saving?", message: "Your changes are lost.", confirm: "Leave", danger: true }))) return;
+            if (!(await okToLeave())) return;
             window.close(); // works when opened with "Edit in new tab"
             ctx.go(classId != null ? { page: "group", groupId: classId } : { page: "home" });
           }}
