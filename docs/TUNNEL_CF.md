@@ -160,7 +160,7 @@ An account not in the file yet gets a random one, added to the file. So the
 passwords stay the same when the data is loaded again: **run it after every
 seed that makes accounts**, and never delete the file.
 
-The seeds that sign in through the API (`seed/demo`, `seed/market`) read the
+The seed that signs in through the API (`seed/demo`, for its uploads) reads the
 same lines from `PASSWORDS_FILE` ([passwords.mjs](../supabase/seed/passwords.mjs)):
 keep one copy on the laptop, outside the repo, and pass its path.
 

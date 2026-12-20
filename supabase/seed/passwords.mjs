@@ -2,7 +2,7 @@
 // "email  password" lines as ~/mindswipe-passwords.txt on the VPS), else
 // from <NAME>_PASSWORD, else demo1234 (the dev box).
 //
-//   PASSWORDS_FILE=~/mindswipe-passwords.txt SUPABASE_URL=… SUPABASE_KEY=… node supabase/seed/market/seed.mjs
+//   PASSWORDS_FILE=~/mindswipe-passwords.txt SUPABASE_URL=… SUPABASE_KEY=… node supabase/seed/demo/seed.mjs | ssh … psql …
 import { readFileSync } from "node:fs";
 
 let lines = null;

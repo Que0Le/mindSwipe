@@ -9,150 +9,194 @@
 //   Yilmaz's free list (made up: "looks copied from a textbook"), so the
 //   Support account has a case to decide.
 //
-// It talks to the API as the teachers, through the app's own calls
-// (publish_listing, buy_listing, create_task, report_listing). Run it again
-// and it skips what is there. Needs support.sql first (the staff account)
-// only for deciding, not for this script.
+// Prints SQL that calls the app's own functions (my_wallet, publish_listing,
+// buy_listing, create_task, report_listing) as each teacher, the way exam9
+// does: no passwords, it runs in the database. One transaction; run it again
+// and it skips what is there.
 //
-//   node supabase/seed/market/seed.mjs
-//
-// Elsewhere: SUPABASE_URL=… SUPABASE_KEY=… and PASSWORDS_FILE=… (see ../passwords.mjs).
-import { createRequire } from "node:module";
-import { passwordFor } from "../passwords.mjs";
+//   node supabase/seed/market/seed.mjs | ssh dev1-u26 'docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres'
+//   node supabase/seed/market/seed.mjs | ssh vps4c8gb 'docker exec -i supabase-db psql -q -v ON_ERROR_STOP=1 -U postgres -d postgres'
 
-const require = createRequire(new URL("../../../frontend/package.json", import.meta.url));
-const { createClient } = require("@supabase/supabase-js");
+const TENANT = 2; // School 1
+const CLASS = "9B";
+const DECLARATION = 1; // the seller's declaration, version 1 (migration 0038)
 
-const URL_ = process.env.SUPABASE_URL ?? "http://192.168.178.38:8000";
-const KEY = process.env.SUPABASE_KEY ?? "sb_publishable_rHnesNn-dlSSsTBgWd_ABe__3TvZMSL";
-const TENANT = 2;
-const CLASS_9B = 8;
-const DECLARATION = 1;
-const log = (...a) => console.error(...a);
+const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
+const json = (o) => `${lit(JSON.stringify(o))}::jsonb`;
 
-async function signIn(name) {
-  const email = `${name}@school1.demo`;
-  const sb = createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await sb.auth.signInWithPassword({ email, password: passwordFor(email) });
-  if (error) throw new Error(`${email}: ${error.message}`);
-  return sb;
-}
-async function call(sb, fn, args) {
-  const { data, error } = await sb.rpc(fn, args);
-  if (error) throw new Error(`${fn}: ${error.message}`);
-  return data;
-}
-async function ownSet(sb, title) {
-  const { data, error } = await sb.from("question_set").select("id").eq("title", title).is("cloned_from", null).is("licence_id", null).limit(1);
-  if (error) throw error;
-  if (!data?.length) throw new Error(`no list “${title}”`);
-  return data[0].id;
-}
+const sales = [
+  {
+    as: "weber",
+    set: "Vorbereitung Halbjahresarbeit",
+    key: "exam",
+    meta: {
+      title: "Halbjahresarbeit Klasse 9: Vorbereitung",
+      description:
+        "Alles für die Halbjahresarbeit in Klasse 9 an einem Ort: Wurzeln, Potenzen, Terme, quadratische Funktionen und Gleichungen, Pythagoras, Ähnlichkeit, Kreis und Körper, Wahrscheinlichkeit, dazu eine gemischte Wiederholung. Mit Lösungswegen zu jeder Aufgabe. Etwa 3 Wochen à 2 Einheiten.",
+      subject: "Mathe",
+      grade: "9",
+      topics: ["Wurzeln", "Potenzen", "Terme", "Quadratische Funktionen", "Quadratische Gleichungen", "Pythagoras", "Ähnlichkeit", "Kreis und Körper", "Wahrscheinlichkeit"],
+      textbook: { series: "Lambacher Schweizer 9", edition: "Niedersachsen", chapters: "I–VI" },
+      price_cents: 490,
+      preview: [1, 2, 3],
+    },
+  },
+  {
+    as: "weber",
+    set: "Satz des Pythagoras – Hausaufgabe",
+    key: "pythagoras",
+    meta: {
+      title: "Satz des Pythagoras: Hausaufgabe",
+      description: "Eine Hausaufgabe zum Satz des Pythagoras: Seitenlängen, Umkehrung, Anwendungen im Alltag.",
+      subject: "Mathe",
+      grade: "9",
+      topics: ["Pythagoras"],
+      textbook: {},
+      price_cents: 150,
+      preview: [1],
+    },
+  },
+  {
+    as: "clarke",
+    set: "Listening and pictures",
+    key: "listening",
+    meta: {
+      title: "Listening and pictures (Year 9)",
+      description:
+        "Five short recordings (station announcement, phone message, weather, an interview, a story) and two pictures, with questions on each. Recorded with neutral voices; works on phones.",
+      subject: "Englisch",
+      grade: "9",
+      topics: ["Listening", "Describing pictures", "Telling the time"],
+      textbook: { series: "Green Line 5", chapters: "1–2" },
+      price_cents: 290,
+      preview: [1, 2],
+    },
+  },
+  {
+    as: "yilmaz",
+    set: "Ohmsches Gesetz – Hausaufgabe",
+    key: "ohm",
+    meta: {
+      title: "Ohmsches Gesetz: Übung",
+      description: "Kurze Übung zu U = R · I, mit Einheiten. Zum Ausprobieren kostenlos.",
+      subject: "Physik",
+      grade: "9",
+      topics: ["Ohmsches Gesetz", "Einheiten"],
+      textbook: {},
+      price_cents: 0,
+      preview: [1],
+    },
+  },
+];
 
-/** Puts a list on sale once; returns the listing id. */
-async function sell(sb, setTitle, meta) {
-  const mine = await call(sb, "market_search", { p_query: "", p_filter: { mine: true }, p_limit: 100 });
-  const had = (mine ?? []).find((l) => l.title === meta.title);
-  if (had) {
-    log(`  “${meta.title}”: on sale already (listing ${had.id})`);
-    return had.id;
-  }
-  const set = await ownSet(sb, setTitle);
-  const id = await call(sb, "publish_listing", { p_set: set, p_meta: meta, p_declaration: DECLARATION });
-  log(`  “${meta.title}”: listing ${id}, ${meta.price_cents ? (meta.price_cents / 100).toFixed(2) + " €" : "free"}`);
-  return id;
-}
+const purchases = [
+  { as: "schulz", who: "Herr Schulz", listing: "exam", into: "schulz_copy" },
+  { as: "yilmaz", who: "Frau Yilmaz", listing: "exam" },
+  { as: "yilmaz", who: "Frau Yilmaz", listing: "listening" },
+  { as: "clarke", who: "Mr. Clarke", listing: "ohm" },
+];
 
-/** Buys once; returns the copy's list id. */
-async function buy(sb, who, listing) {
-  const page = await call(sb, "market_listing", { p_listing: listing });
-  if (page.my_licence) {
-    const { data } = await sb.from("question_set").select("id").eq("licence_id", page.my_licence.id).order("id").limit(1);
-    log(`  ${who} has “${page.title}” already`);
-    return data?.[0]?.id;
-  }
-  const r = await call(sb, "buy_listing", { p_listing: listing, p_tenant: TENANT });
-  log(`  ${who} bought “${page.title}”: list ${r.set_id}, balance ${(r.balance_cents / 100).toFixed(2)} €`);
-  return r.set_id;
-}
+const report = {
+  as: "clarke",
+  listing: "ohm",
+  grounds: "copyright",
+  details: "Aufgaben 2 und 3 sehen aus wie aus dem Schulbuch „Impulse Physik 9“, S. 112, abgeschrieben. (Demo-Meldung)",
+};
 
-const [weber, clarke, schulz, yilmaz] = await Promise.all(["weber", "clarke", "schulz", "yilmaz"].map(signIn));
-for (const sb of [weber, clarke, schulz, yilmaz]) await call(sb, "my_wallet"); // demo credit
+const teachers = ["weber", "clarke", "schulz", "yilmaz"];
 
-log("Selling:");
-const exam = await sell(weber, "Vorbereitung Halbjahresarbeit", {
-  title: "Halbjahresarbeit Klasse 9: Vorbereitung",
-  description:
-    "Alles für die Halbjahresarbeit in Klasse 9 an einem Ort: Wurzeln, Potenzen, Terme, quadratische Funktionen und Gleichungen, Pythagoras, Ähnlichkeit, Kreis und Körper, Wahrscheinlichkeit, dazu eine gemischte Wiederholung. Mit Lösungswegen zu jeder Aufgabe. Etwa 3 Wochen à 2 Einheiten.",
-  subject: "Mathe",
-  grade: "9",
-  topics: ["Wurzeln", "Potenzen", "Terme", "Quadratische Funktionen", "Quadratische Gleichungen", "Pythagoras", "Ähnlichkeit", "Kreis und Körper", "Wahrscheinlichkeit"],
-  textbook: { series: "Lambacher Schweizer 9", edition: "Niedersachsen", chapters: "I–VI" },
-  price_cents: 490,
-  preview: [1, 2, 3],
-});
-await sell(weber, "Satz des Pythagoras – Hausaufgabe", {
-  title: "Satz des Pythagoras: Hausaufgabe",
-  description: "Eine Hausaufgabe zum Satz des Pythagoras: Seitenlängen, Umkehrung, Anwendungen im Alltag.",
-  subject: "Mathe",
-  grade: "9",
-  topics: ["Pythagoras"],
-  textbook: {},
-  price_cents: 150,
-  preview: [1],
-});
-const listening = await sell(clarke, "Listening and pictures", {
-  title: "Listening and pictures (Year 9)",
-  description:
-    "Five short recordings (station announcement, phone message, weather, an interview, a story) and two pictures, with questions on each. Recorded with neutral voices; works on phones.",
-  subject: "Englisch",
-  grade: "9",
-  topics: ["Listening", "Describing pictures", "Telling the time"],
-  textbook: { series: "Green Line 5", chapters: "1–2" },
-  price_cents: 290,
-  preview: [1, 2],
-});
-const ohm = await sell(yilmaz, "Ohmsches Gesetz – Hausaufgabe", {
-  title: "Ohmsches Gesetz: Übung",
-  description: "Kurze Übung zu U = R · I, mit Einheiten. Zum Ausprobieren kostenlos.",
-  subject: "Physik",
-  grade: "9",
-  topics: ["Ohmsches Gesetz", "Einheiten"],
-  textbook: {},
-  price_cents: 0,
-  preview: [1],
-});
+process.stdout.write(`-- Marketplace demo, generated by supabase/seed/market/seed.mjs. Additive; run again: skips what is there.
+\\set ON_ERROR_STOP on
+begin;
 
-log("Buying:");
-const schulzCopy = await buy(schulz, "Herr Schulz", exam);
-await buy(yilmaz, "Frau Yilmaz", exam);
-await buy(yilmaz, "Frau Yilmaz", listening);
-await buy(clarke, "Mr. Clarke", ohm);
+-- Acts as a teacher, as the app's calls do (auth.uid() reads these claims).
+create function pg_temp.as_user(uid uuid) returns void language sql as $$
+    select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+$$;
 
-log("Handing out:");
-{
-  const { data: had } = await schulz.from("task").select("id").eq("set_id", schulzCopy).eq("group_id", CLASS_9B);
-  if (had?.length) log(`  Schulz handed out list ${schulzCopy} already (task ${had[0].id})`);
-  else {
-    const due = new Date(Date.now() + 14 * 864e5);
-    due.setUTCHours(6, 30, 0, 0);
-    const tid = await call(schulz, "create_task", {
-      p_set: schulzCopy, p_group: CLASS_9B, p_kind: "homework", p_title: "Halbjahresarbeit: Vorbereitung",
-      p_starts_at: new Date().toISOString(), p_due_at: due.toISOString(),
-    });
-    log(`  Schulz → 9B: task ${tid}, due ${due.toISOString().slice(0, 10)}`);
-    log(`  credit: ${await call(schulz, "task_credit", { p_task: tid })}`);
-  }
-}
+-- Puts a list on sale once; the listing id.
+create function pg_temp.sell(t uuid, set_title text, meta jsonb) returns bigint language plpgsql as $$
+declare lid bigint; sid bigint;
+begin
+    select id into lid from public.listing
+    where author_id = t and title = meta->>'title' and status <> 'withdrawn' order by id limit 1;
+    if lid is not null then
+        raise notice '  “%”: on sale already (listing %)', meta->>'title', lid;
+        return lid;
+    end if;
+    select id into sid from public.question_set
+    where owner_id = t and title = set_title and cloned_from is null and licence_id is null order by id limit 1;
+    if sid is null then
+        raise exception 'no list “%” (load School 1 with exam9 and demo first)', set_title;
+    end if;
+    perform pg_temp.as_user(t);
+    lid := public.publish_listing(sid, meta, ${DECLARATION});
+    raise notice '  “%”: listing %, %', meta->>'title', lid,
+        case when (meta->>'price_cents')::int = 0 then 'free' else to_char((meta->>'price_cents')::int / 100.0, 'FM990.00') || ' €' end;
+    return lid;
+end;
+$$;
 
-log("Reporting:");
-{
-  const page = await call(clarke, "market_listing", { p_listing: ohm });
-  const { data: id, error } = await clarke.rpc("report_listing", {
-      p_listing: ohm, p_grounds: "copyright",
-      p_details: "Aufgaben 2 und 3 sehen aus wie aus dem Schulbuch „Impulse Physik 9“, S. 112, abgeschrieben. (Demo-Meldung)",
-      p_contact: "",
-  });
-  log(error ? `  ${error.message}` : `  Clarke reported “${page.title}”: case ${id}`);
-}
-log("Done.");
+-- Buys once; the buyer's copy (a list id).
+create function pg_temp.buy(t uuid, who text, lid bigint) returns bigint language plpgsql as $$
+declare lic bigint; sid bigint; r jsonb; title text := (select l.title from public.listing l where l.id = lid);
+begin
+    select id into lic from public.licence where listing_id = lid and holder_id = t;
+    if lic is not null then
+        select id into sid from public.question_set where licence_id = lic order by id limit 1;
+        raise notice '  % has “%” already', who, title;
+        return sid;
+    end if;
+    perform pg_temp.as_user(t);
+    r := public.buy_listing(lid, ${TENANT});
+    raise notice '  % bought “%”: list %, balance % €', who, title, r->>'set_id',
+        to_char((r->>'balance_cents')::int / 100.0, 'FM990.00');
+    return (r->>'set_id')::bigint;
+end;
+$$;
+
+do $seed$
+declare
+${teachers.map((t) => `    ${t} uuid := (select id from auth.users where email = '${t}@school1.demo');`).join("\n")}
+    cls bigint := (select id from public.learning_group where tenant_id = ${TENANT} and name = ${lit(CLASS)} and archived_at is null order by id limit 1);
+${sales.map((s) => `    ${s.key} bigint;`).join("\n")}
+    schulz_copy bigint;
+    tid bigint;
+    due timestamptz := date_trunc('day', now() at time zone 'utc') at time zone 'utc' + interval '14 days 6 hours 30 minutes';
+begin
+    if ${teachers.map((t) => `${t} is null`).join(" or ")} or cls is null then
+        raise exception 'School 1 is not loaded (its four teachers and class ${CLASS}).';
+    end if;
+${teachers.map((t) => `    perform pg_temp.as_user(${t}); perform public.my_wallet(); -- the demo credit, on the first look`).join("\n")}
+
+    raise notice 'Selling:';
+${sales.map((s) => `    ${s.key} := pg_temp.sell(${s.as}, ${lit(s.set)}, ${json(s.meta)});`).join("\n")}
+
+    raise notice 'Buying:';
+${purchases.map((p) => `    ${p.into ? `${p.into} := ` : "perform "}pg_temp.buy(${p.as}, ${lit(p.who)}, ${p.listing});`).join("\n")}
+
+    raise notice 'Handing out:';
+    select id into tid from public.task where set_id = schulz_copy and group_id = cls order by id limit 1;
+    if tid is not null then
+        raise notice '  Schulz handed out list % already (task %)', schulz_copy, tid;
+    else
+        perform pg_temp.as_user(schulz);
+        tid := public.create_task(schulz_copy, cls, 'homework', 'Halbjahresarbeit: Vorbereitung', now(), due);
+        raise notice '  Schulz → ${CLASS}: task %, due %', tid, to_char(due at time zone 'utc', 'YYYY-MM-DD');
+        raise notice '  credit: %', public.task_credit(tid);
+    end if;
+
+    raise notice 'Reporting:';
+    if exists (select 1 from public.takedown_case where listing_id = ${report.listing} and reporter_id = ${report.as}) then
+        raise notice '  Clarke reported it already';
+    else
+        perform pg_temp.as_user(${report.as});
+        raise notice '  Clarke reported “%”: case %', (select title from public.listing where id = ${report.listing}),
+            public.report_listing(${report.listing}, ${lit(report.grounds)}, ${lit(report.details)}, '');
+    end if;
+    raise notice 'Done.';
+end;
+$seed$;
+
+commit;
+`);
