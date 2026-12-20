@@ -71,7 +71,7 @@ begin
     assert public.live_me(code) ->> 'state' = 'waiting';
     perform pg_temp.act(4);
     assert public.live_me(code) is null, 'not joined yet';
-    assert pg_temp.refused(format('select public.live_join(%L, %L)', 'zzzzz', 'Ben')) like 'No open group%';
+    assert pg_temp.refused(format('select public.live_join(%L, %L)', 'zzzzz', 'Ben')) like 'No live practice%';
     assert pg_temp.refused(format('select public.live_join(%L, %L)', code, '7!')) like 'Type a name%';
     assert pg_temp.refused(format('select public.live_join(%L, %L)', code, repeat('x', 31))) like 'Type a name%';
     assert pg_temp.refused(format('select public.live_join(%L, %L)', code, U&'\200b\200b \200b')) like 'Type a name%', 'invisible';
@@ -108,16 +108,16 @@ begin
     -- another teacher and a student get nothing
     for n in 2..3 loop
         perform pg_temp.act(n);
-        assert pg_temp.refused(format('select public.live_view(%s)', g)) like 'This group is not yours%';
-        assert pg_temp.refused(format('select public.live_view_task(%s)', g)) like 'This group is not yours%';
-        assert pg_temp.refused(format('select public.live_start(%s, %s, false)', g, sid)) like 'This group is not yours%';
-        assert pg_temp.refused(format('select public.live_rename(%s, %L)', ben, 'Hacked')) like 'This group is not yours%';
-        assert pg_temp.refused(format('select public.live_remove(%s, true)', ben)) like 'This group is not yours%';
-        assert pg_temp.refused(format('select public.live_joining(%s, false)', g)) like 'This group is not yours%';
-        assert pg_temp.refused(format('select public.live_end(%s)', g)) like 'This group is not yours%';
+        assert pg_temp.refused(format('select public.live_view(%s)', g)) like 'This live practice is not yours%';
+        assert pg_temp.refused(format('select public.live_view_task(%s)', g)) like 'This live practice is not yours%';
+        assert pg_temp.refused(format('select public.live_start(%s, %s, false)', g, sid)) like 'This live practice is not yours%';
+        assert pg_temp.refused(format('select public.live_rename(%s, %L)', ben, 'Hacked')) like 'This live practice is not yours%';
+        assert pg_temp.refused(format('select public.live_remove(%s, true)', ben)) like 'This live practice is not yours%';
+        assert pg_temp.refused(format('select public.live_joining(%s, false)', g)) like 'This live practice is not yours%';
+        assert pg_temp.refused(format('select public.live_end(%s)', g)) like 'This live practice is not yours%';
         assert public.live_mine() = '[]'::jsonb;
     end loop;
-    assert pg_temp.refused('select public.live_rename(-1, ''Nobody'')') like 'This group is not yours%', 'an unknown student';
+    assert pg_temp.refused('select public.live_rename(-1, ''Nobody'')') like 'This live practice is not yours%', 'an unknown student';
     perform pg_temp.act(2);
     g2 := public.live_new();
     assert pg_temp.refused(format('select public.live_start(%s, %s, false)', g2, sid)) like '%not in your library%', 'not with someone else''s private list';
@@ -153,8 +153,8 @@ begin
 
     -- strangers: not the list, not the answers
     perform pg_temp.act(6);
-    assert pg_temp.refused(format('select public.live_task_open(%s)', t)) like 'This group has ended%';
-    assert pg_temp.refused(format('select public.live_submit(%s, ''[]'')', t)) like 'This group has ended%';
+    assert pg_temp.refused(format('select public.live_task_open(%s)', t)) like 'This live practice has ended%';
+    assert pg_temp.refused(format('select public.live_submit(%s, ''[]'')', t)) like 'This live practice has ended%';
     assert public.practice_set(sid) is null;
 
     -- the teacher sees the answers by student of this group
@@ -169,7 +169,7 @@ begin
     perform pg_temp.act(3);
     assert public.live_me(code) ->> 'state' = 'removed';
     assert pg_temp.refused(format('select public.live_join(%L, %L)', code, 'New Name')) like 'The teacher took%';
-    assert pg_temp.refused(format('select public.live_task_open(%s)', t)) like 'This group has ended%';
+    assert pg_temp.refused(format('select public.live_task_open(%s)', t)) like 'This live practice has ended%';
     perform public.live_leave(code);
     assert pg_temp.refused(format('select public.live_join(%L, %L)', code, 'New Name')) like 'The teacher took%', 'leaving is no way round';
     assert public.practice_set(sid) is null;
@@ -202,11 +202,11 @@ begin
     perform pg_temp.act(1);
     perform public.live_end(g);
     assert (public.live_view(g) ->> 'ended')::boolean;
-    assert pg_temp.refused(format('select public.live_start(%s, %s, false)', g, sid)) like 'This group has ended%';
-    assert pg_temp.refused(format('select public.live_joining(%s, true)', g)) like 'This group has ended%', 'no joining after the end';
+    assert pg_temp.refused(format('select public.live_start(%s, %s, false)', g, sid)) like 'This live practice has ended%';
+    assert pg_temp.refused(format('select public.live_joining(%s, true)', g)) like 'This live practice has ended%', 'no joining after the end';
     perform pg_temp.act(4);
     assert public.live_me(code) ->> 'state' = 'ended';
-    assert pg_temp.refused(format('select public.live_submit(%s, ''[]'')', t2)) like 'This group has ended%';
+    assert pg_temp.refused(format('select public.live_submit(%s, ''[]'')', t2)) like 'This live practice has ended%';
     assert public.live_task_open(t2) ->> 'released' = 'true', 'reading is still possible';
 
     -- at most 5 at a time
@@ -275,11 +275,11 @@ begin
     -- only the owner checks, shows and hides
     for n in 2..3 loop
         perform pg_temp.act(n);
-        assert pg_temp.refused(format('select public.live_check(%s)', t)) like 'This group is not yours%';
-        assert pg_temp.refused(format('select public.live_show(%s, true)', t)) like 'This group is not yours%';
-        assert pg_temp.refused(format('select public.live_hide(%s, %s, false)', p1, other)) like 'This group is not yours%';
+        assert pg_temp.refused(format('select public.live_check(%s)', t)) like 'This live practice is not yours%';
+        assert pg_temp.refused(format('select public.live_show(%s, true)', t)) like 'This live practice is not yours%';
+        assert pg_temp.refused(format('select public.live_hide(%s, %s, false)', p1, other)) like 'This live practice is not yours%';
     end loop;
-    assert pg_temp.refused('select public.live_hide(-1, -1, true)') like 'This group is not yours%';
+    assert pg_temp.refused('select public.live_hide(-1, -1, true)') like 'This live practice is not yours%';
 
     -- the check: locked, results and solutions out, blanks marked
     perform pg_temp.act(1);
@@ -321,7 +321,7 @@ begin
     perform pg_temp.act(3);
     assert jsonb_array_length(public.live_task_open(t) -> 'feedback') = 3;
     perform pg_temp.act(2);
-    assert pg_temp.refused(format('select public.live_stats(%s)', t)) like 'This group has ended%', 'not in the group';
+    assert pg_temp.refused(format('select public.live_stats(%s)', t)) like 'This live practice has ended%', 'not in the group';
 end;
 $$;
 
@@ -332,7 +332,7 @@ do $$
 declare g bigint := (select v from made where k = 'g');
 begin
     perform pg_temp.act(1);
-    assert pg_temp.refused(format('select public.live_view(%s)', g)) like 'This group is not yours%', 'closed even before the cleanup';
+    assert pg_temp.refused(format('select public.live_view(%s)', g)) like 'This live practice is not yours%', 'closed even before the cleanup';
     perform public.live_cleanup();
     assert not exists (select 1 from public.live_student where group_id = g);
     assert not exists (select 1 from public.live_group where id = g);

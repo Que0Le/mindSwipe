@@ -1,4 +1,4 @@
-// Join group: practising together for one lesson (migrations 0039, 0040, docs/JOIN.md).
+// Live practice: the whole class practising together for one lesson (migrations 0039, 0040, docs/JOIN.md).
 // The teacher's calls return names and answers, never an account.
 import type { LiveGroup, LiveSeat, LiveSet, LiveView, LiveWork, PartKey, PartResponse, PartStats } from "../types";
 import { rpc, toFeedback, type DbFeedback } from "./common";
@@ -13,11 +13,11 @@ const toSet = (s: DbSet): LiveSet => ({ title: s.title, totalPoints: Number(s.to
 // --- the teacher ---
 
 /** Opens a group; its id. */
-export const newLiveGroup = () => rpc<number>("live_new", {}, "Opening a group");
+export const newLiveGroup = () => rpc<number>("live_new", {}, "Starting live practice");
 
 export async function myLiveGroups(): Promise<LiveGroup[]> {
   type Db = Omit<LiveGroup, "createdAt"> & { created_at: string };
-  const rows = await rpc<Db[]>("live_mine", {}, "Loading your groups");
+  const rows = await rpc<Db[]>("live_mine", {}, "Loading your live practices");
   return rows.map(({ created_at, ...g }) => ({ ...g, createdAt: created_at }));
 }
 
@@ -38,7 +38,7 @@ interface DbView {
 }
 
 export async function getLiveView(groupId: number): Promise<LiveView> {
-  const v = await rpc<DbView>("live_view", { p_group: groupId }, "Loading the group");
+  const v = await rpc<DbView>("live_view", { p_group: groupId }, "Loading the live practice");
   return {
     id: v.id,
     code: v.code,
@@ -82,7 +82,7 @@ export const hideLiveAnswer = (partId: number, studentId: number, hidden: boolea
   rpc<void>("live_hide", { p_part: partId, p_student: studentId, p_hidden: hidden }, "Hiding the answer");
 export const setLiveJoining = (groupId: number, open: boolean) =>
   rpc<void>("live_joining", { p_group: groupId, p_open: open }, "Changing this");
-export const endLiveGroup = (groupId: number) => rpc<void>("live_end", { p_group: groupId }, "Ending the group");
+export const endLiveGroup = (groupId: number) => rpc<void>("live_end", { p_group: groupId }, "Ending the live practice");
 /** The name as it is now: with -1 when another student has it. */
 export const renameLiveStudent = (studentId: number, name: string) =>
   rpc<string>("live_rename", { p_student: studentId, p_name: name }, "Changing the name");
@@ -101,7 +101,7 @@ export async function getLiveSeat(code: string): Promise<LiveSeat | null> {
   const r = await rpc<{ state: LiveSeat["state"]; name: string; task_id: number | null; released: boolean; shown: boolean } | null>(
     "live_me",
     { p_code: code },
-    "Loading the group"
+    "Loading the live practice"
   );
   return r && { state: r.state, name: r.name, taskId: r.task_id, released: r.released, shown: r.shown };
 }

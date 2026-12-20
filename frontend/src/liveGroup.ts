@@ -1,4 +1,4 @@
-// Join group (docs/JOIN.md): the addresses, the code, and what a teacher reads
+// Live practice (docs/JOIN.md): the addresses, the code, and what a teacher reads
 // from the answers as they come in. No React, no network.
 import type { LiveAnswer, LiveView, PartStats, PlayerPart } from "./types.ts";
 import type { AnswerType } from "./answers.ts";

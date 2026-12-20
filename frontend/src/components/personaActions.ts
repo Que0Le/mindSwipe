@@ -10,7 +10,7 @@ export interface PersonaActions {
   onSettings: () => void;
   /** Go to the graph page. */
   onGraph: () => void;
-  /** Go to the Join group page. */
+  /** Go to the Live practice page. */
   onJoin: () => void;
 }
 

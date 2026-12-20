@@ -23,7 +23,7 @@ const inApp = (go: () => void) => (e: MouseEvent) => {
 };
 
 /** The bar on top of the home page, the classroom and Explore: the logo (a
- *  link home), the page's navigation, Join group, the graph page, and who is signed in, so
+ *  link home), the page's navigation, Live practice, the graph page, and who is signed in, so
  *  that never goes out of view. */
 export default function TopBar({ onHome, nav, navLabel, here }: Props) {
   const { onGraph, onJoin } = usePersonaActions();
@@ -53,12 +53,12 @@ export default function TopBar({ onHome, nav, navLabel, here }: Props) {
       )}
       <span className="topbar-space" />
       {here !== "join" && (
-        <a className="topbar-link" href="/join" aria-label="Join group" title="Join group" onClick={inApp(onJoin)}>
+        <a className="topbar-link" href="/join" aria-label="Live practice" title="Live practice" onClick={inApp(onJoin)}>
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
             <circle cx="7.5" cy="7" r="3" />
             <path d="M2 17c0-3.5 2.3-5.5 5.5-5.5S13 13.5 13 17M15.5 6v6M12.5 9h6" />
           </svg>
-          <span>Join group</span>
+          <span>Live practice</span>
         </a>
       )}
       {here !== "graph" && (

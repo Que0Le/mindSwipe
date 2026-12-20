@@ -312,11 +312,11 @@ declare gid bigint;
 begin
     -- is_any_staff() would also let marketplace authors in
     if not exists (select 1 from public.membership m where m.user_id = auth.uid() and m.role in ('teacher', 'tenant_admin')) then
-        raise exception 'Only teachers can open a group.';
+        raise exception 'Only teachers can start live practice.';
     end if;
     perform pg_advisory_xact_lock(hashtextextended('live_new:' || auth.uid()::text, 0));
     if (select count(*) from public.live_group where teacher_id = auth.uid() and ends_at > now()) >= 5 then
-        raise exception 'You have 5 open groups. End one first.';
+        raise exception 'You have 5 live practices open. End one first.';
     end if;
     loop
         insert into public.live_group (teacher_id, code) values (auth.uid(), public.live_random_code())
@@ -463,7 +463,7 @@ begin
     join public.live_student st on st.group_id = g.id
     where t.id = p_task and st.user_id = auth.uid() and not st.removed
       and g.created_at > now() - interval '14 days' and (g.ends_at > now() or not p_running);
-    if not found then raise exception 'This group has ended.'; end if;
+    if not found then raise exception 'This live practice has ended.'; end if;
     return s;
 end;
 $$;

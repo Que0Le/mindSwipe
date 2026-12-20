@@ -60,7 +60,7 @@ export interface DbFeedback {
   points: number;
   key: string | string[] | null;
   solution: string | null;
-  trap?: string | null; // practice and Join group only
+  trap?: string | null; // practice and live practice only
   reactions?: Reactions;
   blank?: boolean;
 }

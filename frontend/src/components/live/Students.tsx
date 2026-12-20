@@ -29,7 +29,7 @@ export default function Students({ rows, answers, questions, act }: Props) {
   async function remove(r: StudentRow) {
     const ok = await ask({
       title: `Remove ${r.name}?`,
-      message: "Their answers are deleted, and their device can't join this group again unless you let it back in.",
+      message: "Their answers are deleted, and their device can't join this live practice again unless you let it back in.",
       confirm: "Remove",
       danger: true,
     });

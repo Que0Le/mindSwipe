@@ -1,39 +1,42 @@
-# Join group: practising together for one lesson
+# Live practice: the whole class practising together for one lesson
 
 Status: **built, on the dev box** (2026-12-20, migrations `0039`, `0040`). Not on the VPS, not yet
 tried with a class. For the [first classroom test](CLASSTEST.md).
 
-**Decided:** one page, *Join group* (`/join`), open to anyone. Only signed-in teachers
-open groups. Students type a code and a short real name ("Michael D."); the teacher can
+**Decided:** one page, *Live practice* (`/join`), open to anyone. Only signed-in teachers
+start one. The line under the name: "The whole class at once. No account, no marks."
+(Named 2026-12-20, after Kahoot, Nearpod and Quizizz: "live" means together, now. Not
+"group", which already means a class; in the code and database it is still `live_group`.)
+Students type a code and a short real name ("Michael D."); the teacher can
 change or remove names. Every student has a device. English is fine for now.
 
-**The rule:** a name belongs to this group only. It opens no account and no history, and
+**The rule:** a name belongs to this live practice only. It opens no account and no history, and
 the teacher isn't told when a student is signed in.
 
 ## How it works
 
 | Teacher | Student |
 |---|---|
-| *Join group* → *New group*: QR code, address, a code such as `ACD 234`, number joined | Scans (code filled in), or opens `/join` and types the code |
+| *Live practice* → *Start live practice*: QR code, address, a code such as `ACD 234`, number joined | Scans (code filled in), or opens `/join` and types the code |
 | Sees the names arrive, one line each | Types a name, then "You're in. Waiting for the teacher." |
 | Picks *Check at once* or *Check together*, then one of their exercise lists → *Start* | The list opens by itself within 6 seconds |
 | Sees answered, right and *needs help* per student, and the answers per question | *Check at once:* answers, sees the solution, goes on. After two wrong in a row: "Ask your neighbour or your teacher" |
 | *Check together:* "21 of 24 have submitted everything" → *Check for everyone* | Presses *Submit*, can change the answer until the check, then sees results and solutions |
 | *Show to students*, if wanted | Sees what the class answered, without names |
 | Starts another list if there is time | It replaces the first one; nobody joins again |
-| *End group*, or it ends by itself after 90 minutes | Can open the results on that device until the group is deleted |
+| *End live practice*, or it ends by itself after 90 minutes | Can open the results on that device until it is deleted |
 
 ## Check together
 
 - The server answers only "submitted". Right or wrong, the answer and the solution stay
-  on the server until the teacher checks, or the group ends. Tested.
+  on the server until the teacher checks, or the live practice ends. Tested.
 - The last answer before the check counts. Questions left empty are shown with their answer.
 - Cards to turn over have nothing to check, so this mode leaves them out.
 - Starting another list without checking: students never see the results of the first one.
   The app says so before it starts.
 
 **A started list is a copy** with numbers of its own. The original stays closed to
-students, and editing it changes nothing in a running group.
+students, and editing it changes nothing in a running live practice.
 
 **What a copy can't stop:** a *public* list can be found and practised in Explore. The app
 warns before starting one this way. For a check together, use a list that isn't public.
@@ -62,7 +65,7 @@ warns before starting one this way. For a check together, use a list that isn't 
 - **Click "7 of 15 · 5 right"** to see that student's answers.
 - **Needs help:** two wrong in a row, or no answer for 4 minutes. *Not active:* the page
   isn't open on the device.
-- **On the board:** a new group opens with *Presenting* on. Names are then gone, and the
+- **On the board:** a new live practice opens with *Presenting* on. Names are then gone, and the
   answers stay hidden until the teacher clicks a question's count.
 
 ## What happens when …
@@ -73,16 +76,16 @@ warns before starting one this way. For a check together, use a list that isn't 
 | a removed student uses another browser | Counts as a new device; *Close joining* stops it |
 | refresh, locked phone, closed tab | Same name, same question, answers still there. `/join` offers *Go back in* |
 | a shared Chromebook | Click the name → *Not me*; the next student joins under their own name |
-| the laptop dies | Students go on; the group is under *Join group* on any device the teacher signs in on |
+| the laptop dies | Students go on; it is under *Live practice* on any device the teacher signs in on |
 | the Wi-Fi or the server fails | The list on paper. **Print it before the test** |
 
-Limits: 60 students per group, 5 open groups per teacher. With *Check at once* the first answer counts.
+Limits: 60 students per live practice, 5 open per teacher. With *Check at once* the first answer counts.
 
 ## Privacy
 
 - The teacher's functions return names and answers, never an account. Tested.
 - Nobody can read the tables directly; another teacher at the school gets nothing.
-- Names and answers are deleted 14 days after the group was opened (every night at 3:17).
+- Names and answers are deleted 14 days after the live practice was started (every night at 3:17).
 - Nothing goes into anyone's practice history.
 
 ## What this can't do
@@ -110,7 +113,7 @@ Limits: 60 students per group, 5 open groups per teacher. With *Check at once* t
 ## Later
 
 **Accept a lesson into the own history.** The student decides, on their own device,
-before the group is deleted; the teacher isn't told.
+before the live practice is deleted; the teacher isn't told.
 
 **Student passwords, before real class logins.** Today a teacher sees the password
 they create, and any teacher at the school can issue a new one for any class login

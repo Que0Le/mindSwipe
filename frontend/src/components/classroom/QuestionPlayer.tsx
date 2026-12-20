@@ -28,7 +28,7 @@ export interface PlayerProps {
   totalPoints: number;
   /** What the server said about answered parts, by part id. */
   feedback: Record<number, PartFeedback>;
-  /** Answers are only sent, not checked (Join group, check together): what was
+  /** Answers are only sent, not checked (live practice, check together): what was
    *  sent, by part id. It can still be changed; the button says Submit. */
   submitted?: Record<number, PartResponse>;
   /** Under a question, e.g. what the class answered. */

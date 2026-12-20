@@ -56,7 +56,7 @@ export default function LivePlayer({ taskId, me, onNotYou, onRefused, onClose }:
       feedback={Object.fromEntries(feedback.map((f): [number, PartFeedback] => [f.partId, f]))}
       submitted={released ? undefined : Object.fromEntries(submitted.map((s) => [s.partId, s.response]))}
       closed={ended || checked}
-      closedNote={ended && !checked && <p className="tp-closed">This group has ended. You can still look at your answers.</p>}
+      closedNote={ended && !checked && <p className="tp-closed">This live practice has ended. You can still look at your answers.</p>}
       summaryNote={
         <p className="cls-muted">
           {checked

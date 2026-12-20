@@ -40,7 +40,7 @@ export default function HostPage({ groupId, onClose }: { groupId: number; onClos
 
   if (!v)
     return group.error ? (
-      <Unavailable backLabel="← Join group" onBack={() => navigate("/join")} message={group.error} />
+      <Unavailable backLabel="← Live practice" onBack={() => navigate("/join")} message={group.error} />
     ) : (
       <div className="splash">Loading…</div>
     );
@@ -57,9 +57,9 @@ export default function HostPage({ groupId, onClose }: { groupId: number; onClos
   }
   async function end() {
     const ok = await ask({
-      title: "End this group?",
+      title: "End this live practice?",
       message: `Students can't answer any more${v?.released === false && taskId != null ? ", and see their results" : ""}. You can still look at the answers.`,
-      confirm: "End group",
+      confirm: "End live practice",
       danger: true,
     });
     if (ok) await act(() => endLiveGroup(groupId));
@@ -78,17 +78,17 @@ export default function HostPage({ groupId, onClose }: { groupId: number; onClos
       <TopBar
         onHome={onClose}
         here="join"
-        navLabel="Join group"
+        navLabel="Live practice"
         nav={
           <button className="cls-tab" onClick={() => navigate("/join")}>
-            ← Join group
+            ← Live practice
           </button>
         }
       />
       <main className="cls-body">
         <div className="cls-page">
           <div className="cls-box cls-head jn-head">
-            <h1 className="cls-h1">Group {showCode(v.code)}</h1>
+            <h1 className="cls-h1">Live practice {showCode(v.code)}</h1>
             <span className="cls-muted">
               {plural(present, "student")} ·{" "}
               {v.ended ? "ended" : `ends ${new Date(v.endsAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
@@ -98,7 +98,7 @@ export default function HostPage({ groupId, onClose }: { groupId: number; onClos
           </div>
 
           {v.ended ? (
-            <p className="cls-notice">This group has ended. Its names and answers are deleted on {deletedOn(v)}.</p>
+            <p className="cls-notice">This live practice has ended. Its names and answers are deleted on {deletedOn(v)}.</p>
           ) : (
             <div className="cls-actions">
               {v.joiningOpen && taskId != null && (
@@ -110,7 +110,7 @@ export default function HostPage({ groupId, onClose }: { groupId: number; onClos
                 {v.joiningOpen ? "Close joining" : "Open joining"}
               </button>
               <button className="btn-secondary btn-sm" onClick={() => void end()}>
-                End group
+                End live practice
               </button>
             </div>
           )}
@@ -175,7 +175,7 @@ function JoinBox({ code }: { code: string }) {
   const { origin, host } = window.location;
   return (
     <section className="cls-box jn-join" aria-label="How to join">
-      <QrCode text={`${origin}/join/${code}`} label={`QR code to join group ${showCode(code)}`} />
+      <QrCode text={`${origin}/join/${code}`} label={`QR code to join live practice ${showCode(code)}`} />
       <div>
         <p>Scan, or go to</p>
         <p className="jn-address">{host}/join</p>

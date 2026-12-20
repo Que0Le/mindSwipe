@@ -607,11 +607,11 @@ Concept and targets: [CLASSTEST.md](CLASSTEST.md).
 - [ ] Questions answered by moving the graph
 - [ ] Questions with changing numbers: 30 checked templates on linear or
       quadratic functions
-- [x] Join group ([JOIN.md](JOIN.md), migrations `0039`, `0040`): join by QR or typed code with
+- [x] Live practice, first called Join group ([JOIN.md](JOIN.md), migrations `0039`, `0040`): join by QR or typed code with
       a short name; the teacher's live list, rename in place, remove; names gone while
       *Presenting*; *Check at once* or *Check together*; what the class answered, on
       request also on students' devices. On the dev box
-- [ ] Join group on the VPS
+- [ ] Live practice on the VPS
 - [ ] Accept a lesson into one's own history ([JOIN.md](JOIN.md), *Later*)
 - [ ] Ask the school: short real names with answers, kept 14 days
 - [ ] Put together one list of 12–20 questions on quadratic functions

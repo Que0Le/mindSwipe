@@ -197,7 +197,7 @@ export interface PartFeedback {
   points: number;
   key: string | string[] | null;
   solution: string | null;
-  /** Left empty when the teacher checked for everyone (Join group). */
+  /** Left empty when the teacher checked for everyone (live practice). */
   blank?: boolean;
   /** Practice only: the wrong answer was the set's trap. The set's note on
    *  why it tempts ("" if none); null or absent otherwise. */

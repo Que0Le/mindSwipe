@@ -151,13 +151,13 @@ export default function Dashboard({
           </h1>
         </section>
 
-        {/* Everyone: a group in class, public sets to search and practise. */}
+        {/* Everyone: live practice in class, public sets to search and practise. */}
         <section className="dash-sec">
           <button className="tool-card explore-entry" onClick={onJoinGroup}>
             <span className="tool-ico">👥</span>
             <span>
-              Join group
-              <small>Practise together in a lesson, no account needed</small>
+              Live practice
+              <small>The whole class at once. No account, no marks.</small>
             </span>
           </button>
           <button className="tool-card explore-entry" onClick={onOpenExplore}>

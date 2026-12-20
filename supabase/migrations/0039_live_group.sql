@@ -77,8 +77,8 @@ declare g public.live_group;
 begin
     select * into g from public.live_group
     where id = p_group and teacher_id = auth.uid() and created_at > now() - interval '14 days';
-    if not found then raise exception 'This group is not yours or no longer exists.'; end if;
-    if p_running and g.ends_at <= now() then raise exception 'This group has ended.'; end if;
+    if not found then raise exception 'This live practice is not yours or no longer exists.'; end if;
+    if p_running and g.ends_at <= now() then raise exception 'This live practice has ended.'; end if;
     return g;
 end;
 $$;
@@ -202,11 +202,11 @@ declare gid bigint;
 begin
     -- is_any_staff() would also let marketplace authors in
     if not exists (select 1 from public.membership m where m.user_id = auth.uid() and m.role in ('teacher', 'tenant_admin')) then
-        raise exception 'Only teachers can open a group.';
+        raise exception 'Only teachers can start live practice.';
     end if;
     perform pg_advisory_xact_lock(hashtextextended('live_new:' || auth.uid()::text, 0));
     if (select count(*) from public.live_group where teacher_id = auth.uid() and ends_at > now()) >= 5 then
-        raise exception 'You have 5 open groups. End one first.';
+        raise exception 'You have 5 live practices open. End one first.';
     end if;
     loop
         insert into public.live_group (teacher_id, code) values (auth.uid(), public.random_code(6))
@@ -338,15 +338,15 @@ begin
     end if;
     -- the lock makes two students with one name come one after the other
     select * into g from public.live_group where code = public.live_code(p_code) and ends_at > now() for update;
-    if not found then raise exception 'No open group has this code. Check it and try again.'; end if;
+    if not found then raise exception 'No live practice has this code. Check it and try again.'; end if;
     select * into s from public.live_student where group_id = g.id and user_id = auth.uid();
     if found then
-        if s.removed then raise exception 'The teacher took this device out of the group.'; end if;
+        if s.removed then raise exception 'The teacher took this device out of the live practice.'; end if;
         return s.name;
     end if;
     if not g.joining_open then raise exception 'Joining is closed. Ask your teacher to open it.'; end if;
     if (select count(*) from public.live_student where group_id = g.id) >= 60 then
-        raise exception 'This group is full.';
+        raise exception 'This live practice is full.';
     end if;
     v := public.live_free_name(g.id, public.live_clean_name(p_name));
     insert into public.live_student (group_id, user_id, name) values (g.id, auth.uid(), v);
@@ -400,7 +400,7 @@ begin
     join public.live_group g on g.id = t.group_id
     join public.live_student st on st.group_id = g.id
     where t.id = p_task and st.user_id = auth.uid() and not st.removed and g.ends_at > now();
-    if not found then raise exception 'This group has ended.'; end if;
+    if not found then raise exception 'This live practice has ended.'; end if;
     return s;
 end;
 $$;

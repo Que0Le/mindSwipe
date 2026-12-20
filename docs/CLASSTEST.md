@@ -10,7 +10,7 @@ whole class practising at their own level within 3 minutes?
 
 1. **Teacher** shows the idea on the projector with the interactive graph
    ([GRAPH.md](GRAPH.md)): "What happens if $a$ becomes negative?" Then they open
-   *Join group* → *New group*, and the board shows a QR code and a short code.
+   *Live practice* → *Start live practice*, and the board shows a QR code and a short code.
 2. **Students** scan or type the code, enter a short name ("Michael D.") and wait for
    the list. No account or password ([JOIN.md](JOIN.md)).
 3. **Teacher** sees the names in a list, changes or removes silly ones, compares the
