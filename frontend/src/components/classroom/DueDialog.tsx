@@ -3,7 +3,7 @@ import type { Task } from "../../types";
 import { handOutTask, setTaskDue } from "../../api";
 import Dialog from "./Dialog";
 import { KIND_LABEL, toLocalInput } from "./format";
-import { errText } from "../../errors";
+import { useAction } from "../useAction";
 
 interface Props {
   task: Task;
@@ -19,8 +19,7 @@ export default function DueDialog({ task, onClose, onDone }: Props) {
   const needsDue = task.kind === "homework";
   const [start, setStart] = useState(toLocalInput(new Date()));
   const [due, setDue] = useState(task.dueAt ? toLocalInput(new Date(task.dueAt)) : handOut ? "" : toLocalInput(new Date()));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, setError, run } = useAction();
 
   const closed = task.dueAt != null && Date.parse(task.dueAt) <= Date.now();
 
@@ -31,16 +30,15 @@ export default function DueDialog({ task, onClose, onDone }: Props) {
     if ((needsDue || !handOut) && !d) return setError(needsDue ? "Homework needs a due date." : "Pick a date.");
     if (d && isNaN(d.getTime())) return setError("Pick a date.");
     if (d && s && d.getTime() <= s.getTime()) return setError("The due date must be after the start.");
-    setBusy(true);
-    setError(null);
-    try {
-      if (handOut) await handOutTask(task.id, s!.toISOString(), d ? d.toISOString() : null);
-      else await setTaskDue(task.id, d!.toISOString());
-      onDone();
-    } catch (e) {
-      setError(errText(e, handOut ? "Could not hand out the list." : "Could not change the due date."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        if (handOut) await handOutTask(task.id, s!.toISOString(), d ? d.toISOString() : null);
+        else await setTaskDue(task.id, d!.toISOString());
+        onDone();
+      },
+      handOut ? "Could not hand out the list." : "Could not change the due date.",
+      { leaving: true }
+    );
   }
 
   return (

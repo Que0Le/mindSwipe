@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Visibility } from "../../types";
 import { setVisibility } from "../../api";
-import { errText } from "../../errors";
 import Dialog from "./Dialog";
 import { copyText } from "./format";
+import { useAction } from "../useAction";
 
 /** What each choice means, in the words a teacher decides by. */
 const OPTIONS: { value: Visibility; label: string; text: string }[] = [
@@ -50,25 +50,17 @@ export default function ShareDialog(props: {
 }) {
   const [choice, setChoice] = useState<Visibility>(props.visibility);
   const [current, setCurrent] = useState<Visibility>(props.visibility);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
   const [copied, setCopied] = useState(false);
   const link = practiceLink(props.setId);
   const note = props.note.trim();
 
-  async function apply() {
-    setBusy(true);
-    setError(null);
-    try {
+  const apply = () =>
+    run(async () => {
       const r = await setVisibility(props.setId, choice);
       setCurrent(r.visibility);
       props.onChanged(r.visibility, r.publishedAt);
-    } catch (e) {
-      setError(errText(e, "Could not change who can see the list."));
-    } finally {
-      setBusy(false);
-    }
-  }
+    }, "Could not change who can see the list.");
 
   return (
     <Dialog title={`Share “${props.title || "Untitled"}”`} onClose={props.onClose}>

@@ -18,11 +18,13 @@ function useHighlighted(code: string, lang: string, on: boolean): Line[] | null 
   useEffect(() => {
     if (!on || !prismName(lang)) return;
     let live = true;
-    void loadGrammar(lang).then(async (g) => {
-      if (!g || !live) return;
-      const lines = await highlightLines(code, g);
-      if (live) setState({ key, lines });
-    });
+    loadGrammar(lang)
+      .then(async (g) => {
+        if (!g || !live) return;
+        const lines = await highlightLines(code, g);
+        if (live) setState({ key, lines });
+      })
+      .catch(() => {}); // no colours: the code still shows, plain
     return () => {
       live = false;
     };

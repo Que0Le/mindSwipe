@@ -5,8 +5,8 @@ import { addGroupMember, addStudent, getAddablePeople, getGroupPeople, issueLogi
 import type { ClassCtx } from "./Classroom";
 import Kebab, { type KebabItem } from "./Kebab";
 import SearchPick from "./SearchPick";
-import { errText } from "../../errors";
 import { ask } from "../Ask";
+import { useAction } from "../useAction";
 
 interface Props {
   ctx: ClassCtx;
@@ -20,8 +20,7 @@ type Addable = { userId: string; name: string; role: "student" | "teacher" };
 export default function GroupStudents({ ctx, group }: Props) {
   const [creds, setCreds] = useState<Credentials[]>([]);
   const [newOpen, setNewOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run: act } = useAction();
   const me = ctx.identity.userId;
 
   const loaded = useLoad(
@@ -32,18 +31,11 @@ export default function GroupStudents({ ctx, group }: Props) {
   const people: GroupPerson[] | null = loaded.data?.[0] ?? (loaded.error ? [] : null);
   const addable: Addable[] = loaded.data?.[1] ?? [];
 
+  /** Does a change, then loads the people and the groups again (also after a failure). */
   async function run(fn: () => Promise<void>) {
-    setBusy(true);
-    setError(null);
-    try {
-      await fn();
-    } catch (e) {
-      setError(errText(e, "Something went wrong."));
-    } finally {
-      setBusy(false);
-      loaded.reload();
-      void ctx.reloadGroups();
-    }
+    await act(fn, "Something went wrong.");
+    loaded.reload();
+    void ctx.reloadGroups();
   }
 
   const add = (p: Addable) => run(() => addGroupMember(group.id, p.userId));

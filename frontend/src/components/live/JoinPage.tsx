@@ -12,6 +12,7 @@ import { dayTimeLabel, plural } from "../classroom/format";
 import { startPresenting } from "../classroom/usePresenting";
 import LivePlayer from "./LivePlayer";
 import { usePoll } from "./usePoll";
+import { useAction } from "../useAction";
 
 const POLL_MS = 6000;
 /** The last live practice joined on this device: the way back in from /join. */
@@ -124,22 +125,20 @@ function Waiting({ me, code, onNotYou }: { me: LiveSeat; code: string; onNotYou:
 function JoinForm({ code, onJoined }: { code: string | null; onJoined: (code: string) => void }) {
   const [typed, setTyped] = useState(code ? showCode(code) : "");
   const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
   const ready = cleanCode(typed) !== "" && name.trim().length >= 2;
 
   async function join(e: FormEvent) {
     e.preventDefault();
     if (!ready || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await joinLiveGroup(cleanCode(typed), name);
-      onJoined(cleanCode(typed));
-    } catch (err) {
-      setError(errText(err, "Could not join. Check the connection and try again."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        await joinLiveGroup(cleanCode(typed), name);
+        onJoined(cleanCode(typed));
+      },
+      "Could not join. Check the connection and try again.",
+      { leaving: true }
+    );
   }
 
   return (
@@ -207,21 +206,19 @@ function BackIn() {
 function Teacher({ identity }: { identity: Identity }) {
   const isTeacher = identity.role === "teacher" || identity.role === "tenant_admin";
   const groups = useLoad(isTeacher ? myLiveGroups : null, [isTeacher]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
   if (!isTeacher) return identity.isAnonymous ? <p className="cls-muted">Teacher? Sign in to start live practice.</p> : null;
 
   async function open() {
-    setBusy(true);
-    setError(null);
-    try {
-      const id = await newLiveGroup();
-      startPresenting(); // the QR code is for the projector
-      navigate(`/join/host/${id}`);
-    } catch (e) {
-      setError(errText(e, "Could not start live practice."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        const id = await newLiveGroup();
+        startPresenting(); // the QR code is for the projector
+        navigate(`/join/host/${id}`);
+      },
+      "Could not start live practice.",
+      { leaving: true }
+    );
   }
 
   const problem = error ?? groups.error;

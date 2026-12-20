@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { signInClassLogin } from "../auth";
-import { errText } from "../errors";
 import Dialog from "./classroom/Dialog";
+import { useAction } from "./useAction";
 
 interface Props {
   onClose: () => void;
@@ -12,20 +12,18 @@ interface Props {
 export default function ClassLogin({ onClose, onSignedIn }: Props) {
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await signInClassLogin(user, password);
-      onSignedIn();
-    } catch (err) {
-      setError(errText(err, "Sign-in failed."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        await signInClassLogin(user, password);
+        onSignedIn();
+      },
+      "Sign-in failed.",
+      { leaving: true }
+    );
   }
 
   return (

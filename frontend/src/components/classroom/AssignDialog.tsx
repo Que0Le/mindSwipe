@@ -5,7 +5,7 @@ import { createTask, getLibrary, getListUse, groupLabel } from "../../api";
 import type { ClassCtx } from "./Classroom";
 import Dialog from "./Dialog";
 import { KIND_LABEL, toggled, toLocalInput } from "./format";
-import { errText } from "../../errors";
+import { useAction } from "../useAction";
 
 interface Props {
   ctx: ClassCtx;
@@ -56,8 +56,7 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, initial
   const [later, setLater] = useState(false);
   const [startsAt, setStartsAt] = useState(toLocalInput(tomorrowAt(8)));
   const [dueAt, setDueAt] = useState(toLocalInput(tomorrowAt(8)));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   const ordered = useMemo(
     () =>
@@ -83,27 +82,26 @@ export default function AssignDialog({ ctx, sets: given, setId, groupId, initial
 
   async function send() {
     if (!chosen || targets.length === 0) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const starts = later ? new Date(startsAt) : null;
-      const due = kind === "homework" ? new Date(dueAt) : null;
-      if (kind === "homework" && (!due || isNaN(due.getTime()))) throw new Error("Homework needs a due date.");
-      if (due && due.getTime() <= (starts ?? new Date()).getTime()) throw new Error("The due date must be after the start.");
-      for (const g of targets)
-        await createTask({
-          setId: chosen.id,
-          groupId: g.id,
-          kind,
-          title: title.trim() || chosen.title,
-          startsAt: starts ? starts.toISOString() : null,
-          dueAt: kind === "homework" && due ? due.toISOString() : null,
-        });
-      onDone(targets.map((g) => g.id));
-    } catch (e) {
-      setError(errText(e, "Could not assign."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        const starts = later ? new Date(startsAt) : null;
+        const due = kind === "homework" ? new Date(dueAt) : null;
+        if (kind === "homework" && (!due || isNaN(due.getTime()))) throw new Error("Homework needs a due date.");
+        if (due && due.getTime() <= (starts ?? new Date()).getTime()) throw new Error("The due date must be after the start.");
+        for (const g of targets)
+          await createTask({
+            setId: chosen.id,
+            groupId: g.id,
+            kind,
+            title: title.trim() || chosen.title,
+            startsAt: starts ? starts.toISOString() : null,
+            dueAt: kind === "homework" && due ? due.toISOString() : null,
+          });
+        onDone(targets.map((g) => g.id));
+      },
+      "Could not assign.",
+      { leaving: true }
+    );
   }
 
   return (

@@ -19,10 +19,18 @@ umask 077
 touch "$FILE"
 chmod 600 "$FILE"
 
+# Read the accounts first: a failed lookup stops here (set -e), instead of an
+# empty loop that reports "0 set".
+emails=$(query "select email from auth.users where email is not null order by email")
+if [ -z "$emails" ]; then
+  echo "No accounts with an email: is School 1 loaded?" >&2
+  exit 1
+fi
+
 kept=0
 added=0
 sql=""
-for email in $(query "select email from auth.users where email is not null order by email"); do
+for email in $emails; do
   pw=$(awk -v e="$email" '$1 == e { print $2; exit }' "$FILE")
   if [ -z "$pw" ]; then
     pw=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | cut -c1-24)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { QSet, Question, Task } from "../../types";
 import { addToSet, cloneSet, deleteSet, euro, getGroupTasks, getLibrary, getSetOrigin, getSetQuestions, refreshClone, setFromQuestions } from "../../api";
 import { readText, writeText } from "../../storage";
@@ -50,10 +50,13 @@ export default function Library({ ctx, groupId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [treeW, setTreeW] = useState(() => Number(readText(TREE_W_KEY)) || TREE_W);
 
+  const toastTimer = useRef<number | undefined>(undefined);
   const flash = (t: string) => {
     setToast(t);
-    window.setTimeout(() => setToast(null), 2600);
+    window.clearTimeout(toastTimer.current); // a new message gets its full time
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   };
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const reload = useCallback(async () => {
     try {

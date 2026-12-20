@@ -3,7 +3,7 @@ import type { QSet, Question } from "../../types";
 import { euro, getListing, getMySales, getWallet, parseEuro, publishListing, type Listing, type Wallet } from "../../api";
 import Dialog from "../classroom/Dialog";
 import RichText from "../RichText";
-import { errText } from "../../errors";
+import { useAction } from "../useAction";
 
 /** The declaration (docs/MARKETPLACE.md, section 5), version 1. The server
  *  keeps which version the author confirmed, for every listing version. */
@@ -37,8 +37,7 @@ export default function SellDialog(props: {
   const [price, setPrice] = useState("4,90");
   const [preview, setPreview] = useState<number[]>([1]);
   const [agreed, setAgreed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   useEffect(() => {
     getWallet().then(setWallet, () => setWallet(null));
@@ -57,7 +56,8 @@ export default function SellDialog(props: {
           setChapters(l.textbook.chapters ?? "");
           setPrice(l.priceCents === 0 ? "0" : euro(l.priceCents).replace(/\s*€$/, ""));
           // the preview picked last time (a preview question's id is its number in the list)
-          void getListing(l.id).then((page) => page && setPreview(page.preview.map((q) => q.id)));
+          // if this fails, the preview starts empty: the seller picks again
+          getListing(l.id).then((page) => page && setPreview(page.preview.map((q) => q.id)), () => {});
         }
       },
       () => setCurrent(null)
@@ -85,30 +85,29 @@ export default function SellDialog(props: {
 
   async function publish() {
     if (cents == null) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const id = await publishListing(
-        set.id,
-        {
-          title: title.trim(),
-          description: description.trim(),
-          subject: subject.trim(),
-          grade: grade.trim(),
-          topics: topics.split(",").map((t) => t.trim()).filter(Boolean),
-          textbook: Object.fromEntries(
-            Object.entries({ series: series.trim(), edition: edition.trim(), chapters: chapters.trim() }).filter(([, v]) => v)
-          ),
-          priceCents: cents,
-          preview,
-        },
-        wallet!.declarationVersion
-      );
-      props.onPublished(id);
-    } catch (e) {
-      setError(errText(e, "Could not publish."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        const id = await publishListing(
+          set.id,
+          {
+            title: title.trim(),
+            description: description.trim(),
+            subject: subject.trim(),
+            grade: grade.trim(),
+            topics: topics.split(",").map((t) => t.trim()).filter(Boolean),
+            textbook: Object.fromEntries(
+              Object.entries({ series: series.trim(), edition: edition.trim(), chapters: chapters.trim() }).filter(([, v]) => v)
+            ),
+            priceCents: cents,
+            preview,
+          },
+          wallet!.declarationVersion
+        );
+        props.onPublished(id);
+      },
+      "Could not publish.",
+      { leaving: true }
+    );
   }
 
   return (

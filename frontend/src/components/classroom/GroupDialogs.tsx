@@ -5,8 +5,8 @@ import type { ClassCtx } from "./Classroom";
 import Dialog from "./Dialog";
 import TagsInput from "./TagsInput";
 import { KIND_LABEL, toggled } from "./format";
-import { errText } from "../../errors";
 import { useLoad } from "../useLoad";
+import { useAction } from "../useAction";
 
 function Buttons(props: { busy: boolean; label: string; onSave: () => void; onClose: () => void; disabled?: boolean }) {
   return (
@@ -47,20 +47,19 @@ export function RenameDialog({ ctx, group, onClose }: Props) {
   const [name, setName] = useState(group.name);
   const [period, setPeriod] = useState(group.period ?? "");
   const [subjects, setSubjects] = useState(group.subjects);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   async function save() {
-    setBusy(true);
-    try {
-      await renameGroup(group.id, name, period);
-      if (subjects.join("\n") !== group.subjects.join("\n")) await setMySubjects(group.id, subjects);
-      await ctx.reloadGroups();
-      onClose();
-    } catch (e) {
-      setError(errText(e, "Could not rename the group."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        await renameGroup(group.id, name, period);
+        if (subjects.join("\n") !== group.subjects.join("\n")) await setMySubjects(group.id, subjects);
+        await ctx.reloadGroups();
+        onClose();
+      },
+      "Could not rename the group.",
+      { leaving: true }
+    );
   }
 
   return (
@@ -83,19 +82,18 @@ export function RenameDialog({ ctx, group, onClose }: Props) {
 /** Archive a group; students may keep looking at its lists. */
 export function ArchiveDialog({ ctx, group, onClose }: Props) {
   const [readable, setReadable] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   async function save() {
-    setBusy(true);
-    try {
-      await archiveGroup(group.id, readable);
-      await ctx.reloadGroups();
-      onClose();
-    } catch (e) {
-      setError(errText(e, "Could not archive the group."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        await archiveGroup(group.id, readable);
+        await ctx.reloadGroups();
+        onClose();
+      },
+      "Could not archive the group.",
+      { leaving: true }
+    );
   }
 
   return (
@@ -128,8 +126,7 @@ export function NewYearDialog({ ctx, group, onClose }: Props) {
   const [students, setStudents] = useState<Set<string>>(new Set());
   const [lists, setLists] = useState<Set<number>>(new Set());
   const [readable, setReadable] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   const loaded = useLoad(
     () =>
@@ -154,16 +151,16 @@ export function NewYearDialog({ ctx, group, onClose }: Props) {
   const teachers = people?.filter((p) => p.role !== "student") ?? [];
 
   async function save() {
-    setBusy(true);
-    try {
-      const id = await newSchoolYear(group.id, { name, period, students: [...students], tasks: [...lists], readable });
-      await ctx.reloadGroups();
-      onClose();
-      ctx.go({ page: "group", groupId: id });
-    } catch (e) {
-      setError(errText(e, "Could not start the new school year."));
-      setBusy(false);
-    }
+    await run(
+      async () => {
+        const id = await newSchoolYear(group.id, { name, period, students: [...students], tasks: [...lists], readable });
+        await ctx.reloadGroups();
+        onClose();
+        ctx.go({ page: "group", groupId: id });
+      },
+      "Could not start the new school year.",
+      { leaving: true }
+    );
   }
 
   return (

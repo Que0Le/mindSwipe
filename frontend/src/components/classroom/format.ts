@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { PartFeedback, PartKey, Question, Task, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
+import type { PartFeedback, PartKey, Question, TaskKind, TaskPart, TaskQuestion, QPart } from "../../types";
 import { PART_LABELS } from "../../answers";
 import { ask, tell } from "../Ask";
 import { guardLeaving } from "../../nav";
@@ -29,12 +29,6 @@ export function whenLabel(dueAt: string): string {
   if (days < 7) return `due ${due.toLocaleDateString("en-GB", { weekday: "long" })}`;
   return `due ${due.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
 }
-
-/** Past its due date: students can no longer answer (the database refuses
- *  2 minutes after it). */
-/** A list students have been given (a copied one may not be yet). */
-export type HandedOut = Task & { startsAt: string };
-export const isHandedOut = (t: Task): t is HandedOut => t.startsAt != null;
 
 /** A copy of the set with `v` added, or removed if it was there. */
 export function toggled<T>(s: Set<T>, v: T): Set<T> {
