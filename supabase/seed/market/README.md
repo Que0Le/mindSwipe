@@ -11,4 +11,7 @@ Needs migration 0038 and the School 1 seed (with `exam9` and `demo`).
        node supabase/seed/market/seed.mjs
 
    Through the app's own calls, as the teachers. Run again: skips what is there.
-   Elsewhere: `SUPABASE_URL`, `SUPABASE_KEY`, `WEBER_PASSWORD`, … per teacher.
+   On the VPS: `SUPABASE_URL`, `SUPABASE_KEY` and `PASSWORDS_FILE`, a copy of
+   `~/mindswipe-passwords.txt` from the VPS ([passwords.mjs](../passwords.mjs)).
+   After step 1 there, run `ssh vps4c8gb 'bash -s' < supabase/seed/passwords.sh`
+   (the new account gets a password, kept from then on).

@@ -41,6 +41,8 @@ Studio is at the same URL (basic auth, user `supabase`, password in the box
   `npm run demo:school1` deletes all app data and accounts and loads it.
   Public sets: `ocp/build.mjs` (OCP Java bank), `tech-bro-1.mjs`,
   `dad-joke-1.mjs`, and `bank/` (a general question bank from open sources).
+  `passwords.sh` gives every account its password from `~/mindswipe-passwords.txt`
+  on the VPS (the same after every reload; [TUNNEL_CF.md](../docs/TUNNEL_CF.md) step 3).
 - `tests/` — SQL tests that end in `rollback` (`npm run test:db`). They bring
   their own schools and people, so they run on any dataset.
 

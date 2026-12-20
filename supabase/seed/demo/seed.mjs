@@ -20,11 +20,12 @@
 //   node supabase/seed/demo/seed.mjs | ssh dev1-u26 'docker exec -i supabase-db psql -U postgres -d postgres'
 //
 // On the VPS: SUPABASE_URL=https://api… SUPABASE_KEY=sb_publishable_…
-// WEBER_PASSWORD=… CLARKE_PASSWORD=… node supabase/seed/demo/seed.mjs | ssh vps… psql …
+// PASSWORDS_FILE=… node supabase/seed/demo/seed.mjs | ssh vps… psql … (see ../passwords.mjs)
 //
 // The media are made offline by tools/ (Windows voices, see tools/README.md).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { passwordFor } from "../passwords.mjs";
 
 const require = createRequire(new URL("../../../frontend/package.json", import.meta.url));
 const { createClient } = require("@supabase/supabase-js");
@@ -239,13 +240,13 @@ async function englishList(sb) {
 const log = (...a) => console.error(...a);
 
 // --- run ---------------------------------------------------------------------------
-const weber = await signIn("weber@school1.demo", process.env.WEBER_PASSWORD ?? "demo1234");
+const weber = await signIn("weber@school1.demo", passwordFor("weber@school1.demo"));
 log("Frau Weber:");
 const demoId = await saveList(weber, await featureList(weber));
 console.log(`update public.question_set set visibility = 'public', published_at = coalesce(published_at, now()) where id = ${Number(demoId)};`);
 log(`  "Demo: Was eine Karte kann" = set ${demoId}, made public by the SQL on stdout`);
 
-const clarke = await signIn("clarke@school1.demo", process.env.CLARKE_PASSWORD ?? "demo1234");
+const clarke = await signIn("clarke@school1.demo", passwordFor("clarke@school1.demo"));
 log("Mr. Clarke:");
 const engId = await saveList(clarke, await englishList(clarke));
 const { data: tasks } = await clarke.from("task").select("id").eq("set_id", engId).eq("group_id", CLASS_9A);

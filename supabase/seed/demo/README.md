@@ -11,8 +11,8 @@
 # dev box (passwords demo1234)
 node supabase/seed/demo/seed.mjs | ssh dev1-u26 'docker exec -i supabase-db psql -U postgres -d postgres'
 
-# VPS: the same, with the API and the teachers' passwords from ~/mindswipe-passwords.txt
-SUPABASE_URL=https://api.… SUPABASE_KEY=sb_publishable_… WEBER_PASSWORD=… CLARKE_PASSWORD=… \
+# VPS: the same, with the API and a copy of ~/mindswipe-passwords.txt (../passwords.mjs)
+SUPABASE_URL=https://api.… SUPABASE_KEY=sb_publishable_… PASSWORDS_FILE=… \
   node supabase/seed/demo/seed.mjs | ssh <vps> 'docker exec -i supabase-db psql -U postgres -d postgres'
 ```
 

@@ -16,8 +16,9 @@
 //
 //   node supabase/seed/market/seed.mjs
 //
-// Elsewhere: SUPABASE_URL=… SUPABASE_KEY=… and <NAME>_PASSWORD=… per teacher.
+// Elsewhere: SUPABASE_URL=… SUPABASE_KEY=… and PASSWORDS_FILE=… (see ../passwords.mjs).
 import { createRequire } from "node:module";
+import { passwordFor } from "../passwords.mjs";
 
 const require = createRequire(new URL("../../../frontend/package.json", import.meta.url));
 const { createClient } = require("@supabase/supabase-js");
@@ -32,7 +33,7 @@ const log = (...a) => console.error(...a);
 async function signIn(name) {
   const email = `${name}@school1.demo`;
   const sb = createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await sb.auth.signInWithPassword({ email, password: process.env[`${name.toUpperCase()}_PASSWORD`] ?? "demo1234" });
+  const { error } = await sb.auth.signInWithPassword({ email, password: passwordFor(email) });
   if (error) throw new Error(`${email}: ${error.message}`);
   return sb;
 }

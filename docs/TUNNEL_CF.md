@@ -148,17 +148,21 @@ docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U supabase_admin -d postgres
 > repo. **Replace the passwords right away, before step 4 makes the API
 > reachable** (below). The app does not contain them; the persona switcher asks.
 
+From the laptop:
+
 ```bash
-(umask 077; : > ~/mindswipe-passwords.txt)
-for u in $(docker exec -i supabase-db psql -At -U postgres -d postgres -c "select email from auth.users where email is not null"); do
-  p=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | cut -c1-24)
-  echo "$u  $p" >> ~/mindswipe-passwords.txt
-  echo "update auth.users set encrypted_password = extensions.crypt('$p', extensions.gen_salt('bf', 10)) where email = '$u';" |
-    docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres
-done
+ssh vps4c8gb 'bash -s' < supabase/seed/passwords.sh
 ```
 
-Run this again after re-running any demo seed.
+It gives every account its password from `~/mindswipe-passwords.txt` on the VPS
+("email  password" per line, letters and digits, readable by its owner only).
+An account not in the file yet gets a random one, added to the file. So the
+passwords stay the same when the data is loaded again: **run it after every
+seed that makes accounts**, and never delete the file.
+
+The seeds that sign in through the API (`seed/demo`, `seed/market`) read the
+same lines from `PASSWORDS_FILE` ([passwords.mjs](../supabase/seed/passwords.mjs)):
+keep one copy on the laptop, outside the repo, and pass its path.
 
 Finally, make the API reload the schema: `cd /srv/supabase && docker compose restart rest`
 
