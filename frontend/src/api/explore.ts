@@ -2,9 +2,7 @@
 // Keys never reach the browser: practice_set() sends the questions as a task
 // does, and check_practice() grades on the server.
 import type { PartFeedback, PartResponse, PracticeSet, PublicSet, ReactionKind, Reactions } from "../types";
-import { supabase } from "../supabase";
-import { ensureAuth } from "../auth";
-import { asReactions, fail, toFeedback, type DbFeedback } from "./common";
+import { asReactions, rpc, rpcRows, toFeedback, type DbFeedback } from "./common";
 
 interface DbPublicSet {
   id: number;
@@ -22,10 +20,8 @@ interface DbPublicSet {
 
 /** Public sets matching every word of `query` (all of them when empty), most practised first. */
 export async function exploreSets(query: string): Promise<PublicSet[]> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("explore_sets", { p_query: query, p_limit: 40 });
-  if (error) fail(error, "Searching");
-  return ((data ?? []) as DbPublicSet[]).map((r) => ({
+  const rows = await rpcRows<DbPublicSet>("explore_sets", { p_query: query, p_limit: 40 }, "Searching");
+  return rows.map((r) => ({
     id: r.id,
     title: r.title,
     description: r.description,
@@ -42,10 +38,8 @@ export async function exploreSets(query: string): Promise<PublicSet[]> {
 
 /** The most used tags of public sets. */
 export async function exploreTags(): Promise<{ tag: string; sets: number }[]> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("explore_tags", { p_limit: 16 });
-  if (error) fail(error, "Loading tags");
-  return ((data ?? []) as { tag: string; sets: number }[]).map((t) => ({ tag: t.tag, sets: Number(t.sets) }));
+  const rows = await rpcRows<{ tag: string; sets: number }>("explore_tags", { p_limit: 16 }, "Loading tags");
+  return rows.map((t) => ({ tag: t.tag, sets: Number(t.sets) }));
 }
 
 interface DbPracticeSet {
@@ -61,10 +55,7 @@ interface DbPracticeSet {
 
 /** A set to practise, or null if it is not public (and not the caller's). */
 export async function getPracticeSet(setId: number): Promise<PracticeSet | null> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("practice_set", { p_set: setId });
-  if (error) fail(error, "Loading the set");
-  const r = data as DbPracticeSet | null;
+  const r = await rpc<DbPracticeSet | null>("practice_set", { p_set: setId }, "Loading the set");
   if (!r) return null;
   return {
     id: r.id,
@@ -83,19 +74,15 @@ export async function checkPractice(
   setId: number,
   answers: { partId: number; response: PartResponse }[]
 ): Promise<PartFeedback[]> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("check_practice", {
-    p_set: setId,
-    p_answers: answers.map((a) => ({ part_id: a.partId, response: a.response })),
-  });
-  if (error) fail(error, "Checking your answers");
-  return ((data ?? []) as DbFeedback[]).map(toFeedback);
+  const rows = await rpcRows<DbFeedback>(
+    "check_practice",
+    { p_set: setId, p_answers: answers.map((a) => ({ part_id: a.partId, response: a.response })) },
+    "Checking your answers"
+  );
+  return rows.map(toFeedback);
 }
 
 /** Set (or with null, clear) one's reaction to a part; the counts after it. */
 export async function reactPart(setId: number, partId: number, kind: ReactionKind | null): Promise<Reactions> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("react_part", { p_set: setId, p_part: partId, p_kind: kind });
-  if (error) fail(error, "Reacting");
-  return asReactions(data as Reactions);
+  return asReactions(await rpc<Reactions>("react_part", { p_set: setId, p_part: partId, p_kind: kind }, "Reacting"));
 }

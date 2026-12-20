@@ -1,9 +1,7 @@
 // The marketplace (docs/MARKETPLACE.md, migration 0038): listings, the euro
 // wallet, buying a licence, selling, and takedown cases for staff.
 import type { PartFeedback, PartResponse, PlayerQuestion } from "../types";
-import { supabase } from "../supabase";
-import { ensureAuth } from "../auth";
-import { fail } from "./common";
+import { rpc } from "./common";
 
 export interface Textbook {
   series?: string;
@@ -164,13 +162,6 @@ const toListing = (r: Row): Listing => ({
   publishedAt: String(r.published_at ?? r.created_at),
   createdAt: String(r.created_at),
 });
-
-async function rpc<T>(fn: string, args: Row | undefined, what: string): Promise<T> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) fail(error, what);
-  return data as T;
-}
 
 /** The caller's wallet (books the demo credit on the first look); null for
  *  people who can't trade (students, visitors). */

@@ -2,8 +2,7 @@
 import type { AnswerType, Choice, PartKey, QSet, Question, SetDraft, Visibility } from "../types";
 import { asAnswerType } from "../answers";
 import { supabase } from "../supabase";
-import { ensureAuth } from "../auth";
-import { currentUserId, fail } from "./common";
+import { currentUserId, query, queryRows, rpc } from "./common";
 import { partPayload } from "./rows";
 
 interface DbSet {
@@ -51,20 +50,19 @@ function toQSet(r: DbSet, uid: string | null): QSet {
 
 /** Our templates and the caller's own sets. */
 export async function getLibrary(): Promise<QSet[]> {
-  await ensureAuth();
   const uid = await currentUserId();
-  const { data, error } = await supabase.from("question_set").select(SET_COLS).order("title");
-  if (error) fail(error, "Loading the library");
-  return ((data ?? []) as unknown as DbSet[]).map((r) => toQSet(r, uid));
+  const rows = await queryRows<DbSet>(() => supabase.from("question_set").select(SET_COLS).order("title"), "Loading the library");
+  return rows.map((r) => toQSet(r, uid));
 }
 
 /** One set of the library; null when it is gone or not visible to the caller. */
 export async function getSet(setId: number): Promise<QSet | null> {
-  await ensureAuth();
   const uid = await currentUserId();
-  const { data, error } = await supabase.from("question_set").select(SET_COLS).eq("id", setId).maybeSingle();
-  if (error) fail(error, "Loading the list");
-  return data ? toQSet(data as unknown as DbSet, uid) : null;
+  const r = await query<DbSet | null>(
+    () => supabase.from("question_set").select(SET_COLS).eq("id", setId).maybeSingle(),
+    "Loading the list"
+  );
+  return r ? toQSet(r, uid) : null;
 }
 
 interface DbPart {
@@ -80,16 +78,18 @@ interface DbPart {
 
 /** A set's questions with their parts and keys (teachers only, by RLS). */
 export async function getSetQuestions(setId: number): Promise<Question[]> {
-  await ensureAuth();
-  const { data, error } = await supabase
-    .from("question_set_item")
-    .select("position, question(id, text, topic, question_part(id,position,prompt,answer_type,choices,key,solution,points))")
-    .eq("set_id", setId)
-    .order("position");
-  if (error) fail(error, "Loading the set");
-  return ((data ?? []) as unknown as {
+  const rows = await queryRows<{
     question: { id: number; text: string; topic: string | null; question_part: DbPart[] } | null;
-  }[])
+  }>(
+    () =>
+      supabase
+        .from("question_set_item")
+        .select("position, question(id, text, topic, question_part(id,position,prompt,answer_type,choices,key,solution,points))")
+        .eq("set_id", setId)
+        .order("position"),
+    "Loading the set"
+  );
+  return rows
     .filter((r) => r.question)
     .map((r) => ({
       id: r.question!.id,
@@ -110,8 +110,7 @@ export async function getSetQuestions(setId: number): Promise<Question[]> {
 }
 
 /** Save the whole set from the editor; returns its id. */
-export async function saveSet(tenantId: number, draft: SetDraft): Promise<number> {
-  await ensureAuth();
+export function saveSet(tenantId: number, draft: SetDraft): Promise<number> {
   const payload = {
     id: draft.id ?? null,
     tenant_id: tenantId,
@@ -127,54 +126,29 @@ export async function saveSet(tenantId: number, draft: SetDraft): Promise<number
       parts: q.parts.map(partPayload),
     })),
   };
-  const { data, error } = await supabase.rpc("save_set", { p: payload });
-  if (error) fail(error, "Saving the set");
-  return data as number;
+  return rpc<number>("save_set", { p: payload }, "Saving the set");
 }
 
 /** Who can find the list (owner only; the server refuses an unfinished list). */
 export async function setVisibility(setId: number, visibility: Visibility): Promise<{ visibility: Visibility; publishedAt: string | null }> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("set_visibility", { p_set: setId, p_visibility: visibility });
-  if (error) fail(error, "Sharing the list");
-  const r = data as { visibility: Visibility; published_at: string | null };
+  const r = await rpc<{ visibility: Visibility; published_at: string | null }>(
+    "set_visibility",
+    { p_set: setId, p_visibility: visibility },
+    "Sharing the list"
+  );
   return { visibility: r.visibility, publishedAt: r.published_at };
 }
 
-export async function deleteSet(setId: number): Promise<void> {
-  await ensureAuth();
-  const { error } = await supabase.rpc("delete_set", { p_set: setId });
-  if (error) fail(error, "Deleting the set");
-}
+export const deleteSet = (setId: number) => rpc("delete_set", { p_set: setId }, "Deleting the set");
 
-export async function cloneSet(setId: number, tenantId: number): Promise<number> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("clone_set", { p_set: setId, p_tenant: tenantId });
-  if (error) fail(error, "Copying the set");
-  return data as number;
-}
+export const cloneSet = (setId: number, tenantId: number) =>
+  rpc<number>("clone_set", { p_set: setId, p_tenant: tenantId }, "Copying the set");
 
-export async function refreshClone(setId: number): Promise<void> {
-  await ensureAuth();
-  const { error } = await supabase.rpc("refresh_clone", { p_set: setId });
-  if (error) fail(error, "Updating the copy");
-}
+export const refreshClone = (setId: number) => rpc("refresh_clone", { p_set: setId }, "Updating the copy");
 
-export async function setFromQuestions(tenantId: number, title: string, questionIds: number[]): Promise<number> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("set_from_questions", {
-    p_tenant: tenantId,
-    p_title: title,
-    p_questions: questionIds,
-  });
-  if (error) fail(error, "Saving the set");
-  return data as number;
-}
+export const setFromQuestions = (tenantId: number, title: string, questionIds: number[]) =>
+  rpc<number>("set_from_questions", { p_tenant: tenantId, p_title: title, p_questions: questionIds }, "Saving the set");
 
 /** Copy picked questions onto the end of one of my lists; returns how many. */
-export async function addToSet(setId: number, questionIds: number[]): Promise<number> {
-  await ensureAuth();
-  const { data, error } = await supabase.rpc("add_to_set", { p_set: setId, p_questions: questionIds });
-  if (error) fail(error, "Adding the questions");
-  return data as number;
-}
+export const addToSet = (setId: number, questionIds: number[]) =>
+  rpc<number>("add_to_set", { p_set: setId, p_questions: questionIds }, "Adding the questions");

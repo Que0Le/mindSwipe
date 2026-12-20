@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../supabase";
 import { ensureAuth } from "../auth";
+import { rpc } from "./common";
 
 export interface MediaFile {
   id: string;
@@ -124,18 +125,20 @@ async function upload(
   alt: string,
   extra: { durationMs?: number | null; width?: number; height?: number }
 ): Promise<string> {
-  const { data, error } = await supabase.rpc("add_media", {
-    p_tenant: tenantId,
-    p_kind: kind,
-    p_mime: mime,
-    p_bytes: body.size,
-    p_duration_ms: extra.durationMs ?? null,
-    p_ext: ext,
-    p_width: extra.width ?? null,
-    p_height: extra.height ?? null,
-  });
-  if (error) throw new Error(error.message);
-  const made = data as { id: string; path: string };
+  const made = await rpc<{ id: string; path: string }>(
+    "add_media",
+    {
+      p_tenant: tenantId,
+      p_kind: kind,
+      p_mime: mime,
+      p_bytes: body.size,
+      p_duration_ms: extra.durationMs ?? null,
+      p_ext: ext,
+      p_width: extra.width ?? null,
+      p_height: extra.height ?? null,
+    },
+    "Saving the file"
+  );
   const up = await supabase.storage.from("media").upload(made.path, body, { contentType: mime, upsert: false });
   if (up.error) throw new Error(`Upload failed: ${up.error.message}`);
   return `![${alt}](media:${made.id})`;
