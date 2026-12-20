@@ -1,0 +1,129 @@
+# Quadratic functions you can see: build plan
+
+Status: **plan** (2026-12-21). For the [first classroom test](CLASSTEST.md) and for
+students practising quadratic functions on their own.
+
+**Why:** a parabola is a picture. Students who see the graph move while the
+numbers change understand the vertex form much faster than from the formula alone.
+The `/graph` page already shows this on the projector ([GRAPH.md](GRAPH.md)); this
+plan brings it into the questions themselves.
+
+Three pieces, in this order. Each one is useful on its own.
+
+## 1. One list of 12–20 questions, checked by hand
+
+No new code. Ready for the first lesson even if nothing else is built.
+
+- Start from the 37 quadratic questions in `supabase/seed/exam9` (t04, t05). Pick
+  about 15 on the five skills below, three levels each, easy to hard.
+- Simple German at Klasse 9 level; answers are numbers or choices (no typed formulas,
+  see [CLASSTEST.md](CLASSTEST.md)).
+- Every wrong choice is a **typical mistake** with its own hint ("Check the sign in
+  the bracket").
+- A script recomputes every key; then a teacher checks each question by hand.
+- Each question gets a **skill** and a **level** (1–3), written in the seed file for
+  now. Today only lists have tags (`0027`), not single questions, so storing them in
+  the database waits for the migration in 3. Step 4 builds on them.
+
+| Skill | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Read off the vertex | $(x - 2)^2 + 1$ | $-2(x + 3)^2 - 4$ | from a word problem |
+| Shift and stretch | "3 to the right" → formula | two moves at once | which $a$: wider, narrower, flipped |
+| Vertex ↔ standard form | multiply out | complete the square, $a = 1$ | complete the square, $a \ne 1$ |
+| Zeros | from $(x - 2)(x + 4)$ | from the vertex form | how many zeros, and why |
+| Word problems | read off the highest point | when is it at height … | find the formula from the story |
+
+Done when: the list is on the dev box and the VPS, a teacher has checked it, and
+it runs as a live practice.
+
+## 2. Graphs in questions
+
+### 2a. Show a graph (GRAPH.md step 4, frontend only)
+
+The ` ```graph ` block, as on `/graph`, inside a question's text, its choices and
+its solution. Still pictures at first.
+
+- "Which formula belongs to this parabola?" with one graph and four formulas.
+- "Which graph belongs to $f(x) = -(x - 1)^2 + 3$?" with four small graphs as choices.
+- In the solution: **the student's mistake drawn next to the right parabola**
+  (dashed, labelled). This is the moment that teaches most.
+
+Watch out: on a phone a still graph must never catch the swipe to the next question.
+
+### 2b. Answer by moving the graph (GRAPH.md step 5, one migration)
+
+New answer type `graph`: the student drags the parabola (or uses the sliders) until
+it matches. The answer is the numbers, e.g. `{"a": 1, "d": 3, "e": -2}`.
+
+- "Move the normal parabola 3 to the right and 2 down."
+- "Make the parabola pass through $(1 \mid 0)$ and $(5 \mid 0)$."
+- "Move it so that it has no zeros." (more than one right answer: the key is a rule,
+  `e > 0` with `a > 0`, not a single point)
+
+Database: `part_correct` and `key_is_complete` (migration `0026`) learn `graph`, and
+so do the trap hints (`trap_note`, `0040`). These are shared by homework, practice
+and live practice, so all three get it at once. The numbers snap to the graph's
+`step`, so a right answer is an exact match; no tolerance needed.
+Test right, wrong, a typical mistake, and hostile answers (text, huge numbers,
+missing or extra fields).
+
+Live practice board: counts per answer as today ("8 moved it to $(3 \mid -2)$,
+5 to $(-3 \mid -2)$"), and on request the class's answers as faint parabolas on one
+graph. That picture alone is a good discussion for the whole class.
+
+## 3. Questions with changing numbers: 30 checked templates
+
+Option C in [VARIANTS.md](VARIANTS.md): the variants are made and checked **in
+advance**, so a student never sees a broken one and grading stays as it is.
+
+- A template is a small JavaScript file in `supabase/seed/qf/`: the rules for the
+  numbers (ranges or hand-picked lists), the text, the key, the typical mistakes,
+  the worked solution, and the graph block.
+- A script makes 30 variants per template and **checks each one**: the key is
+  recomputed, numbers are "nice" (whole, or halves where the level allows), no wrong
+  choice equals the key, no two choices are equal, the formula renders, the graph
+  fits its window. A failing variant stops the build.
+- Fairness: all variants of one template are the same kind of case (same number of
+  zeros, same signs), see VARIANTS.md.
+- 5 skills × 3 levels × 2 templates = 30 templates, about 900 questions.
+
+Database (one migration): a question can have variants; a student gets one variant
+per run and **New numbers** gives the next. Only the first try at each variant counts.
+
+**Decision to make:** in a *live practice* everyone should probably see **the same
+numbers**, so the board can compare and the class can discuss one answer. Changing
+numbers then belong to practice alone, at home or after the lesson. To check with the
+teachers.
+
+## 4. Then: the next question by level
+
+**Very much needed**, and it builds on the tags from 1 and the templates from 3. Rules
+in [CLASSTEST.md](CLASSTEST.md): three right in a row, one level up; two wrong, one
+level down; always say why.
+
+It is related to, but not the same as, **content suggestions**:
+
+| | Next question by level | Suggest what to practise next |
+|---|---|---|
+| When | during practice, after every answer | after a list or a lesson |
+| Picks | the next question within one skill | the next skill or list |
+| Who decides | the app, by fixed rules | the app suggests; the teacher can hand it out |
+| Roadmap | Phase 3, §7 | Phase 3, §7, and *Hand out to individuals* in §4 |
+
+Both need the same thing first: **every question knows its skill and level** (new
+columns on a question, with the migration in 3) **and we know each student's results
+per skill.** So they are one piece of work in two steps:
+first the next question (inside a list), then the suggestion (between lists).
+
+## Order and size
+
+| | Piece | Needs | Size |
+|---|---|---|---|
+| 1 | The checked list | nothing | 1 session + a teacher's check |
+| 2a | Graphs in questions | nothing | 1–2 sessions, frontend only |
+| 2b | Answer by moving the graph | 2a | 2 sessions, one migration |
+| 3 | 30 templates with changing numbers | 2a; 2b for graph answers | 3–4 sessions, one migration |
+| 4 | Next question by level, then suggestions | 1, 3 | 2–3 sessions |
+
+1 and 2a can be done at the same time. Show 1 and 2a to the teachers before
+building 2b and 3: their reaction may change what comes next.

@@ -1,6 +1,6 @@
 # Live practice: the whole class practising together for one lesson
 
-Status: **built, on the dev box** (2026-12-20, migrations `0039`, `0040`). Not on the VPS, not yet
+Status: **built, on the dev box and the VPS** (2026-12-20, migrations `0039`, `0040`). Not yet
 tried with a class. For the [first classroom test](CLASSTEST.md).
 
 **Decided:** one page, *Live practice* (`/join`), open to anyone. Only signed-in teachers
@@ -103,7 +103,7 @@ Limits: 60 students per live practice, 5 open per teacher. With *Check at once* 
    [each school decides](https://www.lehrer-online.de/aktuelles/aktuelle-nachrichten/news/na/handyverbote-an-schulen-die-neuen-regelungen-der-bundeslaender/).
 3. Do the app and its data address open in the school Wi-Fi and on the school's
    Chromebooks? Schools often allow only listed sites.
-4. Put migrations `0039` and `0040` and the app on the VPS. Run them as `supabase_admin`.
+4. ~~Put migrations `0039` and `0040` and the app on the VPS.~~ Done 2026-12-20.
 5. One list of 12–20 questions on the class's topic, every answer checked by hand.
 6. Rehearse with 30 devices behind one address. Every new device gets a hidden account:
    check the sign-in limit on the VPS and the live Cloudflare rule

@@ -580,7 +580,8 @@ years 7–10. Kept generic: nothing specific to one school system.
 - [x] *Follow-up* tab (private): who hasn't finished an open list, who is
       well below the class; progress per student for each list
 - [ ] Student details: daily progress, mastery per topic, trends with reasons
-- [ ] Hand out to individuals, with support / stretch suggestions
+- [ ] Hand out to individuals, with support / stretch suggestions (shares its
+      groundwork with *Suggest what to practise next* in §7)
 - [ ] "Accept this answer" on the results (a spelling the key missed)
 
 ### 5. Graded tests
@@ -597,26 +598,33 @@ years 7–10. Kept generic: nothing specific to one school system.
       buy an individual licence with an on-platform euro balance (100 € demo
       credit, 10 % fee, no money in or out), declaration, reports and staff
       takedown (migration 0038). See [MARKETPLACE.md](MARKETPLACE.md)
-- [ ] Marketplace on the VPS (after review)
+- [x] Marketplace on the VPS, with its demo data (2026-12-20)
 - [ ] Later: top-up and payouts, buying through the school, school allowances
 
 ### 7. First classroom test
-Concept and targets: [CLASSTEST.md](CLASSTEST.md).
+Concept and targets: [CLASSTEST.md](CLASSTEST.md). Plan for the quadratic-function
+pieces (the list, graphs in questions, templates): [QUADRATIC.md](QUADRATIC.md).
 - [x] Interactive graph with a demo page for the projector, `/graph`: [GRAPH.md](GRAPH.md)
 - [ ] Show `/graph` to the teachers and write down their reaction
-- [ ] Questions answered by moving the graph
+- [ ] Graphs in questions, choices and solutions (QUADRATIC.md 2a)
+- [ ] Questions answered by moving the graph (QUADRATIC.md 2b)
 - [ ] Questions with changing numbers: 30 checked templates on linear or
-      quadratic functions
+      quadratic functions (QUADRATIC.md 3)
 - [x] Live practice, first called Join group ([JOIN.md](JOIN.md), migrations `0039`, `0040`): join by QR or typed code with
       a short name; the teacher's live list, rename in place, remove; names gone while
       *Presenting*; *Check at once* or *Check together*; what the class answered, on
-      request also on students' devices. On the dev box
-- [ ] Live practice on the VPS
+      request also on students' devices
+- [x] Live practice on the VPS (2026-12-20)
 - [ ] Accept a lesson into one's own history ([JOIN.md](JOIN.md), *Later*)
 - [ ] Ask the school: short real names with answers, kept 14 days
-- [ ] Put together one list of 12–20 questions on quadratic functions
-- [ ] Next question by level, with the reason shown
-- [ ] Suggest what to practise next: to the class, and to each student on their device
+- [ ] Put together one list of 12–20 questions on quadratic functions, checked
+      by hand (QUADRATIC.md 1)
+- [ ] **Very much needed:** next question by level, with the reason shown
+      (QUADRATIC.md 4)
+- [ ] **Very much needed:** suggest what to practise next, to the class and to each
+      student on their device. Same groundwork as the item above (skill and level per
+      question, results per skill); the teacher's side is *Hand out to individuals*
+      in §4
 - [ ] Rehearsal with 30 devices behind one IP address
 
 ### 8. MSA preparation (investigation)
