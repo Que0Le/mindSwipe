@@ -1,2 +1,4 @@
 deploy/watch/** text eol=lf
 deploy/backup/** text eol=lf
+# Shell scripts run on Linux (the VPS, the dev box): keep LF on every checkout.
+*.sh text eol=lf
