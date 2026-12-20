@@ -164,7 +164,7 @@ body {
   flex: 1;
   min-width: 12px;
 }
-.topbar-graph {
+.topbar-link {
   flex: none;
   display: flex;
   align-items: center;
@@ -179,7 +179,7 @@ body {
   font-size: 14px;
   text-decoration: none;
 }
-.topbar-graph:hover {
+.topbar-link:hover {
   background: var(--surface-2);
 }
 .topbar .persona {
@@ -192,7 +192,7 @@ body {
     padding: 0 10px;
   }
   .topbar.has-nav .brand-long,
-  .topbar.has-nav .topbar-graph span,
+  .topbar.has-nav .topbar-link span,
   .topbar.has-nav .persona-name {
     display: none;
   }
@@ -203,6 +203,7 @@ body {
     margin: 0 8px 0 12px;
   }
   .topbar.has-nav .topbar-nav {
+    flex: 1 1 auto; /* short navigation: the person stays at the right edge */
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
     padding-right: 20px;

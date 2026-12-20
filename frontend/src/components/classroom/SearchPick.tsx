@@ -14,6 +14,8 @@ interface Props<T> {
   /** Shown when nothing matches. */
   empty: string;
   disabled?: boolean;
+  /** The button's word. */
+  action?: string;
   onAdd: (item: T) => void;
 }
 
@@ -21,7 +23,7 @@ const MAX_HITS = 12;
 
 /** A search box with a dropdown of matches and an Add button. Enter or Add
  *  takes the picked item, or the only match if there is just one. */
-export default function SearchPick<T>({ items, label, text, extra, sub, keyOf, empty, disabled, onAdd }: Props<T>) {
+export default function SearchPick<T>({ items, label, text, extra, sub, keyOf, empty, disabled, action = "Add", onAdd }: Props<T>) {
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<T | null>(null);
   const [focus, setFocus] = useState(false);
@@ -58,7 +60,11 @@ export default function SearchPick<T>({ items, label, text, extra, sub, keyOf, e
             setQ(e.target.value);
             setPicked(null);
           }}
-          onKeyDown={(e) => e.key === "Enter" && add()}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault(); // or the same press confirms the question onAdd may ask
+            add();
+          }}
         />
         {focus && !picked && q.trim() && (
           <div className="cls-search-hits" role="listbox">
@@ -83,7 +89,7 @@ export default function SearchPick<T>({ items, label, text, extra, sub, keyOf, e
         )}
       </div>
       <button className="btn-secondary" disabled={disabled || !target} onClick={add}>
-        Add
+        {action}
       </button>
     </>
   );

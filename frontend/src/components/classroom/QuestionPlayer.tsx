@@ -28,6 +28,11 @@ export interface PlayerProps {
   totalPoints: number;
   /** What the server said about answered parts, by part id. */
   feedback: Record<number, PartFeedback>;
+  /** Answers are only sent, not checked (Join group, check together): what was
+   *  sent, by part id. It can still be changed; the button says Submit. */
+  submitted?: Record<number, PartResponse>;
+  /** Under a question, e.g. what the class answered. */
+  after?: (q: PlayerQuestion) => ReactNode;
   /** Read-only: answers can no longer be sent. */
   closed?: boolean;
   /** Shown above the first question (e.g. why it is closed). */
@@ -53,11 +58,11 @@ export interface PlayerProps {
  *  screen (swipe) or per page (Back / Next), "Check" per question, the
  *  verdict and solution from the server, a summary at the end. */
 export default function QuestionPlayer(props: PlayerProps) {
-  const { questions, feedback, closed = false, draftKey } = props;
+  const { questions, feedback, submitted, closed = false, draftKey } = props;
   const [drafts, setDrafts] = useState<Record<number, PartResponse>>(() =>
     draftKey ? readJson<Record<number, PartResponse>>(draftKey, {}) : {}
   );
-  const firstOpen = () => questions.findIndex((qq) => qq.parts.some((p) => !feedback[p.id]));
+  const firstOpen = () => questions.findIndex((qq) => qq.parts.some((p) => !feedback[p.id] && !submitted?.[p.id]));
   // start at the first question that still has open parts
   const [index, setIndex] = useState(() => {
     const i = firstOpen();
@@ -75,13 +80,13 @@ export default function QuestionPlayer(props: PlayerProps) {
   }, [draftKey, drafts]);
 
   const totals = useMemo(() => {
-    const fbs = Object.values(feedback);
+    const fbs = Object.values(feedback).filter((f) => !f.blank);
     return {
       earned: fbs.reduce((n, f) => n + f.earned, 0),
-      answered: fbs.length,
+      answered: submitted ? Object.keys(submitted).length : fbs.length,
       parts: partCount(questions),
     };
-  }, [feedback, questions]);
+  }, [feedback, submitted, questions]);
 
   // Swipe: open on the current question (the first open one, or after a mode switch).
   useLayoutEffect(() => {
@@ -95,6 +100,8 @@ export default function QuestionPlayer(props: PlayerProps) {
   // a reveal part is always ready: there is nothing to fill in
   const readyParts = (q: PlayerQuestion) =>
     openParts(q).filter((p) => p.type === "reveal" || hasResponse(p.type, drafts[p.id]));
+  // everything sent and nothing changed since: on to the next question
+  const allSent = (q: PlayerQuestion) => readyParts(q).length === 0 && openParts(q).every((p) => submitted?.[p.id]);
   const allReveal = useMemo(() => questions.every((qq) => qq.parts.every((p) => p.type === "reveal")), [questions]);
 
   /** Show question `i` (n: the summary). */
@@ -159,7 +166,7 @@ export default function QuestionPlayer(props: PlayerProps) {
   enterRef.current = () => {
     if (busy || index >= n) return;
     const q = questions[index];
-    if (openParts(q).length === 0) goTo(index + 1);
+    if (allSent(q)) goTo(index + 1);
     else if (readyParts(q).length > 0) void check(q);
   };
   useEffect(() => {
@@ -185,30 +192,39 @@ export default function QuestionPlayer(props: PlayerProps) {
     };
   }, []);
 
-  /** One question with its answer fields and its Check button. */
+  /** Check, Reveal or Submit for a question; nothing once it is answered. */
+  const checkButton = (q: PlayerQuestion) => {
+    const open = openParts(q);
+    if (open.length === 0) return null;
+    const ready = readyParts(q).length;
+    const swipe = mode === "swipe";
+    return (
+      <button
+        className={`btn-primary ${swipe ? "tp-check" : ""} ${swipe && isReveal(open) ? "tp-reveal" : ""}`}
+        disabled={busy || ready === 0}
+        onClick={() => check(q)}
+      >
+        {submitted ? submitLabel(busy, allSent(q)) : checkLabel(busy, ready, open, q.parts.length, swipe ? "Tap to reveal" : "Reveal")}
+      </button>
+    );
+  };
+
+  /** One question with its answer fields. */
   const questionBlock = (q: PlayerQuestion) => {
     const open = openParts(q);
-    const ready = readyParts(q);
     return (
       <div className="tp-q" onKeyDown={(e) => onEnter(e, q)}>
         <QuestionView
           question={q}
-          responses={closed ? {} : drafts}
+          responses={closed ? {} : { ...submitted, ...drafts }}
           feedback={feedback}
           onChange={closed ? undefined : (pid, r) => setDrafts((d) => ({ ...d, [pid]: r }))}
           onReact={props.onReact}
         />
+        {props.after?.(q)}
         {open.length > 0 && props.hint && <p className="tp-paper">{props.hint}</p>}
         {error?.q === q.id && <p className="form-error">{error.text}</p>}
-        {open.length > 0 && mode === "swipe" && (
-          <button
-            className={`btn-primary tp-check ${isReveal(open) ? "tp-reveal" : ""}`}
-            disabled={busy || ready.length === 0}
-            onClick={() => check(q)}
-          >
-            {checkLabel(busy, ready.length, open, q.parts.length, "Tap to reveal")}
-          </button>
-        )}
+        {mode === "swipe" && checkButton(q)}
       </div>
     );
   };
@@ -217,10 +233,12 @@ export default function QuestionPlayer(props: PlayerProps) {
     <div className="tp-summary">
       <h2>
         {totals.answered === totals.parts
-          ? "All done"
-          : `${totals.answered} of ${totals.parts} ${allReveal ? "revealed" : "parts answered"}`}
+          ? submitted
+            ? "All submitted"
+            : "All done"
+          : `${totals.answered} of ${totals.parts} ${submitted ? "parts submitted" : allReveal ? "revealed" : "parts answered"}`}
       </h2>
-      {props.totalPoints > 0 && (
+      {props.totalPoints > 0 && !submitted && (
         <p className="tp-score">
           {totals.earned} of {props.totalPoints} points
         </p>
@@ -240,15 +258,16 @@ export default function QuestionPlayer(props: PlayerProps) {
 
   const dots = (
     <nav className="tp-dots" aria-label="Questions">
-      {questions.map((qq, i) => {
-        const fbs = qq.parts.map((p) => feedback[p.id]);
-        const state = fbs.every(Boolean) ? (fbs.every((f) => f!.correct) ? "right" : "mixed") : fbs.some(Boolean) ? "part" : "";
-        return (
-          <button key={qq.id} className={`tp-dot ${state} ${i === index ? "on" : ""}`} onClick={() => goTo(i)} aria-label={`Question ${qq.no}`}>
-            {qq.no}
-          </button>
-        );
-      })}
+      {questions.map((qq, i) => (
+        <button
+          key={qq.id}
+          className={`tp-dot ${dotState(qq, feedback, submitted)} ${i === index ? "on" : ""}`}
+          onClick={() => goTo(i)}
+          aria-label={`Question ${qq.no}`}
+        >
+          {qq.no}
+        </button>
+      ))}
       <button className={`tp-dot ${index >= n ? "on" : ""}`} onClick={() => goTo(n)} aria-label="Summary">
         ✓
       </button>
@@ -308,18 +327,10 @@ export default function QuestionPlayer(props: PlayerProps) {
                 <button className="btn-secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>
                   ← Back
                 </button>
-                {openParts(questions[index]).length > 0 && (
-                  <button
-                    className="btn-primary"
-                    disabled={busy || readyParts(questions[index]).length === 0}
-                    onClick={() => check(questions[index])}
-                  >
-                    {checkLabel(busy, readyParts(questions[index]).length, openParts(questions[index]), questions[index].parts.length, "Reveal")}
-                  </button>
-                )}
+                {checkButton(questions[index])}
                 {/* always there: a question can be skipped or left half done */}
                 <button
-                  className={openParts(questions[index]).length > 0 ? "btn-secondary" : "btn-primary"}
+                  className={allSent(questions[index]) ? "btn-primary" : "btn-secondary"}
                   onClick={() => goTo(index + 1)}
                 >
                   Next →
@@ -338,6 +349,15 @@ const isReveal = (open: PlayerPart[]) => open.length > 0 && open.every((p) => p.
 
 /** How long a Check may take before the player gives up waiting. */
 const CHECK_TIMEOUT_MS = 15_000;
+
+/** The colour of a question's number: all answered (and right, or not), or begun. */
+function dotState(q: PlayerQuestion, feedback: PlayerProps["feedback"], submitted: PlayerProps["submitted"]): string {
+  const fbs = q.parts.map((p) => feedback[p.id]);
+  if (fbs.every(Boolean)) return fbs.every((f) => f.correct) ? "right" : "mixed";
+  return fbs.some(Boolean) || q.parts.every((p) => submitted?.[p.id]) ? "part" : "";
+}
+
+const submitLabel = (busy: boolean, sent: boolean) => (busy ? "Submitting…" : sent ? "Submitted ✓" : "Submit");
 
 /** The Check button's text. With several parts and none filled in, it names
  *  the parts still to answer ("Answer b to check"), so a disabled button says why. */

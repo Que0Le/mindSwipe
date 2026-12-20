@@ -121,6 +121,9 @@
   gap: 12px;
   text-align: left;
 }
+.explore-entry + .explore-entry {
+  margin-top: 8px;
+}
 .explore-entry small {
   display: block;
   color: var(--muted);

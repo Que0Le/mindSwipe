@@ -7,7 +7,7 @@ import { isClassPath } from "./components/classroom/routes.ts";
 // position `i`, so a Back that would lose unsaved work can be undone.
 
 /** The page an address shows. */
-export type View = "dashboard" | "class" | "task" | "explore" | "market" | "graph" | "settings";
+export type View = "dashboard" | "class" | "task" | "explore" | "market" | "graph" | "join" | "settings";
 
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
@@ -18,6 +18,7 @@ export function viewOf(path: string): View {
   if (under(path, "/explore")) return "explore";
   if (under(path, "/market")) return "market";
   if (path === "/graph") return "graph";
+  if (under(path, "/join")) return "join";
   if (path === "/settings") return "settings";
   return "dashboard";
 }

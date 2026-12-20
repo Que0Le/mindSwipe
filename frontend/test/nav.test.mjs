@@ -43,7 +43,7 @@ test("every address leads to its view, unknown and old ones home", async () => {
     "/": "dashboard", "/swipe": "dashboard", "/teach": "dashboard", "/graphs": "dashboard", "/task/x": "dashboard",
     "/classes": "class", "/classes/12--7a/lists/4": "class", "/lists/new": "class",
     "/task/45": "task", "/explore": "explore", "/explore/7": "explore", "/explorer": "dashboard",
-    "/market/sales": "market", "/graph": "graph", "/settings": "settings",
+    "/market/sales": "market", "/graph": "graph", "/join": "join", "/join/abc234": "join", "/join/host/5": "join", "/joined": "dashboard", "/settings": "settings",
   };
   for (const [path, view] of Object.entries(views)) assert.equal(viewOf(path), view, path);
   assert.equal(taskIdOf("/task/45"), 45);

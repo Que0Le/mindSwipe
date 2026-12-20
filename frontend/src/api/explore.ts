@@ -4,7 +4,7 @@
 import type { PartFeedback, PartResponse, PracticeSet, PublicSet, ReactionKind, Reactions } from "../types";
 import { supabase } from "../supabase";
 import { ensureAuth } from "../auth";
-import { fail } from "./common";
+import { asReactions, fail, toFeedback, type DbFeedback } from "./common";
 
 interface DbPublicSet {
   id: number;
@@ -78,18 +78,6 @@ export async function getPracticeSet(setId: number): Promise<PracticeSet | null>
   };
 }
 
-interface DbFeedback {
-  part_id: number;
-  response: { value?: string; choices?: string[] };
-  correct: boolean;
-  earned: number;
-  points: number;
-  key: string | string[] | null;
-  solution: string | null;
-  trap: string | null;
-  reactions?: Reactions;
-}
-
 /** Grade practice answers; feedback for the parts sent (blank ones are skipped). */
 export async function checkPractice(
   setId: number,
@@ -101,21 +89,7 @@ export async function checkPractice(
     p_answers: answers.map((a) => ({ part_id: a.partId, response: a.response })),
   });
   if (error) fail(error, "Checking your answers");
-  return ((data ?? []) as DbFeedback[]).map((r) => ({
-    partId: r.part_id,
-    response: r.response,
-    correct: r.correct,
-    earned: Number(r.earned),
-    points: r.points,
-    key: r.key,
-    solution: r.solution,
-    trap: r.trap,
-    reactions: r.reactions ? asReactions(r.reactions) : undefined,
-  }));
-}
-
-function asReactions(r: Reactions): Reactions {
-  return { groan: Number(r.groan), lol: Number(r.lol), heard: Number(r.heard), mine: r.mine ?? null };
+  return ((data ?? []) as DbFeedback[]).map(toFeedback);
 }
 
 /** Set (or with null, clear) one's reaction to a part; the counts after it. */

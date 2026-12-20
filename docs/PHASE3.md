@@ -152,7 +152,8 @@ device cannot be prevented by the app.
   add anyone at the school (students as students, staff as co-teachers), new
   students with a user name and password, remove (the account and answers stay).
   A class keeps at least one teacher. QR device pairing was considered and
-  dropped (2026-11-30): students keep user name and password.
+  dropped (2026-11-30): students keep user name and password. Joining one
+  lesson by QR code is something else: it opens no account ([JOIN.md](JOIN.md)).
 - *Follow-up* tab (private, with names) replaces "needs attention" on the home
   screen, which now shows nothing about students. Neutral name on purpose: the
   tab bar is visible when projecting. A class always opens on *Exercise lists*.

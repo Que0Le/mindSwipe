@@ -11,8 +11,8 @@ interface Props {
    *  the person: set off from the logo by a divider. */
   nav?: ReactNode;
   navLabel?: string;
-  /** The graph page itself: no button that leads to it. */
-  onGraphPage?: boolean;
+  /** The page itself: no link that leads to it. */
+  here?: "graph" | "join";
 }
 
 /** A link that stays in the app; a new tab or window is left to the browser. */
@@ -23,10 +23,10 @@ const inApp = (go: () => void) => (e: MouseEvent) => {
 };
 
 /** The bar on top of the home page, the classroom and Explore: the logo (a
- *  link home), the page's navigation, the graph page, and who is signed in, so
+ *  link home), the page's navigation, Join group, the graph page, and who is signed in, so
  *  that never goes out of view. */
-export default function TopBar({ onHome, nav, navLabel, onGraphPage }: Props) {
-  const { onGraph } = usePersonaActions();
+export default function TopBar({ onHome, nav, navLabel, here }: Props) {
+  const { onGraph, onJoin } = usePersonaActions();
   return (
     <header className={`topbar ${nav ? "has-nav" : ""}`}>
       <a
@@ -52,8 +52,17 @@ export default function TopBar({ onHome, nav, navLabel, onGraphPage }: Props) {
         </>
       )}
       <span className="topbar-space" />
-      {!onGraphPage && (
-        <a className="topbar-graph" href="/graph" aria-label="Graph" title="Graph of a function" onClick={inApp(onGraph)}>
+      {here !== "join" && (
+        <a className="topbar-link" href="/join" aria-label="Join group" title="Join group" onClick={inApp(onJoin)}>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+            <circle cx="7.5" cy="7" r="3" />
+            <path d="M2 17c0-3.5 2.3-5.5 5.5-5.5S13 13.5 13 17M15.5 6v6M12.5 9h6" />
+          </svg>
+          <span>Join group</span>
+        </a>
+      )}
+      {here !== "graph" && (
+        <a className="topbar-link" href="/graph" aria-label="Graph" title="Graph of a function" onClick={inApp(onGraph)}>
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
             <path d="M3 2v15h15" strokeWidth="1.5" />
             <path d="M6 4c2 12 8 12 10 0" strokeWidth="2" />

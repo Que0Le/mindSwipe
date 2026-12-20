@@ -8,6 +8,7 @@ import { usePresenting } from "./usePresenting";
 import { dayLabel, NAMES_WARNING } from "./format";
 import { errText } from "../../errors";
 import { restoreGroup } from "../../api";
+import Switch from "../Switch";
 import Kebab from "./Kebab";
 import SubjectSwitch, { useSubject } from "./SubjectSwitch";
 import { ArchiveDialog, NewYearDialog, RenameDialog } from "./GroupDialogs";
@@ -85,16 +86,7 @@ export default function GroupPage({ ctx, group, tab }: Props) {
           </span>
         )}
         <span className="cls-grow" />
-        <button
-          className={`cls-present ${presenting ? "on" : ""}`}
-          role="switch"
-          aria-checked={presenting}
-          title="For the projector: no Follow-up, answers hidden, larger text"
-          onClick={() => setPresenting(!presenting)}
-        >
-          <span className="cls-knob" />
-          Presenting
-        </button>
+        <Switch on={presenting} label="Presenting" title="For the projector: no Follow-up, answers hidden, larger text" onChange={setPresenting} />
         {!presenting && (
           <Kebab
             label="Class menu"

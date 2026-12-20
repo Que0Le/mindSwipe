@@ -64,7 +64,7 @@ export function groupAnswers(
  *  how many got the whole part right. */
 export function countChoices(
   choices: { id: string }[],
-  answers: GivenAnswer[]
+  answers: Pick<GivenAnswer, "response" | "correct">[]
 ): { choices: { id: string; count: number }[]; allCorrect: number } {
   return {
     choices: choices.map((c) => ({

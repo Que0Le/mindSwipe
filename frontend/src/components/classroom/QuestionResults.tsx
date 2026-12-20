@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from "react";
-import type { AnswerType, PartKey, TaskAnswer, TaskPart, TaskQuestion } from "../../types";
+import type { AnswerType, PartKey, PlayerPart, TaskAnswer, TaskPart, TaskQuestion } from "../../types";
 import { countChoices, groupAnswers } from "../../answerStats";
 import RichText from "../RichText";
-import { partKeyText } from "./format";
+import { LETTERS, partKeyText } from "./format";
 
-export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 /** Number answers listed before "+ n more". */
 const SHOW_ROWS = 5;
 
@@ -28,7 +27,6 @@ interface Props {
  *  the class's answers under each part, per choice or the numbers and words
  *  given in the order they came in, the right ones marked. No names. */
 export default function QuestionResults({ question: q, answers, keys, students, shown, onToggle, menu }: Props) {
-  const single = q.parts.length === 1;
   const button = (p: TaskPart) => (
     <AnswersButton
       count={answers.get(p.id)?.length ?? 0}
@@ -39,15 +37,41 @@ export default function QuestionResults({ question: q, answers, keys, students, 
     />
   );
   return (
+    <QuestionFrame question={q} parts={q.parts} shown={shown} menu={menu} button={button}>
+      {(p) =>
+        p.type !== "choice" ? (
+          shown && <TypedRows type={p.type} answers={answers.get(p.id) ?? []} />
+        ) : (
+          <ChoiceRows part={p} answers={answers.get(p.id) ?? []} correct={keys.get(p.id)?.key.correct ?? []} shown={shown} />
+        )
+      }
+    </QuestionFrame>
+  );
+}
+
+/** A question and its parts as the teacher's pages lay them out: the button at
+ *  the right of each part (of the question, when it has just one), the part's
+ *  answers below it. */
+export function QuestionFrame<P extends PlayerPart>(props: {
+  question: { no: number; text: string };
+  parts: P[];
+  shown: boolean;
+  menu?: ReactNode;
+  button: (p: P) => ReactNode;
+  children: (p: P) => ReactNode;
+}) {
+  const { question: q, parts, shown, menu, button, children } = props;
+  const single = parts.length === 1;
+  return (
     <div className={`cls-res ${shown ? "shown" : ""}`}>
       <div className="cls-res-body">
         <div className="cls-res-line">
           <span>
             <span className="cls-qno">{q.no}.</span> <RichText text={q.text} />
           </span>
-          {single && button(q.parts[0])}
+          {single && button(parts[0])}
         </div>
-        {q.parts.map((p) => (
+        {parts.map((p) => (
           <div className="cls-res-part" key={p.id}>
             {single ? (
               p.prompt && <RichText text={p.prompt} />
@@ -59,11 +83,7 @@ export default function QuestionResults({ question: q, answers, keys, students, 
                 {button(p)}
               </div>
             )}
-            {p.type !== "choice" ? (
-              shown && <TypedRows type={p.type} answers={answers.get(p.id) ?? []} />
-            ) : (
-              <ChoiceRows part={p} answers={answers.get(p.id) ?? []} correct={keys.get(p.id)?.key.correct ?? []} shown={shown} />
-            )}
+            {children(p)}
           </div>
         ))}
       </div>
@@ -73,7 +93,7 @@ export default function QuestionResults({ question: q, answers, keys, students, 
 }
 
 /** "12 of 27" with an eye: click to show or hide which answer is right. */
-function AnswersButton(props: { count: number; students: number; shown: boolean; keyText: string; onClick: () => void }) {
+export function AnswersButton(props: { count: number; students: number; shown: boolean; keyText: string; onClick: () => void }) {
   const { count, students, shown, keyText, onClick } = props;
   return (
     <button

@@ -12,6 +12,9 @@ export const KIND_LABEL: Record<TaskKind, string> = {
 
 export const DAY = 86_400_000;
 
+/** Choices by position: A, B, C … */
+export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
 function startOfDay(d: Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 }
@@ -110,7 +113,7 @@ export function keyFeedback(q: Question, tq: TaskQuestion): Record<number, PartF
 }
 
 /** A handed-out part's key, from the keys by part id. */
-export function partKeyText(p: TaskPart, keys: Map<number, { key: PartKey }>): string {
+export function partKeyText(p: Pick<TaskPart, "id" | "type" | "choices">, keys: Map<number, { key: PartKey }>): string {
   return keyLabel({ answerType: p.type, choices: p.choices }, keys.get(p.id)?.key ?? {});
 }
 

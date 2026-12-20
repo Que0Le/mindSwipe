@@ -607,10 +607,17 @@ Concept and targets: [CLASSTEST.md](CLASSTEST.md).
 - [ ] Questions answered by moving the graph
 - [ ] Questions with changing numbers: 30 checked templates on linear or
       quadratic functions
-- [ ] Join by QR code with a nickname; the teacher admits
+- [x] Join group ([JOIN.md](JOIN.md), migrations `0039`, `0040`): join by QR or typed code with
+      a short name; the teacher's live list, rename in place, remove; names gone while
+      *Presenting*; *Check at once* or *Check together*; what the class answered, on
+      request also on students' devices. On the dev box
+- [ ] Join group on the VPS
+- [ ] Accept a lesson into one's own history ([JOIN.md](JOIN.md), *Later*)
+- [ ] Ask the school: short real names with answers, kept 14 days
+- [ ] Put together one list of 12–20 questions on quadratic functions
 - [ ] Next question by level, with the reason shown
-- [ ] Teacher's live overview and *Suggest*
-- [ ] Rehearsal with 30 devices behind one IP address (sign-in limits)
+- [ ] Suggest what to practise next: to the class, and to each student on their device
+- [ ] Rehearsal with 30 devices behind one IP address
 
 ### 8. MSA preparation (investigation)
 Findings, risks and gates: [MSA.md](MSA.md). Nothing paid before step 4 there.
@@ -619,6 +626,9 @@ Findings, risks and gates: [MSA.md](MSA.md). Nothing paid before step 4 there.
 - [ ] Lawyer: distance-learning law, pupils' data, school law
 
 ### Before real pupils
+- [ ] **Student passwords:** any teacher at the school can issue a new password
+      for any class login and sign in as that student. Own class only, a password
+      the student chooses, a visible reset, a recovery code ([JOIN.md](JOIN.md))
 - [ ] School approval, data processing agreement, parents informed
 - [ ] Privacy notice and data policy (includes the 14-day access log with IP
       addresses, per-tenant analytics flags and data residency)

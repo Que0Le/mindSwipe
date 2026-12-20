@@ -118,7 +118,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
           );
         }
         return (
-          <div key={p.id} className={`qv-part ${fb ? (fb.correct ? "is-right" : "is-wrong") : ""}`}>
+          <div key={p.id} className={`qv-part ${fb && !fb.blank ? (fb.correct ? "is-right" : "is-wrong") : ""}`}>
             <div className="qv-head">
               {!single && <span className="qv-label">{p.label})</span>}
               <span className="qv-prompt">
@@ -183,7 +183,7 @@ export default function QuestionView({ question, responses, feedback, onChange, 
             {fb && teacher && <TeacherNote p={p} fb={fb} />}
             {fb && !teacher && (
               <div className="qv-feedback">
-                <strong>{fb.correct ? "Right ✓" : partlyRight(p, fb) ? "Partly right ✗ (no points)" : "Not right ✗"}</strong>
+                <strong>{fb.blank ? "Not answered" : fb.correct ? "Right ✓" : partlyRight(p, fb) ? "Partly right ✗ (no points)" : "Not right ✗"}</strong>
                 {!fb.correct && fb.key != null && (
                   <span>
                     {" "}

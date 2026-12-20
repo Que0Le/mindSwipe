@@ -312,7 +312,8 @@ straight at port 8000: that would publish Studio.
 
 - **SSL/TLS → Edge Certificates:** turn on **Always Use HTTPS**.
 - **Security → Rate limiting:** one rule for hostname `api.sapientoria.com` and
-  path starting `/auth/`, for example 20 requests per 10 seconds per IP, then block.
+  path starting `/auth/`, for example 100 requests per 10 seconds per IP, then block.
+  Not lower: a whole class signs in at once from one school address.
 - Leave **Bot Fight Mode** off: it can challenge the app's API calls.
 - Do not add a "Cache Everything" rule for `app.` or `api.`.
 - **Optional private demo:** Zero Trust → Access → Applications → self-hosted,

@@ -3,6 +3,7 @@ import { DEFAULT_FLAGS, type Identity } from "./types";
 import { ensureAuth, getIdentity, signInAs, type Persona } from "./auth";
 import Dashboard from "./components/Dashboard";
 import { lazyPage, PageBoundary } from "./components/lazyPage";
+import { joinRoute } from "./liveGroup";
 import { navigate, okToLeave, taskIdOf, usePath, viewOf } from "./nav";
 import ClassLogin from "./components/ClassLogin";
 import { PersonaActionsContext, type PersonaActions } from "./components/personaActions";
@@ -22,6 +23,8 @@ const Classroom = lazyPage(() => import("./components/classroom/Classroom"));
 const Explore = lazyPage(() => import("./components/explore/Explore"));
 const Market = lazyPage(() => import("./components/market/Market"));
 const GraphPage = lazyPage(() => import("./components/graph/GraphPage"));
+const JoinPage = lazyPage(() => import("./components/live/JoinPage"));
+const HostPage = lazyPage(() => import("./components/live/HostPage"));
 const Settings = lazyPage(() => import("./components/settings/Settings"));
 
 async function switchPersona(p: Persona) {
@@ -50,6 +53,7 @@ export default function App() {
       onClassLogin: () => setClassLogin(true),
       onSettings: () => void openPage("/settings"),
       onGraph: () => void openPage("/graph"),
+      onJoin: () => void openPage("/join"),
     }),
     []
   );
@@ -104,6 +108,14 @@ function Pages() {
         return <Explore onClose={goHome} />;
       case "market":
         return <Market identity={identity} onClose={goHome} onOpenClass={navigate} />;
+      case "join": {
+        const r = joinRoute(path);
+        return r.page === "host" ? (
+          <HostPage key={r.groupId} groupId={r.groupId} onClose={goHome} />
+        ) : (
+          <JoinPage key={r.code ?? ""} code={r.code} identity={identity} onClose={goHome} />
+        );
+      }
       case "settings":
         return <Settings onClose={goHome} />;
       case "task":
@@ -116,6 +128,7 @@ function Pages() {
             onOpenTask={(id) => navigate(`/task/${id}`)}
             onOpenExplore={() => navigate("/explore")}
             onOpenMarket={() => navigate("/market")}
+            onJoinGroup={() => navigate("/join")}
           />
         );
     }

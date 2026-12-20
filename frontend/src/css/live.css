@@ -1,0 +1,300 @@
+/* Join group (components/live, docs/JOIN.md): joining, waiting, the teacher's page. */
+
+.cls-page.jn-page {
+  max-width: 480px;
+}
+.jn-box {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 20px;
+}
+.jn-box h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.jn-box p {
+  margin: 0;
+}
+.jn-box .fld input {
+  width: 100%;
+  box-sizing: border-box;
+  /* 16px and up: an iPhone zooms in on smaller fields */
+  font-size: 18px;
+  padding: 10px 12px;
+}
+.jn-box .fld .jn-code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 24px;
+  letter-spacing: 0.08em;
+}
+.jn-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.jn-teacher {
+  margin-top: 14px;
+}
+.jn-teacher h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.jn-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 4px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.jn-group:hover {
+  background: var(--surface-2);
+}
+.jn-group > span:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.jn-on {
+  color: var(--good-text);
+  font-weight: 600;
+}
+
+/* the student's own name in the player's bar */
+.jn-me {
+  display: block;
+  max-width: 34vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* --- the teacher's page --- */
+.jn-head {
+  flex-wrap: wrap;
+}
+.jn-join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 32px;
+  padding: 20px;
+}
+.jn-join p {
+  margin: 0;
+}
+.jn-qr {
+  display: block;
+  width: min(300px, 100%);
+  height: auto;
+  border-radius: var(--r-box);
+}
+.jn-address {
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.jn-bigcode {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.jn-start > p {
+  margin: 0 0 8px;
+}
+.jn-count {
+  font-size: 22px;
+}
+.jn-students > p {
+  margin: 0 0 6px;
+}
+.jn-students > ul,
+.jn-students .jn-answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.jn-students > ul > li {
+  border-top: 1px solid var(--border);
+}
+.jn-students .jn-answers {
+  margin-bottom: 10px;
+  padding-left: 14px;
+  font-size: 14px;
+}
+.jn-answers li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 0;
+}
+.jn-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 40px;
+}
+/* stays together at the right edge when the line wraps on a phone */
+.jn-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.jn-end .cls-kebab {
+  align-self: center;
+}
+.jn-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.jn-name input {
+  width: 220px;
+  max-width: 100%;
+  padding: 5px 8px;
+  font: inherit;
+}
+.jn-pencil {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  padding: 6px;
+  cursor: pointer;
+}
+.jn-pencil:hover {
+  color: var(--text);
+}
+.jn-help {
+  color: var(--warn-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jn-removed span {
+  margin-left: 10px;
+}
+.jn-right {
+  color: var(--good-text);
+}
+.jn-wrong {
+  color: var(--bad-text);
+}
+
+/* when answers are checked */
+.jn-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+}
+.jn-modes label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: pointer;
+}
+.jn-modes input {
+  accent-color: var(--accent);
+}
+.jn-modes small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.jn-shut {
+  white-space: nowrap;
+}
+
+/* the class under a question, on a student's device */
+.jn-shown {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.jn-shown h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+/* --- what the class answered (ClassAnswers): label, count, bar --- */
+.ca ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.ca-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+.ca-label {
+  overflow-wrap: anywhere;
+}
+.ca-n {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.ca-ok {
+  color: var(--right);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ca-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ca-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--muted);
+  transition: width 0.3s ease;
+}
+.ca-row.right .ca-track > span {
+  background: var(--right);
+}
+.ca-row.off .ca-label {
+  text-decoration: line-through;
+}
+.ca-hide {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-size: 13px;
+}
+.ca > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+}

@@ -21,7 +21,7 @@ Studio is at the same URL (basic auth, user `supabase`, password in the box
 
 ## Folders
 
-- `migrations/` — `0001`–`0033`, applied in order. Run only the new files on an
+- `migrations/` — `0001`–`0040`, applied in order. Run only the new files on an
   existing database. `0019` is the Phase 3 classroom, `0020` edits a handed-out
   exercise list, `0021` adds and removes class members, `0022` archives a
   handed-out list, `0023` refuses answers after the due date, `0024` school
@@ -34,7 +34,9 @@ Studio is at the same URL (basic auth, user `supabase`, password in the box
   authors, `0034` audio and `0035` pictures in questions (private storage
   bucket; run these two as `supabase_admin`, see the top of each file),
   `0036` drops the old feed (posts, attempts, likes, playlists, review and
-  their views).
+  their views), `0037` publishing a list, `0038` the marketplace, `0039`–`0040` Join
+  group ([JOIN.md](../docs/JOIN.md); run both as `supabase_admin`; `0039` sets up a
+  nightly job with `pg_cron`).
 - `seed/` — `school1.mjs` generates the demo school ([DEMO.md](../docs/DEMO.md)):
   `npm run demo:school1` deletes all app data and accounts and loads it.
   Public sets: `ocp/build.mjs` (OCP Java bank), `tech-bro-1.mjs`,

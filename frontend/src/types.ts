@@ -1,4 +1,4 @@
-import type { AnswerType, PartKey } from "./answers";
+import type { AnswerType, PartKey, Response } from "./answers";
 
 export interface Choice {
   id: string;
@@ -197,6 +197,8 @@ export interface PartFeedback {
   points: number;
   key: string | string[] | null;
   solution: string | null;
+  /** Left empty when the teacher checked for everyone (Join group). */
+  blank?: boolean;
   /** Practice only: the wrong answer was the set's trap. The set's note on
    *  why it tempts ("" if none); null or absent otherwise. */
   trap?: string | null;
@@ -242,3 +244,94 @@ export interface PracticeSet {
   totalPoints: number;
   questions: PlayerQuestion[];
 }
+
+/** A teacher's group for one lesson, as its list shows it (migration 0039). */
+export interface LiveGroup {
+  id: number;
+  code: string;
+  createdAt: string;
+  ended: boolean;
+  students: number;
+  /** The exercise list started last. */
+  title: string | null;
+}
+
+/** Someone in a group: the name typed for it, never an account. */
+export interface LiveStudent {
+  id: number;
+  name: string;
+  removed: boolean;
+  joinedAt: string;
+  /** The page is open on their device. */
+  active: boolean;
+}
+
+export interface LiveAnswer {
+  studentId: number;
+  partId: number;
+  response: Response;
+  correct: boolean;
+  /** The teacher keeps it off the students' devices. */
+  hidden: boolean;
+  at: string;
+}
+
+/** The teacher's view of a group: what changes during the lesson. */
+export interface LiveView {
+  id: number;
+  code: string;
+  joiningOpen: boolean;
+  endsAt: string;
+  ended: boolean;
+  /** The server's clock, so times don't depend on this device's. */
+  now: string;
+  taskId: number | null;
+  taskStartedAt: string | null;
+  /** Answers are only sent; the teacher checks for everyone. */
+  together: boolean;
+  /** Students see their results (at once, after the check, or the end). */
+  released: boolean;
+  /** Students see the class's answers. */
+  shown: boolean;
+  students: LiveStudent[];
+  /** To the list on now, in the order they came in. */
+  answers: LiveAnswer[];
+}
+
+/** The exercise list of a group as the player shows it. */
+export interface LiveSet {
+  title: string;
+  totalPoints: number;
+  questions: PlayerQuestion[];
+}
+
+/** Where this device stands in a group. */
+export interface LiveSeat {
+  state: "waiting" | "running" | "ended" | "removed";
+  name: string;
+  taskId: number | null;
+  released: boolean;
+  shown: boolean;
+}
+
+/** A student's answers: graded once released, until then only what was sent. */
+export interface LiveWork {
+  released: boolean;
+  feedback: PartFeedback[];
+  submitted: { partId: number; response: Response }[];
+}
+
+/** What the class answered to a part, as students may see it. */
+export type PartStats =
+  | { partId: number; few: true }
+  | {
+      partId: number;
+      few: false;
+      answered: number;
+      students: number;
+      right: number;
+      /** Times ticked, by choice id. */
+      choices: Record<string, number>;
+      /** Typed answers given more than once, the most common first. */
+      wrong: { text: string; count: number }[];
+    };

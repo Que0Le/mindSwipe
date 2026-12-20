@@ -18,6 +18,7 @@ interface Props {
   /** Public sets to search and practise. */
   onOpenExplore: () => void;
   onOpenMarket: () => void;
+  onJoinGroup: () => void;
 }
 
 // How a student orders their exercise lists; kept on the device.
@@ -58,6 +59,7 @@ export default function Dashboard({
   onOpenTask,
   onOpenExplore,
   onOpenMarket,
+  onJoinGroup,
 }: Props) {
   const isMember = identity.tenantId != null;
   const isStudent = isMember && identity.role === "student";
@@ -149,8 +151,15 @@ export default function Dashboard({
           </h1>
         </section>
 
-        {/* Everyone signed in: public sets to search and practise. */}
+        {/* Everyone: a group in class, public sets to search and practise. */}
         <section className="dash-sec">
+          <button className="tool-card explore-entry" onClick={onJoinGroup}>
+            <span className="tool-ico">👥</span>
+            <span>
+              Join group
+              <small>Practise together in a lesson, no account needed</small>
+            </span>
+          </button>
           <button className="tool-card explore-entry" onClick={onOpenExplore}>
             <span className="tool-ico">🔎</span>
             <span>

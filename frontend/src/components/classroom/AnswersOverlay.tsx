@@ -2,10 +2,9 @@ import { useMemo } from "react";
 import type { ClassGroup, GroupPerson, PartKey, Task, TaskAnswer, TaskQuestion } from "../../types";
 import { getGroupPeople } from "../../api";
 import { byPart, groupAnswers } from "../../answerStats";
-import { LETTERS } from "./QuestionResults";
 import RichText from "../RichText";
 import { useEscape } from "./useEscape";
-import { NAMES_WARNING, partKeyText, pct } from "./format";
+import { LETTERS, NAMES_WARNING, partKeyText, pct } from "./format";
 import { useLoad } from "../useLoad";
 
 /** What an expanded list or an overlay needs: every answer, and the keys. */

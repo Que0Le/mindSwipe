@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Persona } from "../auth";
 
-/** What the top bar (the graph button, the person switcher) can do, set once by App. */
+/** What the top bar (its links, the person switcher) can do, set once by App. */
 export interface PersonaActions {
   onSwitch: (p: Persona) => void;
   /** Open the class-login dialog. */
@@ -10,6 +10,8 @@ export interface PersonaActions {
   onSettings: () => void;
   /** Go to the graph page. */
   onGraph: () => void;
+  /** Go to the Join group page. */
+  onJoin: () => void;
 }
 
 export const PersonaActionsContext = createContext<PersonaActions | null>(null);

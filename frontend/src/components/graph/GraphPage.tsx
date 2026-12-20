@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { navigate } from "../../nav";
+import Switch from "../Switch";
 import TopBar from "../TopBar";
 import GraphView from "./GraphView";
 import { usePresenting } from "../classroom/usePresenting";
@@ -168,7 +169,7 @@ export default function GraphPage({ onClose }: { onClose: () => void }) {
     <div className="cls gp">
       <TopBar
         onHome={onClose}
-        onGraphPage
+        here="graph"
         navLabel="Graph"
         nav={
           <span className="cls-tab on" aria-current="page">
@@ -193,16 +194,7 @@ export default function GraphPage({ onClose }: { onClose: () => void }) {
                 </button>
               ))}
             </div>
-            <button
-              className={`cls-present ${presenting ? "on" : ""}`}
-              role="switch"
-              aria-checked={presenting}
-              title="For the projector: light colours, thick lines, large text"
-              onClick={() => setPresenting(!presenting)}
-            >
-              <span className="cls-knob" />
-              Presenting
-            </button>
+            <Switch on={presenting} label="Presenting" title="For the projector: light colours, thick lines, large text" onChange={setPresenting} />
           </div>
 
           <div className="gp-graph">

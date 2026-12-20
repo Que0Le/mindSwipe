@@ -4,6 +4,11 @@ const PRESENTING_KEY = "mindswipe-presenting";
 /** The page fades out this long, switches, then fades back in (classroom.css). */
 const FADE_MS = 180;
 
+/** The next page with the switch opens with Presenting on. */
+export function startPresenting(): void {
+  sessionStorage.setItem(PRESENTING_KEY, "1");
+}
+
 /** Presenting (on the projector): kept for this browser tab, off at first.
  *  While on, the page uses the light projector colours. Switching fades the
  *  page out and in, so the change of colours and size is not a jump. */

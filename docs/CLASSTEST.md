@@ -9,15 +9,17 @@ whole class practising at their own level within 3 minutes?
 ## The lesson (5 minutes of demo, 15 of practice)
 
 1. **Teacher** shows the idea on the projector with the interactive graph
-   ([GRAPH.md](GRAPH.md)): "What happens if $a$ becomes negative?" Then they tap
-   *Start*, and the board shows a QR code and a short code.
-2. **Students** scan, type a nickname and wait. No account, e-mail or password.
-3. **Teacher** sees the names arrive and taps *Admit all* (or removes one), then
-   closes the door. Only admitted students get questions.
+   ([GRAPH.md](GRAPH.md)): "What happens if $a$ becomes negative?" Then they open
+   *Join group* → *New group*, and the board shows a QR code and a short code.
+2. **Students** scan or type the code, enter a short name ("Michael D.") and wait for
+   the list. No account or password ([JOIN.md](JOIN.md)).
+3. **Teacher** sees the names in a list, changes or removes silly ones, compares the
+   number with the room and closes joining.
 4. **Everyone practises**, one question per screen, each at their own level.
-5. **Teacher** watches the live overview and helps whoever is stuck.
-6. **At home** the same link continues where the student stopped. On another
-   device they enter their personal return code.
+5. **Teacher** sees in the list who needs help; the board shows only how many answered
+   each question. At the end: the hardest question together, with what the class
+   answered. Or *Check together*: students only submit, the teacher checks for
+   everyone.
 
 ## Questions with changing numbers
 
@@ -41,16 +43,16 @@ check, no AI:
 - Start at level 2. Three right in a row: one level up. Two wrong in a row: one
   level down.
 - Three right in a row at level 3: suggest the next skill. Two wrong in a row at
-  level 1: suggest the skill it builds on, and mark the student as *stuck*.
+  level 1: suggest the skill it builds on, and tell the student to ask for help.
 - Always say why: "3 in a row, here is a harder one."
 - Only the first try at each set of numbers counts.
 
 ## What the teacher sees
 
-- **Live:** one row per student, one column per skill: level reached, answers
-  given, *stuck*. Not shown on the projector by default.
-- **Afterwards:** the skills the class found hardest, the most common mistakes,
-  and groups such as "6 students: practise reading the vertex" with a *Suggest* button.
+- **Live:** one line per student: answered, right, *needs help*. Hidden while
+  *Presenting*; the board shows counts per question, and later per skill.
+- **Afterwards:** what the class found hardest, the most common mistakes, and what
+  to practise next. Each student gets their own suggestion on their device.
 - Below 5 answers in a skill it says "not enough answers yet", never a verdict.
 
 ## Content for the test
@@ -84,5 +86,5 @@ parents or exam preparation (see [MSA.md](MSA.md)).
 |---|---|
 | From showing the QR code to 90% of students answering | under 3 minutes |
 | Students with 60–85% right after 15 minutes | at least half |
-| Students who answer again at home, unasked | at least 1 in 5 |
+| Students who answer again at home, unasked (not measured in the first test) | at least 1 in 5 |
 | The teacher wants to use it again | yes, without us asking |
