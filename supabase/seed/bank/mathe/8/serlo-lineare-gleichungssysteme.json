@@ -1,0 +1,322 @@
+[
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "mittel",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/72768",
+    "mod": "Einsetzungsverfahren-Aufgabe als Single-Choice mit Bruch-Distraktoren.",
+    "parts": [
+      {
+        "t": "s",
+        "q": "Löse mit dem Einsetzungsverfahren:\n$$\\begin{aligned} \\text{(I)}\\quad y &= 3x + 4 \\\\ \\text{(II)}\\quad 4y - 3x &= 9 \\end{aligned}$$",
+        "o": [
+          "$\\mathbb{L} = \\{(-\\frac{7}{9} \\mid \\frac{5}{3})\\}$",
+          "$\\mathbb{L} = \\{(\\frac{5}{3} \\mid -\\frac{7}{9})\\}$",
+          "$\\mathbb{L} = \\{(-\\frac{7}{9} \\mid 4)\\}$",
+          "$\\mathbb{L} = \\{(1 \\mid 7)\\}$"
+        ],
+        "a": [
+          0
+        ],
+        "e": "(I) in (II): $4(3x + 4) - 3x = 9 \\Rightarrow 12x + 16 - 3x = 9 \\Rightarrow 9x = -7 \\Rightarrow x = -\\frac{7}{9}$; dann $y = 3 \\cdot \\left(-\\frac{7}{9}\\right) + 4 = \\frac{5}{3}$."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "mittel",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/69585",
+    "mod": "Gleichsetzungs-Aufgabe als Mehrteil (Umformen + Lösung) aufbereitet.",
+    "ctx": "Gegeben ist das System\n$$\\begin{aligned} \\text{(I)}\\quad y - 3x &= 1 \\\\ \\text{(II)}\\quad x + y &= 1 \\end{aligned}$$",
+    "parts": [
+      {
+        "t": "s",
+        "q": "Welche beiden Funktionen entstehen, wenn man beide Gleichungen nach $y$ auflöst?",
+        "o": [
+          "$y = 3x + 1$ und $y = -x + 1$",
+          "$y = 3x - 1$ und $y = x + 1$",
+          "$y = 3x + 1$ und $y = x - 1$",
+          "$y = -3x + 1$ und $y = -x + 1$"
+        ],
+        "a": [
+          0
+        ],
+        "e": "(I) $\\Rightarrow y = 3x + 1$; (II) $\\Rightarrow y = -x + 1$."
+      },
+      {
+        "t": "s",
+        "q": "Wie lautet die Lösungsmenge?",
+        "o": [
+          "$\\mathbb{L} = \\{(0 \\mid 1)\\}$",
+          "$\\mathbb{L} = \\{(1 \\mid 0)\\}$",
+          "$\\mathbb{L} = \\{(0 \\mid 0)\\}$",
+          "$\\mathbb{L} = \\{\\}$"
+        ],
+        "a": [
+          0
+        ],
+        "e": "$3x + 1 = -x + 1 \\Rightarrow 4x = 0 \\Rightarrow x = 0$, $y = 1$."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "schwer",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/69585",
+    "mod": "Als Single-Choice mit Bruch-Distraktoren.",
+    "parts": [
+      {
+        "t": "s",
+        "q": "Löse:\n$$\\begin{aligned} \\text{(I)}\\quad 2y + 5x &= 3 \\\\ \\text{(II)}\\quad x - y &= 1 \\end{aligned}$$",
+        "o": [
+          "$\\mathbb{L} = \\{(\\frac{5}{7} \\mid -\\frac{2}{7})\\}$",
+          "$\\mathbb{L} = \\{(-\\frac{2}{7} \\mid \\frac{5}{7})\\}$",
+          "$\\mathbb{L} = \\{(1 \\mid 0)\\}$",
+          "$\\mathbb{L} = \\{(\\frac{5}{7} \\mid \\frac{2}{7})\\}$"
+        ],
+        "a": [
+          0
+        ],
+        "e": "Aus (II): $y = x - 1$. Einsetzen: $2(x - 1) + 5x = 3 \\Rightarrow 7x = 5 \\Rightarrow x = \\frac{5}{7}$; $y = \\frac{5}{7} - 1 = -\\frac{2}{7}$."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "leicht",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/72472",
+    "mod": "Textaufgabe als Mehrteil (Ansatz + Lösung) aufbereitet.",
+    "ctx": "Auf einer Party sind 30 Kinder. Es sind viermal so viele Mädchen wie Jungen.",
+    "parts": [
+      {
+        "t": "s",
+        "q": "Welches Gleichungssystem beschreibt die Situation ($m$ = Mädchen, $j$ = Jungen)?",
+        "o": [
+          "$m + j = 30$ und $m = 4j$",
+          "$m + j = 30$ und $j = 4m$",
+          "$m - j = 30$ und $m = 4j$",
+          "$m + j = 4$ und $m = 30j$"
+        ],
+        "a": [
+          0
+        ],
+        "e": "Insgesamt 30 Kinder: $m + j = 30$. Viermal so viele Mädchen wie Jungen: $m = 4j$."
+      },
+      {
+        "t": "num",
+        "q": "Wie viele Jungen sind auf der Party?",
+        "val": "6",
+        "tol": "0.001",
+        "e": "$4j + j = 30 \\Rightarrow 5j = 30 \\Rightarrow j = 6$ (und $m = 24$)."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "schwer",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/72788",
+    "mod": "Textaufgabe als Mehrteil mit Entscheidungsfrage am Ende.",
+    "ctx": "Mick kauft 3 Schokoriegel und 2 Eis für 4,80 €. Max kauft 1 Riegel und 2 Eis für 3,00 €.",
+    "parts": [
+      {
+        "t": "num",
+        "q": "Was kostet ein Schokoriegel (in €)?",
+        "val": "0.90",
+        "tol": "0.001",
+        "e": "$(3r + 2e = 4{,}80) - (r + 2e = 3{,}00) \\Rightarrow 2r = 1{,}80 \\Rightarrow r = 0{,}90$"
+      },
+      {
+        "t": "num",
+        "q": "Was kostet ein Eis (in €)?",
+        "val": "1.05",
+        "tol": "0.001",
+        "e": "Aus $r + 2e = 3{,}00$ mit $r = 0{,}90$: $2e = 2{,}10 \\Rightarrow e = 1{,}05$."
+      },
+      {
+        "t": "s",
+        "q": "Stefan hat 1,10 €. Reicht das für ein Eis?",
+        "o": [
+          "Ja, denn 1,05 € < 1,10 €",
+          "Nein, denn ein Eis kostet 1,20 €",
+          "Nein, denn 1,05 € > 1,10 €",
+          "Das lässt sich nicht berechnen"
+        ],
+        "a": [
+          0
+        ],
+        "e": "Ein Eis kostet 1,05 €, und 1,05 € < 1,10 €, also reicht sein Geld (mit 0,05 € Rest)."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "schwer",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/72232",
+    "mod": "Kerzen-Aufgabe als Mehrteil; die Modellkritik aus Serlos Lösung als eigener Teil erhalten.",
+    "ctx": "Eine blaue Kerze ist 6 cm hoch und brennt 0,5 cm pro Stunde herunter: $h_{\\text{blau}}(t) = -0{,}5t + 6$. Eine rote Kerze ist 13 cm hoch und brennt 0,9 cm pro Stunde herunter: $h_{\\text{rot}}(t) = -0{,}9t + 13$ ($t$ in Stunden).",
+    "parts": [
+      {
+        "t": "num",
+        "q": "Nach wie vielen Stunden wären beide Kerzen rechnerisch gleich hoch?",
+        "val": "17.5",
+        "tol": "0.01",
+        "e": "$-0{,}5t + 6 = -0{,}9t + 13 \\Rightarrow 0{,}4t = 7 \\Rightarrow t = 17{,}5$"
+      },
+      {
+        "t": "s",
+        "q": "Ist dieser Schnittpunkt im Sachzusammenhang sinnvoll?",
+        "o": [
+          "Nein – bei $t = 17{,}5$ wären beide $-2{,}75$ cm hoch, und die blaue Kerze ist schon nach 12 h abgebrannt",
+          "Ja, nach 17,5 h sind beide gleich hoch",
+          "Nein, weil Kerzen nicht gleich hoch werden können",
+          "Ja, beide sind dann 2,75 cm hoch"
+        ],
+        "a": [
+          0
+        ],
+        "e": "$h(17{,}5) = -8{,}75 + 6 = -2{,}75$ cm – eine negative Höhe ist unmöglich. Die blaue Kerze ist bei $-0{,}5t + 6 = 0$, also $t = 12$ h, vollständig abgebrannt. Die rechnerische Lösung liegt außerhalb des sinnvollen Bereichs."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "mittel",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/7911",
+    "mod": "Textaufgabe (Summe und Differenz) als Single-Choice.",
+    "parts": [
+      {
+        "t": "s",
+        "q": "Vater und Sohn sind zusammen 34 Jahre alt, der Altersunterschied beträgt 26 Jahre. Wie alt sind sie?",
+        "o": [
+          "Vater 30, Sohn 4",
+          "Vater 26, Sohn 8",
+          "Vater 29, Sohn 5",
+          "Vater 34, Sohn 26"
+        ],
+        "a": [
+          0
+        ],
+        "e": "$v + s = 34$ und $v - s = 26$. Addieren: $2v = 60 \\Rightarrow v = 30$, also $s = 4$."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "schwer",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/72269",
+    "mod": "Mischungs-Textaufgabe als Mehrteil (Ansatz + Lösung).",
+    "ctx": "5 Liter einer Benzinmischung kosten 6,50 €. Super kostet 1,35 €/l, E10 kostet 1,20 €/l. ($x$ = Liter Super, $y$ = Liter E10)",
+    "parts": [
+      {
+        "t": "s",
+        "q": "Welches Gleichungssystem passt?",
+        "o": [
+          "$x + y = 5$ und $1{,}35x + 1{,}20y = 6{,}50$",
+          "$x + y = 6{,}50$ und $1{,}35x + 1{,}20y = 5$",
+          "$x + y = 5$ und $1{,}20x + 1{,}35y = 6{,}50$",
+          "$x \\cdot y = 5$ und $1{,}35x + 1{,}20y = 6{,}50$"
+        ],
+        "a": [
+          0
+        ],
+        "e": "Gesamtmenge: $x + y = 5$. Gesamtpreis: $1{,}35x + 1{,}20y = 6{,}50$."
+      },
+      {
+        "t": "num",
+        "q": "Wie viele Liter Super ($x$) sind in der Mischung? (als Bruch oder Dezimalzahl)",
+        "val": "10/3",
+        "tol": "0.02",
+        "e": "Einsetzen von $x = 5 - y$: $1{,}35(5 - y) + 1{,}20y = 6{,}50 \\Rightarrow 6{,}75 - 0{,}15y = 6{,}50 \\Rightarrow y = \\frac{5}{3}$; $x = 5 - \\frac{5}{3} = \\frac{10}{3} \\approx 3{,}33$ l."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "mittel",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/72380",
+    "mod": "Burger-Textaufgabe als Mehrteil (Lösung + Eindeutigkeits-Begründung).",
+    "ctx": "In einem Lokal werden 12 Burger für zusammen 12,68 € gekauft. Ein Hamburger kostet 0,99 €, ein Cheeseburger 1,19 €. ($x$ = Hamburger, $y$ = Cheeseburger)",
+    "parts": [
+      {
+        "t": "num",
+        "q": "Wie viele Hamburger ($x$) wurden gekauft?",
+        "val": "8",
+        "tol": "0.001",
+        "e": "$x + y = 12$ und $0{,}99x + 1{,}19y = 12{,}68$. Mit $x = 12 - y$: $0{,}99(12 - y) + 1{,}19y = 12{,}68 \\Rightarrow 11{,}88 + 0{,}2y = 12{,}68 \\Rightarrow y = 4$, also $x = 8$."
+      },
+      {
+        "t": "s",
+        "q": "Warum ist die Lösung eindeutig?",
+        "o": [
+          "Zwei nicht-identische lineare Gleichungen schneiden sich in höchstens einem Punkt",
+          "Weil die Preise verschieden sind",
+          "Weil es nur ganze Burger geben kann",
+          "Sie ist nicht eindeutig, es gibt mehrere Lösungen"
+        ],
+        "a": [
+          0
+        ],
+        "e": "Zwei lineare, nicht zueinander identische Gleichungen entsprechen zwei nicht-parallelen Geraden; die schneiden sich in genau einem Punkt."
+      }
+    ]
+  },
+  {
+    "topic": "Lineare Gleichungssysteme",
+    "diff": "mittel",
+    "framework": "Serlo/Bayern Gy 8",
+    "license": "CC-BY-SA-4.0",
+    "src": "Serlo",
+    "url": "https://de.serlo.org/184808",
+    "mod": "Textaufgabe (Beine zählen) als Mehrteil mit Ansatz.",
+    "ctx": "Auf einem Hof leben Hühner und Kaninchen mit zusammen 120 Beinen. Es gibt dreimal so viele Hühner wie Kaninchen. ($x$ = Hühner, $y$ = Kaninchen)",
+    "parts": [
+      {
+        "t": "s",
+        "q": "Welches Gleichungssystem beschreibt die Beine und das Verhältnis?",
+        "o": [
+          "$2x + 4y = 120$ und $x = 3y$",
+          "$4x + 2y = 120$ und $x = 3y$",
+          "$2x + 4y = 120$ und $y = 3x$",
+          "$2x + 4y = 120$ und $x + y = 3$"
+        ],
+        "a": [
+          0
+        ],
+        "e": "Hühner haben 2 Beine, Kaninchen 4: $2x + 4y = 120$. Dreimal so viele Hühner wie Kaninchen: $x = 3y$."
+      },
+      {
+        "t": "num",
+        "q": "Wie viele Kaninchen leben auf dem Hof?",
+        "val": "12",
+        "tol": "0.001",
+        "e": "$2 \\cdot 3y + 4y = 120 \\Rightarrow 10y = 120 \\Rightarrow y = 12$ (und $x = 36$ Hühner)."
+      }
+    ]
+  }
+]
