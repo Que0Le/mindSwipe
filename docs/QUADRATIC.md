@@ -1,6 +1,6 @@
 # Quadratic functions you can see: build plan
 
-Status: **plan** (2026-12-21). For the [first classroom test](CLASSTEST.md) and for
+Status: **1 built** (on the dev box, waiting for a teacher's check); **2–4 planned** (2026-12-21). For the [first classroom test](CLASSTEST.md) and for
 students practising quadratic functions on their own.
 
 **Why:** a parabola is a picture. Students who see the graph move while the
@@ -36,6 +36,18 @@ No new code. Ready for the first lesson even if nothing else is built.
 Done when: the list is on the dev box and the VPS, a teacher has checked it, and
 it runs as a live practice.
 
+**Built** (2026-12-21): `supabase/seed/qf/list.mjs` makes *Quadratische Funktionen:
+Grundlagen* in Frau Weber's library (School 1), not handed out: 15 questions, 27
+parts, 41 typical mistakes with hints, ordered easy to hard. Each key is computed and
+then checked another way (vertex by symmetry, zeros by putting them in, standard
+form by comparing values); every formula renders in KaTeX. On the dev box. Still to
+do: **a teacher checks it by hand** (`--check` prints it as plain text), then the VPS.
+
+Learned on the phone: KaTeX breaks a line at any + or −, even inside a bracket
+("$(x -$" on one line, "$1)^2 - 9$" on the next). The seed puts each term in braces,
+`{(x - 1)^2 - 9}`, so it never breaks inside. Explore shuffles the questions; live
+practice and hand-outs keep the list's order.
+
 ## 2. Graphs in questions
 
 ### 2a. Show a graph (GRAPH.md step 4, frontend only)
@@ -48,7 +60,58 @@ its solution. Still pictures at first.
 - In the solution: **the student's mistake drawn next to the right parabola**
   (dashed, labelled). This is the moment that teaches most.
 
-Watch out: on a phone a still graph must never catch the swipe to the next question.
+Typical mistakes get their picture for free: a hint is already rich text, so a hint
+can hold a graph block with the right parabola and the one the student described.
+
+### On the phone
+
+Measured on `/graph` at phone width (375 px): the graph is about 315 px wide, and
+each drag point catches the finger in a 43 px circle. Only those points hold the
+page; anywhere else on the graph a finger scrolls, so the swipe to the next question
+still works.
+
+**One question per screen.** In swipe mode a question has one screen (about 700 px
+under the bar). A square graph (315 px) plus text plus two answer fields does not
+fit. So in questions a graph is **wider than tall**, about 315 × 200 px: the author
+picks a window like $x$ from −6 to 6 and $y$ from −3 to 5, with equal units. If it
+still does not fit, the question scrolls inside its screen, as a long question does
+today.
+
+```
+┌─────────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────┐
+│ 4. Welcher Term gehört  │   │ 5. Welche Parabel ist   │   │ a) Not right ✗ Answer: 3│
+│ zu dieser Parabel?      │   │ f(x) = −(x − 1)² + 3 ?  │   │ ┌─────────────────────┐ │
+│ ┌─────────────────────┐ │   │ ┌─────────┐┌─────────┐  │   │ │ You fell for it.    │ │
+│ │        ╲     ╱      │ │   │ │A  ╱╲    ││B   ╲╱   │  │   │ │ ┌─────────────────┐ │ │
+│ │─────────╲───╱───────│ │   │ │  ╱  ╲   ││    ╲╱   │  │   │ │ │ ╲  ╱    ╲   ╱   │ │ │
+│ │          ╲_╱        │ │   │ └─────────┘└─────────┘  │   │ │ │──╲╱──────╲_╱────│ │ │
+│ └─────────────────────┘ │   │ ┌─────────┐┌─────────┐  │   │ │ │ yours    right  │ │ │
+│ ○ (x − 3)² − 2          │   │ │C ╱╲     ││D    ╱╲  │  │   │ │ └─────────────────┘ │ │
+│ ○ (x + 3)² − 2          │   │ │ ╱  ╲    ││    ╱  ╲ │  │   │ │ Vorzeichen in der   │ │
+│ ○ (x − 2)² − 3          │   │ └─────────┘└─────────┘  │   │ │ Klammer …           │ │
+│ [ Check ]               │   │ [ Check ]               │   │ └─────────────────────┘ │
+└─────────────────────────┘   └─────────────────────────┘   └─────────────────────────┘
+  graph in the question         four graphs as choices        the mistake, drawn
+```
+
+- **Graphs as choices:** a 2 × 2 grid, each graph about 155 px wide, labelled
+  A–D (never by colour alone). A tap anywhere on a tile chooses it; nothing on
+  it can be dragged, so it never catches a swipe.
+- **Typing an answer:** when the keyboard opens it covers about half the screen.
+  The field scrolls up to just under the graph, so the graph's lower part stays in
+  view while typing. Swipe mode already turns off its snapping while a student types.
+- **Tap to see bigger** (a backlog item for pictures): a tap on a still graph opens
+  it full screen, turned sideways if the phone is turned. Teachers asked for this
+  for maps too.
+- **Dark and light:** the graph takes the app's colours; projector colours only
+  in *Presenting*.
+
+### Before it ships: test on real phones
+
+The roadmap has an open iPhone bug: after *Wrap* in a code block, Safari stops
+the swipe. A graph is the same kind of thing (a box that handles the finger), so
+2a is tested on a real iPhone and a real Android phone, not only in the browser's
+phone view: swipe over a graph, scroll a long question, open the keyboard.
 
 ### 2b. Answer by moving the graph (GRAPH.md step 5, one migration)
 
@@ -59,6 +122,19 @@ it matches. The answer is the numbers, e.g. `{"a": 1, "d": 3, "e": -2}`.
 - "Make the parabola pass through $(1 \mid 0)$ and $(5 \mid 0)$."
 - "Move it so that it has no zeros." (more than one right answer: the key is a rule,
   `e > 0` with `a > 0`, not a single point)
+
+On the phone:
+
+- The parabola has **one big point to drag** (the vertex; for "through two points"
+  the two zeros), with a hint above the graph: "Zieh den Punkt". Starting a drag
+  anywhere else scrolls the page; that is on purpose, or the student could never
+  swipe on.
+- It snaps to whole numbers (or the `step`), and shows the values while it moves:
+  "$S(3 \mid -2)$". A finger covers the point, so the numbers are shown **above** it.
+- **Sliders under the graph** do the same, for fine control, for keyboards and screen
+  readers, and for anyone who finds dragging hard. `/graph` already has them.
+- *Check* stays under the graph. After checking, the right parabola appears faintly
+  next to the student's, as in 2a.
 
 Database: `part_correct` and `key_is_complete` (migration `0026`) learn `graph`, and
 so do the trap hints (`trap_note`, `0040`). These are shared by homework, practice
