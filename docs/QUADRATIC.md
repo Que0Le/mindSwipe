@@ -1,6 +1,6 @@
 # Quadratic functions you can see: build plan
 
-Status: **1 built** (on the dev box, waiting for a teacher's check); **2–4 planned** (2026-12-21). For the [first classroom test](CLASSTEST.md) and for
+Status: **1 built** (on the dev box and the VPS, waiting for a teacher's check); **2–4 planned** (2026-12-21). For the [first classroom test](CLASSTEST.md) and for
 students practising quadratic functions on their own.
 
 **Why:** a parabola is a picture. Students who see the graph move while the
@@ -40,8 +40,8 @@ it runs as a live practice.
 Grundlagen* in Frau Weber's library (School 1), not handed out: 15 questions, 27
 parts, 41 typical mistakes with hints, ordered easy to hard. Each key is computed and
 then checked another way (vertex by symmetry, zeros by putting them in, standard
-form by comparing values); every formula renders in KaTeX. On the dev box. Still to
-do: **a teacher checks it by hand** (`--check` prints it as plain text), then the VPS.
+form by comparing values); every formula renders in KaTeX. On the dev box and the
+VPS. Still to do: **a teacher checks it by hand** (`--check` prints it as plain text).
 
 Learned on the phone: KaTeX breaks a line at any + or −, even inside a bracket
 ("$(x -$" on one line, "$1)^2 - 9$" on the next). The seed puts each term in braces,

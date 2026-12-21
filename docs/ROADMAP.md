@@ -619,7 +619,7 @@ pieces (the list, graphs in questions, templates): [QUADRATIC.md](QUADRATIC.md).
 - [ ] Ask the school: short real names with answers, kept 14 days
 - [ ] Put together one list of 12–20 questions on quadratic functions, checked
       by hand (QUADRATIC.md 1). Built: 15 questions, `supabase/seed/qf/list.mjs`, on
-      the dev box; a teacher's check and the VPS to go
+      the dev box and the VPS (2026-12-21); a teacher's check to go
 - [ ] **Very much needed:** next question by level, with the reason shown
       (QUADRATIC.md 4)
 - [ ] **Very much needed:** suggest what to practise next, to the class and to each
