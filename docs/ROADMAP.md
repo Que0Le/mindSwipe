@@ -734,6 +734,9 @@ Deliver the original vision and prepare for going international.
 - [ ] **Audio: timestamps in solutions** ("at 1:12") that play from there.
 - [ ] **Audio: transcript as its own field** instead of in a worked solution
       (shown after Check; may be allowed earlier for hearing-impaired students).
+- [ ] **Drawing a graph as an exercise (long term).** A trial (sketch, then
+      drag points) was not good enough and was removed. What was tried, its weak
+      points, other ideas and what to find out first: [DRAWING.md](DRAWING.md).
 - [ ] **Pictures: tap to see bigger** (maps, detailed graphs on a phone).
 - [ ] **Media cleanup:** delete `media` rows and files no question uses any
       more, a day after upload at the earliest (periodic job).
