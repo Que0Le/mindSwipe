@@ -1,6 +1,7 @@
 # Quadratic functions you can see: build plan
 
-Status: **1 built** (on the dev box and the VPS, waiting for a teacher's check); **2–4 planned** (2026-12-21). For the [first classroom test](CLASSTEST.md) and for
+Status: **1 built** (on the dev box and the VPS, waiting for a teacher's check); **3 built** for practice, on the dev box
+and the VPS (2026-12-24); **2 and 4 planned**. For the [first classroom test](CLASSTEST.md) and for
 students practising quadratic functions on their own.
 
 **Why:** a parabola is a picture. Students who see the graph move while the
@@ -170,6 +171,30 @@ per run and **New numbers** gives the next. Only the first try at each variant c
 numbers**, so the board can compare and the class can discuss one answer. Changing
 numbers then belong to practice alone, at home or after the lesson. To check with the
 teachers.
+
+**Built** (2026-12-22), without graphs (they wait for 2a):
+
+- `supabase/seed/qf/templates.mjs` makes *Quadratische Funktionen: Üben mit neuen
+  Zahlen* in Frau Weber's library: 30 templates (5 skills × 3 levels × 2), 30 variants
+  each, 900 in all, 1680 parts, 3000 typical mistakes with hints. Each template lists
+  the numbers it allows; numbers where a typical mistake would give the right answer
+  are left out, so every variant has the same traps. Where the answer could differ
+  (how many zeros, does the lorry fit) the variants are spread evenly over the cases.
+  `--check` prints variant 1 of each in full and the keys of all 30.
+- Migration `0041`: `question_variant` (text, and per part prompt, choices, key and
+  solution; variant 1 is the question itself). `practice_set(set, round)` shows the
+  round's variant; `check_practice` grades against the variant the answer names and
+  records it. Editing a question drops its variants; copying keeps them. Test:
+  `supabase/tests/variants_test.sql`.
+- Explore: new numbers every run; the summary button says **New numbers**.
+- For now, as the decision above leans: live practice, hand-outs, the editor and the
+  marketplace preview show variant 1 (one set of numbers for the class). A bought copy
+  has no variants yet (the listing snapshot doesn't carry them). Only the first try
+  per variant counting is not built: practice keeps no score.
+- Shared maths and checks moved to `supabase/seed/qf/lib.mjs`; `list.mjs` gives the
+  same output as before.
+- Learned on the phone: `**bold**` is not rendered in question texts, hints or
+  solutions (the stars show). Both seeds no longer use it.
 
 ## 4. Then: the next question by level
 

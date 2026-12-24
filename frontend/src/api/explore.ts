@@ -53,9 +53,10 @@ interface DbPracticeSet {
   questions: PracticeSet["questions"];
 }
 
-/** A set to practise, or null if it is not public (and not the caller's). */
-export async function getPracticeSet(setId: number): Promise<PracticeSet | null> {
-  const r = await rpc<DbPracticeSet | null>("practice_set", { p_set: setId }, "Loading the set");
+/** A set to practise, or null if it is not public (and not the caller's).
+ *  `round` picks the numbers of questions that have variants: each round others. */
+export async function getPracticeSet(setId: number, round?: number): Promise<PracticeSet | null> {
+  const r = await rpc<DbPracticeSet | null>("practice_set", { p_set: setId, p_round: round ?? null }, "Loading the set");
   if (!r) return null;
   return {
     id: r.id,
@@ -69,14 +70,18 @@ export async function getPracticeSet(setId: number): Promise<PracticeSet | null>
   };
 }
 
-/** Grade practice answers; feedback for the parts sent (blank ones are skipped). */
+/** Grade practice answers; feedback for the parts sent (blank ones are skipped).
+ *  A part of a question with variants is graded against the variant shown. */
 export async function checkPractice(
   setId: number,
-  answers: { partId: number; response: PartResponse }[]
+  answers: { partId: number; response: PartResponse; variant?: number }[]
 ): Promise<PartFeedback[]> {
   const rows = await rpcRows<DbFeedback>(
     "check_practice",
-    { p_set: setId, p_answers: answers.map((a) => ({ part_id: a.partId, response: a.response })) },
+    {
+      p_set: setId,
+      p_answers: answers.map((a) => ({ part_id: a.partId, response: a.response, ...(a.variant ? { variant: a.variant } : {}) })),
+    },
     "Checking your answers"
   );
   return rows.map(toFeedback);

@@ -148,6 +148,9 @@ export interface PlayerPart extends Omit<TaskPart, "type"> {
 }
 export interface PlayerQuestion extends Omit<TaskQuestion, "parts"> {
   parts: PlayerPart[];
+  /** In practice, a question with changing numbers: which variant this run shows, of how many (migration 0041). */
+  variant?: number;
+  variants?: number;
 }
 
 export interface Task {

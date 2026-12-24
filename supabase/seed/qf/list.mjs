@@ -16,9 +16,7 @@
 // of this list in Frau Weber's library (not handed out, so it never has answers)
 // through the app's own save_set(). She can start it as a live practice or hand it out.
 
-import katex from "katex";
-import { S, num, ch, de, m } from "../exam9/lib.mjs";
-import { parseNumber } from "../../../frontend/src/answers.ts";
+import { S, m, vf, vtex, stex, vertexOf, zerosOf, expand, same, isVertex, signHint, n, c, partErrors, katexErrors, partPayload, sqlJson as json } from "./lib.mjs";
 
 const WEBER = "51000000-0000-0000-0000-000000000001";
 const TENANT = 2;
@@ -35,62 +33,11 @@ const SKILL = {
   story: "Sachaufgaben",
 };
 
-// --- maths ---------------------------------------------------------------------
-/** f(x) = a(x - d)^2 + e, as a function. */
-const vf = (a, d, e) => (x) => a * (x - d) ** 2 + e;
-/** The vertex form as LaTeX, in braces so a phone never breaks the line inside: a(x - d)^2 + e, with "-2", "x + 3", "+ 1" written properly. */
-function vtex(a, d, e) {
-  const A = a === 1 ? "" : a === -1 ? "-" : m(a);
-  const br = d === 0 ? "x" : d > 0 ? `(x - ${m(d)})` : `(x + ${m(-d)})`;
-  const sq = d === 0 ? "x^2" : `${br}^2`;
-  const E = e === 0 ? "" : e > 0 ? ` + ${m(e)}` : ` - ${m(-e)}`;
-  return `{${A}${sq}${E}}`; // braces: KaTeX never breaks the line inside
-}
-/** ax^2 + bx + c as LaTeX. */
-function stex(a, b, c) {
-  const A = a === 1 ? "" : a === -1 ? "-" : m(a);
-  const B = b === 0 ? "" : b > 0 ? ` + ${b === 1 ? "" : m(b)}x` : ` - ${b === -1 ? "" : m(-b)}x`;
-  const C = c === 0 ? "" : c > 0 ? ` + ${m(c)}` : ` - ${m(-c)}`;
-  return `{${A}x^2${B}${C}}`;
-}
-/** The vertex of ax^2 + bx + c. */
-const vertexOf = (a, b, c) => { const d = -b / (2 * a); return [d, a * d * d + b * d + c]; };
-/** Real zeros of ax^2 + bx + c, smaller first. */
-function zerosOf(a, b, c) {
-  const D = b * b - 4 * a * c;
-  if (D < 0) return [];
-  if (D === 0) return [-b / (2 * a)];
-  const r = Math.sqrt(D);
-  return [(-b - r) / (2 * a), (-b + r) / (2 * a)].sort((p, q) => p - q);
-}
-/** Standard form of a(x - d)^2 + e: [a, b, c]. */
-const expand = (a, d, e) => [a, -2 * a * d, a * d * d + e];
-
-// --- question helpers ------------------------------------------------------------
-/** A number part with traps: [[value, hint], ...]. */
-function n(prompt, value, traps, o = {}) {
-  const p = num(prompt, value, o);
-  p.traps = traps.map(([v, note]) => ({ value: de(v).replace("−", "-"), note }));
-  return p;
-}
-/** A choice part with traps: [[index, hint], ...]. */
-function c(prompt, choices, correct, traps, o = {}) {
-  const p = ch(prompt, choices, correct, o);
-  p.traps = traps.map(([i, note]) => ({ choice: i, note }));
-  return p;
-}
 /** A question: its skill, its level (1–3), its text, its parts, and checks that
  *  recompute the keys another way (each returns true when right). */
 const Q = (skill, level, text, parts, checks) => ({ skill, level, text, parts, checks });
 
-const same = (x, y) => Math.abs(x - y) < 1e-9;
-/** The vertex check: f is symmetric around d and lowest/highest there. */
-const isVertex = (f, d, e) => same(f(d), e) && same(f(d - 1.7), f(d + 1.7)) && f(d + 1) !== e;
-
 // --- the questions -------------------------------------------------------------------
-/** The sign mistake: the bracket of vertex x = d read with the wrong sign. */
-const signHint = (d) =>
-  S`Achte auf das Vorzeichen: $${d > 0 ? `(x - ${m(d)})^2` : `(x + ${m(-d)})^2`}$ hat den Scheitel bei $x = ${m(d)}$, nicht bei $x = ${m(-d)}$.`;
 const Qs = [];
 
 // Read off the vertex
@@ -121,19 +68,19 @@ const Qs = [];
 // Shift and stretch
 {
   const ch1 = [S`$f(x) = (x - 3)^2$`, S`$f(x) = (x + 3)^2$`, S`$f(x) = x^2 + 3$`, S`$f(x) = x^2 - 3$`];
-  Qs.push(Q("shift", 1, S`Die Normalparabel $y = x^2$ wird um 3 nach **rechts** verschoben.`, [
+  Qs.push(Q("shift", 1, S`Die Normalparabel $y = x^2$ wird um 3 nach rechts verschoben.`, [
     c("Welcher Term gehört dazu?", ch1, 0, [
-      [1, S`Nach rechts heißt **minus** in der Klammer: Bei $x = 3$ muss die Klammer 0 sein.`],
-      [2, S`$+3$ hinter dem $x^2$ schiebt die Parabel nach **oben**, nicht nach rechts.`],
+      [1, S`Nach rechts heißt minus in der Klammer: Bei $x = 3$ muss die Klammer 0 sein.`],
+      [2, S`$+3$ hinter dem $x^2$ schiebt die Parabel nach oben, nicht nach rechts.`],
     ], { solution: S`Der Scheitel wandert von $(0 \mid 0)$ nach $(3 \mid 0)$. Die Klammer muss bei $x = 3$ null sein: $(x - 3)^2$.` }),
   ], [vf(1, 3, 0)(3) === 0 && vf(1, -3, 0)(3) !== 0]));
 }
 {
   const ch2 = [S`$(x + 2)^2 - 5$`, S`$(x - 2)^2 - 5$`, S`$(x + 2)^2 + 5$`, S`$(x - 5)^2 + 2$`];
-  Qs.push(Q("shift", 2, S`Die Normalparabel wird um 2 nach **links** und um 5 nach **unten** verschoben.`, [
+  Qs.push(Q("shift", 2, S`Die Normalparabel wird um 2 nach links und um 5 nach unten verschoben.`, [
     c("Welcher Term gehört dazu?", ch2, 0, [
-      [1, S`Nach links heißt **plus** in der Klammer: Bei $x = -2$ muss die Klammer 0 sein.`],
-      [2, S`Nach unten heißt **minus** hinter der Klammer.`],
+      [1, S`Nach links heißt plus in der Klammer: Bei $x = -2$ muss die Klammer 0 sein.`],
+      [2, S`Nach unten heißt minus hinter der Klammer.`],
       [3, S`Die Verschiebung nach links/rechts steht in der Klammer, die nach oben/unten dahinter.`],
     ], { solution: S`Neuer Scheitel $S(-2 \mid -5)$: $f(x) = (x - (-2))^2 - 5 = (x + 2)^2 - 5$.` }),
     n("y-Koordinate des neuen Scheitelpunkts?", -5, [[5, S`Nach unten verschoben: die y-Koordinate wird negativ.`]]),
@@ -141,10 +88,10 @@ const Qs = [];
 }
 {
   const ch3 = [S`$f(x) = -0{,}5x^2$`, S`$f(x) = -2x^2$`, S`$f(x) = 0{,}5x^2$`, S`$f(x) = 2x^2$`];
-  Qs.push(Q("shift", 3, S`Welche Parabel ist **breiter** als die Normalparabel **und** nach **unten** geöffnet?`, [
+  Qs.push(Q("shift", 3, S`Welche Parabel ist breiter als die Normalparabel und nach unten geöffnet?`, [
     c("", ch3, 0, [
-      [1, S`Ist $|a| > 1$, wird die Parabel **schmaler**. Breiter wird sie mit $|a| < 1$.`],
-      [2, S`Breiter ja, aber $a > 0$: nach **oben** geöffnet.`],
+      [1, S`Ist $|a| > 1$, wird die Parabel schmaler. Breiter wird sie mit $|a| < 1$.`],
+      [2, S`Breiter ja, aber $a > 0$: nach oben geöffnet.`],
     ], { solution: S`Nach unten geöffnet: $a < 0$. Breiter als $y = x^2$: $|a| < 1$. Nur $a = -0{,}5$ erfüllt beides; z. B. ist $f(2) = -2$ statt $-4$.` }),
   ], [Math.abs(-0.5 * 4) < 4, -0.5 < 0]));
 }
@@ -155,13 +102,13 @@ const Qs = [];
   Qs.push(Q("forms", 1, S`Multipliziere $f(x) = ${vtex(a, d, e)}$ aus. Du erhältst $f(x) = x^2 + bx + c$.`, [
     n("$b$ = ?", B, [[-3, S`Das mittlere Glied der binomischen Formel ist $2 \cdot x \cdot 3 = 6x$, mit Minus.`], [6, S`Bei $(x - 3)^2$ ist das mittlere Glied negativ: $-6x$.`]], {
       solution: S`$(x - 3)^2 + 2 = x^2 - 6x + 9 + 2 = ${stex(A, B, C)}$` }),
-    n("$c$ = ?", C, [[-7, S`$(x - 3)^2$ ist **nicht** $x^2 - 9$: binomische Formel, $(x - 3)^2 = x^2 - 6x + 9$.`], [2, S`Das $+9$ aus der Klammer kommt noch dazu: $9 + 2 = 11$.`]]),
+    n("$c$ = ?", C, [[-7, S`$(x - 3)^2$ ist nicht $x^2 - 9$: binomische Formel, $(x - 3)^2 = x^2 - 6x + 9$.`], [2, S`Das $+9$ aus der Klammer kommt noch dazu: $9 + 2 = 11$.`]]),
   ], [[0, 1, -2, 5.5].every((x) => same(vf(a, d, e)(x), A * x * x + B * x + C))]));
 }
 {
   const [A, B, C] = [1, -6, 5], [d, e] = vertexOf(A, B, C);
   Qs.push(Q("forms", 2, S`Bringe $f(x) = ${stex(A, B, C)}$ auf Scheitelpunktform. Wo liegt der Scheitelpunkt?`, [
-    n("x-Koordinate?", d, [[-d, signHint(d)], [6, S`Ergänze quadratisch mit der **Hälfte** von 6: $(x - 3)^2$.`]], {
+    n("x-Koordinate?", d, [[-d, signHint(d)], [6, S`Ergänze quadratisch mit der Hälfte von 6: $(x - 3)^2$.`]], {
       solution: S`$x^2 - 6x + 5 = x^2 - 6x + 9 - 9 + 5 = (x - 3)^2 - 4$, also $S(3 \mid -4)$.` }),
     n("y-Koordinate?", e, [[C, S`Das $+5$ ist nur der Schnittpunkt mit der y-Achse. Der Scheitel liegt bei $f(3)$.`], [4, S`$-9 + 5 = -4$: Achte auf das Vorzeichen.`]]),
   ], [isVertex((x) => A * x * x + B * x + C, d, e)]));
@@ -169,7 +116,7 @@ const Qs = [];
 {
   const [A, B, C] = [2, 8, 3], [d, e] = vertexOf(A, B, C);
   Qs.push(Q("forms", 3, S`Bringe $f(x) = ${stex(A, B, C)}$ auf Scheitelpunktform. Klammere zuerst die 2 aus.`, [
-    n("x-Koordinate des Scheitelpunkts?", d, [[-d, signHint(d)], [-4, S`Erst die 2 ausklammern: $2(x^2 + 4x)$. Die Hälfte von **4** ist 2.`]], {
+    n("x-Koordinate des Scheitelpunkts?", d, [[-d, signHint(d)], [-4, S`Erst die 2 ausklammern: $2(x^2 + 4x)$. Die Hälfte von 4 ist 2.`]], {
       solution: S`$2(x^2 + 4x) + 3 = 2(x^2 + 4x + 4) - 8 + 3 = 2(x + 2)^2 - 5$, also $S(-2 \mid -5)$.` }),
     n("y-Koordinate des Scheitelpunkts?", e, [[-1, S`Die ergänzte 4 steht in der Klammer, die mit 2 malgenommen wird: Abziehen musst du $2 \cdot 4 = 8$, nicht 4.`]]),
   ], [isVertex((x) => A * x * x + B * x + C, d, e)]));
@@ -196,8 +143,8 @@ const Qs = [];
   const [a, d, e] = [-1, -1, -2];
   Qs.push(Q("zeros", 3, S`Wie viele Nullstellen hat $f(x) = ${vtex(a, d, e)}$?`, [
     c("", ["keine", "eine", "zwei"], 0, [
-      [2, S`Der Scheitel $S(-1 \mid -2)$ liegt **unter** der x-Achse und die Parabel ist nach **unten** geöffnet: Sie kommt nie hoch bis zur x-Achse.`],
-      [1, S`Genau eine Nullstelle gibt es nur, wenn der Scheitel **auf** der x-Achse liegt.`],
+      [2, S`Der Scheitel $S(-1 \mid -2)$ liegt unter der x-Achse und die Parabel ist nach unten geöffnet: Sie kommt nie hoch bis zur x-Achse.`],
+      [1, S`Genau eine Nullstelle gibt es nur, wenn der Scheitel auf der x-Achse liegt.`],
     ], { solution: S`Scheitel $S(-1 \mid -2)$, also unter der x-Achse. Nach unten geöffnet ($a = -1$): Alle Werte sind höchstens $-2$, die Parabel erreicht die x-Achse nie.` }),
   ], [zerosOf(...expand(a, d, e)).length === 0]));
 }
@@ -234,44 +181,17 @@ const Qs = [];
 // --- check ----------------------------------------------------------------------------
 const errors = [];
 const tex = [];
-const near = (x, y, tol) => Math.abs(x - y) <= tol + 1e-9;
 Qs.forEach((q, qi) => {
   const at = `Q${qi + 1} (${q.skill} ${q.level})`;
   if (!SKILL[q.skill]) errors.push(`${at}: unknown skill`);
   if (![1, 2, 3].includes(q.level)) errors.push(`${at}: level must be 1, 2 or 3`);
   q.checks.forEach((ok, i) => { if (ok !== true) errors.push(`${at}: check ${i + 1} failed: a key is wrong`); });
   tex.push(q.text);
-  q.parts.forEach((p, i) => {
-    const where = `${at}${"abcdefgh"[i]}`;
-    if (!p.solution?.trim() && !(i > 0 && q.parts[0].solution)) errors.push(`${where}: no worked solution`);
-    if (!p.traps.length) errors.push(`${where}: no typical mistake`);
-    tex.push(p.prompt, p.solution ?? "", ...p.traps.map((t) => t.note), ...(p.choices ?? []));
-    if (p.type === "number") {
-      const k = parseNumber(p.key.value), tol = p.key.tolerance ? parseNumber(p.key.tolerance) : 0;
-      if (k == null) errors.push(`${where}: key ${p.key.value} unreadable`);
-      if (k != null && !Number.isInteger(k * 2)) errors.push(`${where}: key ${p.key.value} is not a nice number`);
-      const seen = new Set();
-      for (const t of p.traps) {
-        const v = parseNumber(t.value);
-        if (v == null) errors.push(`${where}: trap ${t.value} unreadable`);
-        else if (near(v, k, tol)) errors.push(`${where}: trap ${t.value} would count as right`);
-        if (seen.has(v)) errors.push(`${where}: trap ${t.value} twice`);
-        seen.add(v);
-      }
-    } else {
-      if (new Set(p.choices).size !== p.choices.length) errors.push(`${where}: two choices are the same`);
-      if (p.correct.some((x) => !(x >= 0 && x < p.choices.length))) errors.push(`${where}: bad correct`);
-      for (const t of p.traps) if (p.correct.includes(t.choice) || !(t.choice < p.choices.length)) errors.push(`${where}: trap ${t.choice} is right or missing`);
-    }
-  });
+  q.parts.forEach((p, i) => errors.push(...partErrors(p, `${at}${"abcdefgh"[i]}`, { first: i > 0 ? q.parts[0] : null }, tex)));
 });
 const levels = Object.keys(SKILL).map((s) => Qs.filter((q) => q.skill === s).map((q) => q.level).sort().join(""));
 if (levels.some((l) => l !== "123")) errors.push(`each skill needs levels 1, 2, 3 once: ${levels}`);
-// every $…$ renders
-for (const t of tex)
-  for (const mt of t.matchAll(/\$([^$]+)\$/g)) {
-    try { katex.renderToString(mt[1], { throwOnError: true }); } catch (e) { errors.push(`KaTeX: ${mt[1]}: ${e.message}`); }
-  }
+errors.push(...katexErrors(tex));
 if (errors.length) {
   process.stderr.write(errors.join("\n") + `\n${errors.length} problem(s)\n`);
   process.exit(1);
@@ -297,22 +217,11 @@ if (process.argv.includes("--check")) {
 }
 
 // --- SQL ------------------------------------------------------------------------------
-function partPayload(p) {
-  const base = { prompt: p.prompt, answer_type: p.type, points: p.points ?? 1, solution: p.solution ?? "" };
-  if (p.type === "choice")
-    return {
-      ...base,
-      choices: p.choices.map((text, i) => ({ id: `c${i + 1}`, text })),
-      key: { correct: p.correct.map((i) => `c${i + 1}`), traps: p.traps.map((t) => ({ choice: `c${t.choice + 1}`, note: t.note })) },
-    };
-  return { ...base, choices: [], key: { ...p.key, traps: p.traps } };
-}
 const payload = {
   tenant_id: TENANT, title: TITLE, subject: "Mathe", folder: "Quadratische Funktionen", description: NOTE,
   tags: ["Quadratische Funktionen", "Klasse 9", "Parabeln"],
   questions: ordered.map((q) => ({ text: q.text, topic: SKILL[q.skill], parts: q.parts.map(partPayload) })),
 };
-const json = (v) => `$j$${JSON.stringify(v).replaceAll("$", "\\u0024")}$j$::jsonb`;
 console.log(`-- School 1: ${TITLE}, generated by supabase/seed/qf/list.mjs
 \\set ON_ERROR_STOP on
 begin;

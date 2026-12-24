@@ -609,7 +609,9 @@ pieces (the list, graphs in questions, templates): [QUADRATIC.md](QUADRATIC.md).
 - [ ] Graphs in questions, choices and solutions (QUADRATIC.md 2a)
 - [ ] Questions answered by moving the graph (QUADRATIC.md 2b)
 - [ ] Questions with changing numbers: 30 checked templates on linear or
-      quadratic functions (QUADRATIC.md 3)
+      quadratic functions (QUADRATIC.md 3). Built for practice: 30 quadratic templates,
+      900 variants, migration `0041`, `supabase/seed/qf/templates.mjs`, on the dev box
+      and the VPS (2026-12-24); graphs (2a) to go
 - [x] Live practice, first called Join group ([JOIN.md](JOIN.md), migrations `0039`, `0040`): join by QR or typed code with
       a short name; the teacher's live list, rename in place, remove; names gone while
       *Presenting*; *Check at once* or *Check together*; what the class answered, on

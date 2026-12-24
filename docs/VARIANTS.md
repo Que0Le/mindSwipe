@@ -1,8 +1,9 @@
 # Question variants: own numbers for every student (idea, parked)
 
-Status: **idea, not built** (discussed 2026-12-13). Nothing in the app or the
-database supports it yet. The first use is planned for practice, in the
-[first classroom test](CLASSTEST.md).
+Status: **option C built for practice** (2026-12-22, migration `0041`, see
+[QUADRATIC.md](QUADRATIC.md) piece 3): Explore shows other numbers every run.
+Hand-outs with own numbers per student (the assignment below) are **not built**:
+hand-outs and live practice show variant 1. First discussed 2026-12-13.
 
 ## The idea
 

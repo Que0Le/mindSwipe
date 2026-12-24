@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PartFeedback, PublicSet, ReactionKind, Reactions } from "../../types";
+import type { PartFeedback, PartResponse, PublicSet, ReactionKind, Reactions } from "../../types";
 import { checkPractice, exploreSets, exploreTags, getPracticeSet, reactPart } from "../../api";
 import TopBar from "../TopBar";
 import QuestionPlayer from "../classroom/QuestionPlayer";
@@ -170,18 +170,29 @@ function SetCard({ set: s, onOpen }: { set: PublicSet; onOpen: () => void }) {
 
 /** Practise one set in the shared player. Every Check is graded on the
  *  server; nothing here counts for a class, and "Start over" begins again.
- *  Questions and choices come in a random order each run (shuffle.ts). */
+ *  Questions and choices come in a random order each run (shuffle.ts), and
+ *  questions with changing numbers show other numbers (migration 0041). */
 function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
+  // where this visit starts among the variants; each run takes the next
+  const [start] = useState(() => Math.floor(Math.random() * 1_000_000));
+  const [round, setRound] = useState(0);
   // null: gone, not public, or could not load
-  const loaded = useLoad(() => getPracticeSet(setId).catch(() => null), [setId]);
+  const loaded = useLoad(() => getPracticeSet(setId, start + round).catch(() => null), [setId, start, round]);
   const set = loaded.data;
   const [feedback, setFeedback] = useState<Record<number, PartFeedback>>({});
-  const [round, setRound] = useState(0);
+
+  // the variant each part belongs to, so it is graded against the numbers shown
+  const variantOf = useMemo(() => {
+    const out = new Map<number, number>();
+    for (const q of set?.questions ?? []) if (q.variant) for (const p of q.parts) out.set(p.id, q.variant);
+    return out;
+  }, [set]);
+  const changing = (set?.questions ?? []).some((q) => (q.variants ?? 0) > 1);
 
   const onCheck = useCallback(
-    async (answers: Parameters<typeof checkPractice>[1]) => {
+    async (answers: { partId: number; response: PartResponse }[]) => {
       try {
-        const fb = await checkPractice(setId, answers);
+        const fb = await checkPractice(setId, answers.map((a) => ({ ...a, variant: variantOf.get(a.partId) })));
         setFeedback((cur) => {
           const next = { ...cur };
           for (const f of fb) next[f.partId] = f;
@@ -191,7 +202,7 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
         throw new Error(errText(e, "Could not check. Try again."));
       }
     },
-    [setId]
+    [setId, variantOf]
   );
 
   // A new order of questions and choices on every run ("Start over" too).
@@ -224,7 +235,7 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
     <QuestionPlayer
       key={round}
       title={set.title}
-      sub={[set.subject, set.author && `by ${set.author}`].filter(Boolean).join(" · ")}
+      sub={[set.subject, set.author && `by ${set.author}`, changing && "new numbers every run"].filter(Boolean).join(" · ")}
       questions={questions}
       totalPoints={set.totalPoints}
       feedback={feedback}
@@ -247,7 +258,7 @@ function Practice({ setId, onBack }: { setId: number; onBack: () => void }) {
               setRound((r) => r + 1);
             }}
           >
-            Start over
+            {changing ? "New numbers" : "Start over"}
           </button>
         )
       }
