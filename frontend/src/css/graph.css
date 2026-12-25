@@ -109,6 +109,203 @@
   stroke-width: 3px;
 }
 
+/* ---------- several functions (the Lines tab) ---------- */
+/* Eight colours, readable on dark and on light cards (contrast 4.5) and apart
+   from each other with red-green colour blindness too. The first value is for
+   browsers without light-dark(). */
+.gv-n0 {
+  --gv-curve: #bcb6ff;
+  --gv-curve: light-dark(#3b34a0, #bcb6ff);
+}
+.gv-n1 {
+  --gv-curve: #fea404;
+  --gv-curve: light-dark(#d00618, #fea404);
+}
+.gv-n2 {
+  --gv-curve: #15fbb5;
+  --gv-curve: light-dark(#077961, #15fbb5);
+}
+.gv-n3 {
+  --gv-curve: #ff236b;
+  --gv-curve: light-dark(#e00898, #ff236b);
+}
+.gv-n4 {
+  --gv-curve: #0cb0cd;
+  --gv-curve: light-dark(#0975b0, #0cb0cd);
+}
+.gv-n5 {
+  --gv-curve: #efe559;
+  --gv-curve: light-dark(#726016, #efe559);
+}
+.gv-n6 {
+  --gv-curve: #c46bff;
+  --gv-curve: light-dark(#7e22ce, #c46bff);
+}
+.gv-n7 {
+  --gv-curve: #858583;
+  --gv-curve: light-dark(#3f3f46, #858583);
+}
+.gl .gv-curve,
+.gl-key .gv-curve {
+  fill: none;
+  stroke: var(--gv-curve);
+}
+.gv-dash1 .gv-curve {
+  stroke-dasharray: 11 5;
+}
+.gv-dash2 .gv-curve {
+  stroke-dasharray: 2 5;
+}
+.gl .gv-dot,
+.gl .gv-marks circle {
+  fill: var(--gv-curve);
+}
+.gl .gv-points circle {
+  stroke: var(--gv-curve);
+}
+.gl-meet circle {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 4px;
+  pointer-events: none;
+}
+.gl-label {
+  fill: var(--gv-curve);
+  font-weight: 600;
+  stroke: var(--surface);
+  stroke-width: 6px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.gl-label.name {
+  font-family: KaTeX_Math, Georgia, serif;
+  font-style: italic;
+  font-size: 28px;
+}
+.gl-tools,
+.gl-zoom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gl-zoom output {
+  min-width: 2.4em;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.gl-cards {
+  display: grid;
+  gap: 8px;
+}
+.gl-card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gv-curve);
+  border-radius: var(--r-box);
+}
+.gl-head {
+  display: flex;
+  align-items: center;
+}
+.gl-toggle,
+.gl-icon {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.gl-toggle {
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+  padding: 0 4px 0 8px;
+  font: inherit;
+  font-size: 17px;
+  text-align: left;
+}
+.gl-toggle > svg:first-child {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.gl-toggle[aria-expanded="false"] > svg:first-child {
+  transform: rotate(-90deg);
+}
+.gl-key {
+  flex: none;
+  width: 24px;
+  height: 4px;
+}
+.gl-key path {
+  stroke-width: 3px;
+}
+.gl-formula {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0; /* a long one goes on in a second line */
+}
+.gl-icon {
+  flex: none;
+  justify-content: center;
+  width: 36px;
+  color: var(--muted);
+}
+.gl-icon:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.gl-card.off :is(.gl-key, .gl-formula) {
+  opacity: 0.45;
+}
+.gl-body {
+  padding: 2px 12px 10px;
+}
+.gl-points {
+  display: grid;
+  gap: 12px;
+}
+.gl-name {
+  margin: 0 0 2px;
+  color: var(--gv-curve);
+  font-family: KaTeX_Math, Georgia, serif;
+  font-style: italic;
+  font-size: 20px;
+}
+/* a phone: the graph stays in view while its sliders scroll under it */
+@media (max-width: 799px) {
+  /* three tabs and the switch in one row */
+  .gp-head {
+    gap: 6px;
+  }
+  .gp-head .seg-chip {
+    padding: 6px 10px;
+  }
+  .gl-toggle {
+    font-size: 15px;
+  }
+  .gp-head .cls-present {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 799px) and (min-height: 600px) {
+  .gl-graph {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+}
+body.cls-presenting .gl-toggle {
+  font-size: 22px;
+}
+
 /* ---------- the page ---------- */
 .gp .cls-body {
   padding: 14px 16px 40px;

@@ -1,7 +1,8 @@
 # Interactive graphs: build plan
 
 Status: **steps 1–3 built** (2026-12-16), not yet shown to teachers. Needed for the
-[first classroom test](CLASSTEST.md).
+[first classroom test](CLASSTEST.md). Tab *Lines* (several functions, zoom) and planned
+annotations: [graph-improve-1.md](graph-improve-1.md).
 
 **Goal:** simple in most lessons, powerful on the projector when wanted. A
 teacher who only wants a parabola with three sliders never sees the rest.

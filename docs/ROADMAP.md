@@ -606,6 +606,9 @@ Concept and targets: [CLASSTEST.md](CLASSTEST.md). Plan for the quadratic-functi
 pieces (the list, graphs in questions, templates): [QUADRATIC.md](QUADRATIC.md).
 - [x] Interactive graph with a demo page for the projector, `/graph`: [GRAPH.md](GRAPH.md)
 - [ ] Show `/graph` to the teachers and write down their reaction
+- [~] `/graph`, tab *Lines*: several functions with own colours and controls, zoom,
+      intersections (2026-12-25). To do: annotations and the new
+      format, before graphs in questions: [graph-improve-1.md](graph-improve-1.md)
 - [ ] Graphs in questions, choices and solutions (QUADRATIC.md 2a)
 - [ ] Questions answered by moving the graph (QUADRATIC.md 2b)
 - [ ] Questions with changing numbers: 30 checked templates on linear or

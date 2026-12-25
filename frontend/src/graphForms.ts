@@ -118,9 +118,15 @@ export function formula(c: Curve, wanted: Form = "vertex"): string {
   return `${factor(c.a)}${shifted(c.d)}²${added(c.e)}`;
 }
 
+/** Is a number of the formula shown rounded? Then "=" would be wrong. */
+export const isRounded = (c: Curve, form: Form): boolean => !Object.values(valuesOf(c, form)).every(exact);
+
+/** A curve's name for KaTeX: f1 as f with a small 1. */
+export const nameTex = (id: string): string => id.replace(/\d+/, "_{$&}");
+
 /** The whole line for KaTeX, with ≈ when a number had to be rounded.
  *  {,} keeps KaTeX from putting a space after the comma. */
 export function equationTex(c: Curve, form: Form = "vertex"): string {
   const right = formula(c, form).replace(/,/g, "{,}").replace(/−/g, "-").replace(/²/g, "^2");
-  return `${c.id}(x) ${Object.values(valuesOf(c, form)).every(exact) ? "=" : "\\approx"} ${right}`;
+  return `${nameTex(c.id)}(x) ${isRounded(c, form) ? "\\approx" : "="} ${right}`;
 }

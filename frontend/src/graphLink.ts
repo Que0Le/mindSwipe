@@ -25,7 +25,7 @@ const START = {
 
 export const startCurve = (kind: CurveKind): Curve => START[kind];
 
-const write = (c: Curve, form: Form) =>
+export const writeCurve = (c: Curve, form: Form): string =>
   c.kind === "parabola" && c.a !== 0 && form === "general"
     ? ["general", ...Object.values(valuesOf(c, form))].join(",")
     : [c.kind, ...PARAMS[c.kind].map((p) => clean(getParam(c, p)))].join(",");
@@ -34,7 +34,7 @@ const write = (c: Curve, form: Form) =>
 const FAR = 1000;
 
 /** A curve from the address; null when anything about it is wrong. */
-function read(text: string | null, id: string, view: Pick<GraphSpec, "x" | "y">): Curve | null {
+export function readCurve(text: string | null, id: string, view: Pick<GraphSpec, "x" | "y">): Curve | null {
   const [kind, ...parts] = (text ?? "").split(",");
   if (kind !== "line" && kind !== "parabola" && kind !== "general") return null;
   const params = kind === "general" ? ["a", "b", "c"] : PARAMS[kind];
@@ -54,8 +54,8 @@ export function readLink(search: string, view: Pick<GraphSpec, "x" | "y">): Grap
   const q = new URLSearchParams(search);
   const table = q.get("table") ?? "";
   return {
-    curve: read(q.get("f"), "f", view) ?? startCurve("parabola"),
-    copy: read(q.get("g"), "g", view),
+    curve: readCurve(q.get("f"), "f", view) ?? startCurve("parabola"),
+    copy: readCurve(q.get("g"), "g", view),
     form: /^general,/.test(q.get("f") ?? "") ? "general" : q.get("form") === "zeros" ? "zeros" : "vertex",
     points: q.get("points") === "1",
     predict: q.get("predict") === "1",
@@ -64,5 +64,5 @@ export function readLink(search: string, view: Pick<GraphSpec, "x" | "y">): Grap
 }
 
 export function writeLink(s: GraphSettings): string {
-  return `?f=${write(s.curve, s.form)}${s.copy ? `&g=${write(s.copy, s.form)}` : ""}${s.form === "zeros" ? "&form=zeros" : ""}${s.points ? "&points=1" : ""}${s.predict ? "&predict=1" : ""}${s.table === null ? "" : `&table=${s.table}`}`;
+  return `?f=${writeCurve(s.curve, s.form)}${s.copy ? `&g=${writeCurve(s.copy, s.form)}` : ""}${s.form === "zeros" ? "&form=zeros" : ""}${s.points ? "&points=1" : ""}${s.predict ? "&predict=1" : ""}${s.table === null ? "" : `&table=${s.table}`}`;
 }
